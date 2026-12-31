@@ -216,12 +216,12 @@ WindowToolbarItem ClippedItemsIndicator(std::vector<MenuItem> menu) {
     return item;
 }
 
-//@own: the width of each item's button, by its place in its group
+//@own: the width of each item's button, by its place in its group, but of one that has a width of its own
 void Measure(std::vector<Window::ToolbarItemSpec>& specs, double divider, double leading) {
     // The platters are the items', whatever the width.
     const Window::ToolbarLayout groups = LayoutIn(specs, 0.0, divider, leading);
     for (std::size_t i = 0; i < specs.size(); ++i)
-        if (specs[i].kind == Window::ToolbarItemSpec::Kind::Icon) {
+        if (specs[i].kind == Window::ToolbarItemSpec::Kind::Icon && specs[i].iconWidth == 0.0) {
             const ToolbarButtonMetrics metrics = ToolbarButtonMetricsOf(GroupOf(groups, i));
             specs[i].iconWidth = metrics.padding.leading + metrics.width + metrics.padding.trailing;
         }

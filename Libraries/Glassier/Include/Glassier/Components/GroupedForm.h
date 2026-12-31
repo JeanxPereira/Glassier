@@ -61,6 +61,12 @@ struct InGroupedFormKey {
     static bool DefaultValue() { return false; }
 };
 
+// groupedFormSizeVariant: a compact Form has a small grey header above each box and less room around it. An inspector's is compact.
+struct CompactFormKey {
+    using Value = bool;
+    static bool DefaultValue() { return false; }
+};
+
 // What a box or a divider is filled with, resolved in the view's appearance.
 struct FormFill {
     Color color;
@@ -81,9 +87,10 @@ FormRowSpec FormCellRow(Runtime::Element content, int indent = 0);
 struct FormSectionSpec {
     std::optional<std::string> header;
     std::vector<FormRowSpec> rows;
+    std::optional<Runtime::Element> trailing = {};   // at the end of the header's line, past its Spacer (a header that is a view of its own)
 };
 FormSectionSpec FormSection(std::optional<std::string> header, std::vector<FormRowSpec> rows);
-// The root: the sections 10 apart, 20 in (`insets`: .formInsets(.all, n)); a header after the first section's 20 lower.
+// The root: the sections 10 apart, 20 in (`insets`: .formInsets(.all, n)) or 10 in a compact form; a header after the first section's lower.
 Runtime::Element GroupedFormView(std::vector<FormSectionSpec> sections, std::optional<double> insets = std::nullopt);
 // SwiftUI's Divider: a line as wide as it is offered, FormDividerThickness tall, in the separator style.
 Runtime::Element FormDivider();

@@ -4,6 +4,7 @@
 
 #include <Glassier/Components/ButtonBorderShape.h>
 #include <Glassier/Components/GlassButtonMetrics.h>
+#include <Glassier/Components/GroupedForm.h>
 #include <Glassier/Components/Menu.h>
 #include <Glassier/Components/PushButton.h>
 
@@ -25,6 +26,11 @@ constexpr double kIdeal[8] = {8.0, 10.0, 12.0, 14.0, 18.0, 5.0, 6.0, 8.0};
 constexpr double kVertical[8] = {1.0, 3.0, 4.0, 6.0, 10.0, 1.0, 2.0, 4.0};
 //@re D DesignLibrary sub_195DEE6CC
 constexpr double kArrowsWidth[8] = {12.0, 16.0, 20.0, 24.0, 30.0, 11.0, 12.0, 16.0};
+//@re D DesignLibrary sub_195DEE6CC
+constexpr double kArrowsHeight[8] = {16.0, 20.0, 20.0, 24.0, 30.0, 12.0, 12.0, 16.0};
+// The corner of the arrows' own border where it is no circle.
+//@re D DesignLibrary sub_195DEE6EC
+constexpr double kArrowsCorner[8] = {999.0, 999.0, 0.0, 0.0, 0.0, 2.0, 2.0, 3.0};
 //@re D DesignLibrary DesignLibrary.MacPopupButton.body_getter
 constexpr double kFontSize[8] = {11.0, 11.0, 13.0, 13.0, 13.0, 10.0, 11.0, 13.0};
 
@@ -158,7 +164,7 @@ void Describe(const Runtime::DrawItem& item, Runtime::AccessibilityNode& node) {
 
 // The leaf of either button: the widest of `titles` in its paddings, then the arrows.
 //@re D DesignLibrary DesignLibrary.MacPopupButton.body_getter
-Runtime::Element ButtonLeaf(const std::string& title, const std::vector<std::string>& titles, bool pullsDown, const Runtime::State<bool>& open,
+Runtime::Element ButtonLeaf(const std::string& title, const std::vector<std::string>& titles, bool pullsDown, const Runtime::State<bool>& open, const Runtime::State<bool>& hovered,
                             std::shared_ptr<PopUpSearch> search, Input::Make make, bool hidesIndicator = false, const MenuItem* icon = nullptr) {
     auto drawing = std::make_shared<PopUpButtonDrawing>();
     const bool enabled = Runtime::Env<IsEnabledKey>();
@@ -168,6 +174,8 @@ Runtime::Element ButtonLeaf(const std::string& title, const std::vector<std::str
     drawing->shape = ControlBorderShape(drawing->controlSize);
     drawing->appearance = Runtime::Env<AppearanceKey>();
     drawing->appearsActive = Runtime::Env<AppearsActiveKey>();
+    const bool waits = Runtime::Env<InGroupedFormKey>() && !hidesIndicator;
+    drawing->waits = waits, drawing->bordered = !waits || (enabled && (*open || (*hovered && drawing->appearsActive)));
     const std::size_t at = ClassOf(drawing->controlSize);
     std::vector<std::string> seams;
     const auto measure = Runtime::Env<LabelMeasureKey>();
@@ -186,7 +194,9 @@ Runtime::Element ButtonLeaf(const std::string& title, const std::vector<std::str
     leaf.sizing = [wide, narrow, height](const Runtime::ProposedSize& proposal) {
         return Size{proposal.width ? std::clamp(*proposal.width, narrow, wide) : wide, height};
     };
-    leaf.input = std::make_shared<Input>(std::move(make), open, drawing->controlSize, drawing->shape, Runtime::Env<MenuPresenterKey>(), enabled, Size{wide, height}, std::move(search));
+    auto input = std::make_shared<Input>(std::move(make), open, drawing->controlSize, drawing->shape, Runtime::Env<MenuPresenterKey>(), enabled, Size{wide, height}, std::move(search));
+    if (waits) input->hovered = [hovered](bool over) { if (*hovered != over) hovered = over; };
+    leaf.input = std::move(input);
     leaf.payload = std::move(drawing);
     leaf.describe = Describe;
     return Runtime::Leaf(std::move(leaf)).Trait<Runtime::ReducedFormRowBottomKey>(true);
@@ -209,10 +219,14 @@ int ItemWithPartialTitle(const std::vector<std::string>& titles, const std::stri
 //@own: the choices as a menu with the chosen one marked, over the button's title
 Runtime::Element PopUpButtonView::body() {
     const bool chosen = selection >= 0 && selection < static_cast<int>(titles.size());
-    return ButtonLeaf(chosen ? titles[static_cast<std::size_t>(selection)] : std::string(), titles, false, open, *search,
+    return ButtonLeaf(chosen ? titles[static_cast<std::size_t>(selection)] : std::string(), titles, false, open, hovered, *search,
                       [titles = titles, selection = selection, action = action, icons = icons] {
                           MenuRequest request;
                           for (std::size_t i = 0; i < titles.size(); ++i) {
+                              if (titles[i].empty()) {
+                                  request.items.push_back(MenuItem::Separator());
+                                  continue;
+                              }
                               MenuItem item;
                               item.title = titles[i];
                               if (i < icons.size()) item.symbol = icons[i].symbol, item.picture = icons[i].picture, item.pictureKey = icons[i].pictureKey;
@@ -231,7 +245,7 @@ Runtime::Element PopUpButtonView::body() {
 // (PopUpButtonBody, sub_18B61CFB8: hidesIndicator when the arrow location is 0).
 //@re D DesignLibrary sub_195DBEA94
 Runtime::Element MenuButtonView::body() {
-    Runtime::Element button = ButtonLeaf(title, {title}, !hidesIndicator, open, *search, [items = items] {
+    Runtime::Element button = ButtonLeaf(title, {title}, !hidesIndicator, open, hovered, *search, [items = items] {
         MenuRequest request;
         request.items = items;
         return request;
@@ -278,7 +292,8 @@ Runtime::Element PopUpButton(std::vector<std::string> titles, int selection, std
     return PopUpButtonView{std::move(titles), selection, std::move(action)};
 }
 
-// The arrows' own background shows only where the border waits for the pointer (sub_195DEE6EC); here the button has its border.
+// The arrows' own border shows only where the button's waits for the pointer (sub_195DEE6EC): the same fill, in a circle for the classes medium,
+// large and extraLarge, else in a rounded rectangle (0x195deee18).
 //@re D DesignLibrary sub_195DEDE00
 void AppendPopUpButtons(Runtime::DrawSpan list, Point origin, std::vector<ControlOverlay>& parts) {
     for (const Runtime::DrawItem& item : list) {
@@ -287,12 +302,16 @@ void AppendPopUpButtons(Runtime::DrawSpan list, Point origin, std::vector<Contro
         const auto& drawing = *static_cast<const PopUpButtonDrawing*>(item.payload.get());
         const std::size_t at = ClassOf(drawing.controlSize);
         const Rect frame{origin.x + item.frame.x, origin.y + item.frame.y, item.frame.width, item.frame.height};
-        AppendControlFill(parts, frame, BorderShapeCornerRadius(drawing.shape, drawing.controlSize, frame),
-                          PushButtonFillKind(TintProminence::None, drawing.appearsActive), drawing.interaction, false, drawing.appearance);
+        const auto border = [&](const Rect& around, double corner) {
+            AppendControlFill(parts, around, corner, PushButtonFillKind(TintProminence::None, drawing.appearsActive), drawing.interaction, false, drawing.appearance);
+        };
+        if (drawing.bordered) border(frame, BorderShapeCornerRadius(drawing.shape, drawing.controlSize, frame));
         const Color color = PushButtonLabelColor(TintProminence::None, drawing.interaction, drawing.appearsActive, drawing.appearance);
         const double arrows = frame.x + frame.width - Trailing(at) - kArrowsWidth[at];
         ControlOverlay label;
-        label.frame = {frame.x + std::min(kIdeal[at], (arrows - frame.x - drawing.label.width) * 0.5), frame.y + (frame.height - drawing.shown.height) * 0.5,
+        // A choice narrower than the widest is at the start of the border, and beside the arrows without one.
+        const double inset = std::min(kIdeal[at], (arrows - frame.x - drawing.label.width) * 0.5);
+        label.frame = {drawing.waits ? arrows - inset - drawing.shown.width : frame.x + inset, frame.y + (frame.height - drawing.shown.height) * 0.5,
                        drawing.shown.width, drawing.shown.height};
         label.color = color, label.text = drawing.title, label.pointSize = kFontSize[at];
         if (drawing.iconSide > 0.0) {
@@ -306,6 +325,12 @@ void AppendPopUpButtons(Runtime::DrawSpan list, Point origin, std::vector<Contro
         parts.push_back(std::move(label));
         // MacPopupButton's indicator at opacity 0 with hidesIndicator and the border at rest (sub_195DEDE00's opacity rule).
         if (drawing.hidesIndicator) continue;
+        if (!drawing.bordered) {
+            const Rect box{arrows, frame.y + (frame.height - kArrowsHeight[at]) * 0.5, kArrowsWidth[at], kArrowsHeight[at]};
+            const double side = std::min(box.width, box.height), half = side * 0.5;
+            if (at >= 2 && at <= 4) border({box.x + (box.width - side) * 0.5, box.y + (box.height - side) * 0.5, side, side}, half);
+            else border(box, std::min(kArrowsCorner[at], half));
+        }
         ControlOverlay symbol;
         symbol.frame = {arrows, frame.y, kArrowsWidth[at], frame.height};
         symbol.color = color, symbol.symbol = drawing.pullsDown ? "chevron.pulldown" : "chevron.popup",

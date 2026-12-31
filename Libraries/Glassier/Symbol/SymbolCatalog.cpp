@@ -185,6 +185,7 @@ struct OpenedCatalogs {
     std::mutex mutex;
     std::map<std::filesystem::path, std::unique_ptr<SystemSymbols>> system;
     std::map<std::filesystem::path, std::unique_ptr<SymbolCatalog>> designLibrary, systemStatus;
+    std::vector<std::unique_ptr<SymbolCatalog>> program;   // AddProgramSymbols's
 };
 
 //@own: the process's table of opened catalogs, built on first use
@@ -195,6 +196,16 @@ OpenedCatalogs& Opened() {
 
 } // namespace
 
+//@own: a catalog of the program's, beside those of the system
+bool AddProgramSymbols(const std::filesystem::path& car, std::string* error) {
+    std::unique_ptr<SymbolCatalog> catalog = SymbolCatalog::Open(car, {}, error);
+    if (!catalog) return false;
+    OpenedCatalogs& opened = Opened();
+    const std::lock_guard lock(opened.mutex);
+    opened.program.push_back(std::move(catalog));
+    return true;
+}
+
 //@own: each catalog under the root opened once and kept for the process (see SymbolCatalog.h); lookups only read the mapped file
 bool LoadSymbol(const std::filesystem::path& assetsRoot, std::string_view name, SymbolOutline* outline, std::string* error,
                 SymbolBundle bundle, LayoutDirection direction) {
@@ -203,6 +214,8 @@ bool LoadSymbol(const std::filesystem::path& assetsRoot, std::string_view name, 
         const SystemSymbols* symbols = nullptr;
         {
             const std::lock_guard lock(opened.mutex);
+            for (const std::unique_ptr<SymbolCatalog>& own : opened.program)
+                if (own->Contains(name)) return own->Load(name, outline, error, direction);
             std::unique_ptr<SystemSymbols>& slot = opened.system[assetsRoot];
             if (!slot) slot = SystemSymbols::Open(assetsRoot, error);
             symbols = slot.get();

@@ -1,5 +1,6 @@
 #include <Glassier/Components/NavigationSplitView.h>
 
+#include <Glassier/Components/GroupedForm.h>
 #include <Glassier/Components/Menu.h>
 #include <Glassier/Components/SidebarList.h>
 #include <Glassier/Symbol/Name.h>
@@ -70,7 +71,7 @@ Runtime::Element NavigationSplitView::body() const {
     SplitColumn plain = NavigationColumn(SplitBehavior::Plain);
     if (detailMinimum) plain.minimum = detailMinimum;
     pane(detail, std::move(plain));
-    if (inspector) pane(*inspector, ColumnOf(SplitBehavior::Inspector, inspectorWidth), inspectorShown);
+    if (inspector) pane(Runtime::Element(*inspector).Environment<CompactFormKey>(true), ColumnOf(SplitBehavior::Inspector, inspectorWidth), inspectorShown);
     split->title = title, split->navigation = navigation, split->actions = actions;
     Runtime::LeafOptions leaf;
     leaf.kind = NavigationSplitKind;

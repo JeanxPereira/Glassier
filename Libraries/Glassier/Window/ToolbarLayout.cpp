@@ -55,10 +55,15 @@ ItemWidth WidthOf(const std::vector<ToolbarItemSpec>& items, const std::vector<s
 //@own: whether an item divides the toolbar
 bool Separates(const ToolbarItemSpec& item) { return item.kind == ToolbarItemSpec::Kind::SidebarTracking || item.kind == ToolbarItemSpec::Kind::Tracking; }
 
-// One point past the divider.
-//@re D AppKit -[NSTrackingSeparatorToolbarItem _updateAlignmentValue]
+// A separator is one point wide and has metrics[0] at each side, whatever its group.
+//@re D AppKit -[NSToolbarItemViewer _leadingLateralInsetIcon]
+double SeparatorWidth() { return UnifiedToolbarMetrics()[0] * 2.0 + 1.0; }
+
+// Where a separator ends: its line is on the divider's point, and its trailing inset follows.
+//@re D AppKit -[NSToolbarItemViewer _updatePreferredTrailingPosition]
 double SeparatorPosition(const ToolbarLayoutInput& input, std::size_t i) {
-    return (input.items[i].kind == ToolbarItemSpec::Kind::Tracking ? input.items[i].divider : input.sidebarDividerPosition) + 1.0;
+    const double divider = input.items[i].kind == ToolbarItemSpec::Kind::Tracking ? input.items[i].divider : input.sidebarDividerPosition;
+    return std::max(divider, 0.0) + UnifiedToolbarMetrics()[0] + 1.0;
 }
 
 constexpr double kTitleMinimum = 160.0;      // minimumInlineWindowTitleWidth
@@ -86,7 +91,7 @@ ToolbarOverflow OverflowOf(const ToolbarLayoutInput& input, double indicator) {
             case ToolbarItemSpec::Kind::Title: return compressed ? kTitleCompressed : kTitleMinimum;
             case ToolbarItemSpec::Kind::FlexibleSpace: return sidebar ? 0.0 : kSpaceMinimum;
             case ToolbarItemSpec::Kind::SidebarTracking:
-            case ToolbarItemSpec::Kind::Tracking: return 0.0;
+            case ToolbarItemSpec::Kind::Tracking: return SeparatorWidth();
             }
             return 0.0;
         };
@@ -124,8 +129,8 @@ ToolbarOverflow OverflowOf(const ToolbarLayoutInput& input, double indicator) {
         if (!Separates(input.items[i])) continue;
         // A pane that is away has no part of its own: its items are with the next one's.
         const double end = SeparatorPosition(input, i);
-        if (end <= x) continue;
-        clip(begin, i, end - x, input.items[i].kind == ToolbarItemSpec::Kind::SidebarTracking);
+        if (end - SeparatorWidth() <= x) continue;
+        clip(begin, i, end - x - SeparatorWidth(), input.items[i].kind == ToolbarItemSpec::Kind::SidebarTracking);
         x = end, begin = i + 1;
     }
     clip(begin, count, input.width - m[1] - x, false);
@@ -139,9 +144,9 @@ ToolbarOverflow OverflowOf(const ToolbarLayoutInput& input, double indicator) {
 //   group of its own;
 // - items abut (no spacing between them was found in _layoutItems or the viewer); the first starts at the leading toolbar inset,
 //   metrics[0] and what the window's buttons take (_leadingToolbarInset 0x18ad0ca54, _toolbarLeadingSpace 0x18a43d998);
-// - the sidebar tracking separator ends one point past the sidebar divider (maxX - 1 == sidebarDividerPosition,
-//   NSTrackingSeparatorToolbarItem _updateAlignmentValue 0x18a73f4fc); its own width is not read, so only its end is placed and the
-//   item after it starts there; with the sidebar collapsed, or too narrow for the items before it, after those;
+// - a tracking separator is one point (minSize 0x18a73fa98) between two insets of metrics[0], its point on the divider's
+//   (_updatePreferredTrailingPosition 0x18a4e0608); with its pane collapsed, or too narrow for the items before it, after those
+//   (-[NSBarLayout _updateAttributesOfItems:inRect:] 0x18aa35d9c: a part is never narrower than its items);
 // - the title (NSToolbarTitleView) pads its text by metrics[21] when a navigational item is in the toolbar, else metrics[20], and by
 //   metrics[18] after it (configureForLayoutInDisplayMode: 0x18adb4cc4, setAdjacentToNavigationItem: in
 //   _assembleLayoutViewsIfNecessary 0x18ad0a258); its width is a quarter of the window's (0x18adb8478), at least 160 (0x18adb8438)
@@ -183,20 +188,20 @@ ToolbarLayout LayoutToolbar(const ToolbarLayoutInput& input) {
             const std::size_t next = separator(i);
             for (std::size_t j = i + 1; j < next; ++j)
                 if (input.items[j].kind == ToolbarItemSpec::Kind::Icon) after += width(j, &lead, &trail);
-            const double end = next < input.items.size() ? position(next) : input.width - m[1];
+            const double end = next < input.items.size() ? position(next) - SeparatorWidth() : input.width - m[1];
             const double room = std::max(end - x - after, 0.0);
             placed.frame = placed.content = {x, 0.0, room, input.height};
             x += room;
             break;
         }
         case ToolbarItemSpec::Kind::SidebarTracking:
-            x = i == 0 ? input.sidebarDividerPosition + 1.0 : std::max(x, input.sidebarDividerPosition + 1.0);
-            placed.frame = placed.content = {x, 0.0, 0.0, input.height};
+        case ToolbarItemSpec::Kind::Tracking: {
+            const double end = std::max(x + SeparatorWidth(), position(i));
+            placed.frame = {end - SeparatorWidth(), 0.0, SeparatorWidth(), input.height};
+            placed.content = {end - m[0] - 1.0, 0.0, 1.0, input.height};
+            x = end;
             break;
-        case ToolbarItemSpec::Kind::Tracking:
-            x = std::max(x, position(i));
-            placed.frame = placed.content = {x, 0.0, 0.0, input.height};
-            break;
+        }
         case ToolbarItemSpec::Kind::Icon: {
             double lead = 0.0, trail = 0.0;
             const double w = width(i, &lead, &trail);
@@ -214,7 +219,7 @@ ToolbarLayout LayoutToolbar(const ToolbarLayoutInput& input) {
                 if (input.items[j].kind == ToolbarItemSpec::Kind::Icon) after += width(j, &lead, &trail);
                 if (input.items[j].kind == ToolbarItemSpec::Kind::FlexibleSpace && next == input.items.size()) after += m[1];
             }
-            const double room = std::max((next < input.items.size() ? position(next) : input.width) - x - after, 0.0);
+            const double room = std::max((next < input.items.size() ? position(next) - SeparatorWidth() : input.width) - x - after, 0.0);
             const double w = std::max(std::min(std::max(input.windowWidth * 0.25, kTitleMinimum), room), std::min(kTitleCompressed, room));
             const double lead = navigation ? m[21] : m[20], trail = m[18];
             placed.frame = {x, 0.0, w, input.height};

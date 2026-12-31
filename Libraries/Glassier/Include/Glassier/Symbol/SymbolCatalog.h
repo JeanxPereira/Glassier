@@ -62,6 +62,10 @@ enum class SymbolBundle { System, DesignLibrary, SystemStatusUI };
 bool LoadSymbol(const std::filesystem::path& assetsRoot, std::string_view name, SymbolOutline* outline, std::string* error,
                 SymbolBundle bundle = SymbolBundle::System, LayoutDirection direction = LayoutDirection::LeftToRight);
 
+// A program's own catalog of symbols (Assets.car), whose names are asked for as the system's are and are found before them. Kept for the process. False with
+// *error when it cannot be opened.
+bool AddProgramSymbols(const std::filesystem::path& car, std::string* error);
+
 // The vector glyph metrics of a master: TLV 1018 of its rendition, as stored. False when the record is short.
 bool ReadMetrics(std::span<const std::uint8_t> tlv, MasterMetrics* metrics);
 

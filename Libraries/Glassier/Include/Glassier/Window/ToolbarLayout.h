@@ -26,7 +26,7 @@ struct ToolbarItemSpec {
     Kind kind = Kind::Icon;
     int glassBehavior = 0;      // 0 no glass, 1 a platter of its own, 2 joins the open platter, 3 its own with variant 13
     bool navigational = false;  // NSToolbarItem.isNavigational
-    double iconWidth = 0.0;     // an icon item's icon view width
+    double iconWidth = 0.0;     // an icon item's icon view width; a WindowToolbar's item that leaves it 0 has a toolbar button's
     double divider = 0.0;       // where a Tracking's divider ends, in the toolbar
     int priority = 0;           // visibilityPriority: the higher stays longer in a narrow toolbar (low -1000, high 1000)
 };

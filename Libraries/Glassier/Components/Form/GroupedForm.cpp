@@ -27,6 +27,14 @@ constexpr double kHeaderSpacing = 10.0;
 // RootSection.Header: padding(.horizontal, 10), then padding(.top) of GroupedFormMetrics +0x60 (20 regular) after the form's first section.
 constexpr double kHeaderInset = 10.0, kHeaderTop = 20.0;
 
+// What of GroupedFormMetrics its variants differ in: +0x00, +0x60 and +0x68.
+struct FormMetrics {
+    double inset = kFormInset, headerTop = kHeaderTop, headerSpacing = kHeaderSpacing;
+    bool compact = false;
+};
+//@re D SwiftUI GroupedFormMetrics.init(sizeVariant:)
+FormMetrics MetricsOf(bool compact) { return compact ? FormMetrics{10.0, 0.0, 6.0, true} : FormMetrics{}; }
+
 //@re D SwiftUI FormCell.body
 double LeadingInset(int indent) { return kCellInset + indent * kIndent; }
 
@@ -124,7 +132,7 @@ FormRowSpec FormRow(std::string label, Runtime::Element value, int indent) { ret
 FormRowSpec FormCellRow(Runtime::Element content, int indent) { return {std::string(), std::move(content), indent, true}; }
 
 //@own: a section's parts, for the root
-FormSectionSpec FormSection(std::optional<std::string> header, std::vector<FormRowSpec> rows) { return {std::move(header), std::move(rows)}; }
+FormSectionSpec FormSection(std::optional<std::string> header, std::vector<FormRowSpec> rows) { return {std::move(header), std::move(rows), std::nullopt}; }
 
 namespace {
 
@@ -159,9 +167,13 @@ Runtime::Element SectionBox(std::vector<FormRowSpec> rows) {
 // RootSection.Header: HeaderStack, an HStack(spacing 0) of the label in SectionHeaderLabelGroupStyle's level 0 (the semibold body,
 // primary) and a Spacer; padding(.horizontal, 10); padding(.top, 20) when the section is not the form's first.
 //@re D SwiftUI RootSection.Header.body
-Runtime::Element SectionHeader(std::string text, bool first) {
-    return Runtime::HStack({Runtime::VerticalAlignment::Center, 0.0}, SemiboldText(std::move(text)).AccessibilityAddTraits(Runtime::AccessibilityTraits::IsHeader), Runtime::Spacer())
-        .Padding(Runtime::EdgeInsets{first ? 0.0 : kHeaderTop, kHeaderInset, 0.0, kHeaderInset});
+Runtime::Element SectionHeader(std::string text, std::optional<Runtime::Element> trailing, bool first, const FormMetrics& metrics) {
+    std::vector<Runtime::Element> parts;
+    parts.push_back((metrics.compact ? SemiboldText(std::move(text), 11.0, HierarchicalLevel::Secondary) : SemiboldText(std::move(text))).AccessibilityAddTraits(Runtime::AccessibilityTraits::IsHeader));
+    parts.push_back(Runtime::Spacer());
+    if (trailing) parts.push_back(std::move(*trailing));
+    return Runtime::HStack({trailing ? Runtime::VerticalAlignment::FirstTextBaseline : Runtime::VerticalAlignment::Center, 0.0}, std::move(parts))
+        .Padding(Runtime::EdgeInsets{first ? 0.0 : metrics.headerTop, kHeaderInset, 0.0, kHeaderInset});
 }
 
 } // namespace
@@ -170,15 +182,16 @@ Runtime::Element SectionHeader(std::string text, bool first) {
 // here) under padding of the form's insets (formInsets(.all, n) in place of the metrics' 20); each RootSection a VStack(.center, spacing 10) of its header and its box.
 //@re D SwiftUI GroupedFormRoot.body
 Runtime::Element GroupedFormView(std::vector<FormSectionSpec> sections, std::optional<double> insets) {
+    const FormMetrics metrics = MetricsOf(Runtime::Env<CompactFormKey>());
     std::vector<Runtime::Element> roots;
     for (std::size_t s = 0; s < sections.size(); ++s) {
         std::vector<Runtime::Element> parts;
-        if (sections[s].header) parts.push_back(SectionHeader(*sections[s].header, s == 0));
+        if (sections[s].header) parts.push_back(SectionHeader(*sections[s].header, std::move(sections[s].trailing), s == 0, metrics));
         parts.push_back(SectionBox(std::move(sections[s].rows)));
-        roots.push_back(Runtime::VStack({Runtime::HorizontalAlignment::Center, kHeaderSpacing}, std::move(parts)));
+        roots.push_back(Runtime::VStack({Runtime::HorizontalAlignment::Center, metrics.headerSpacing}, std::move(parts)));
     }
     Runtime::Element stack = Runtime::VStack({Runtime::HorizontalAlignment::Center, kSectionSpacing}, std::move(roots));
-    return Runtime::VStack({Runtime::HorizontalAlignment::Trailing, kFooterSpacing}, std::move(stack)).Padding(insets.value_or(kFormInset)).Environment<InGroupedFormKey>(true);
+    return Runtime::VStack({Runtime::HorizontalAlignment::Trailing, kFooterSpacing}, std::move(stack)).Padding(insets.value_or(metrics.inset)).Environment<InGroupedFormKey>(true);
 }
 
 //@own: the boxes and dividers at their places

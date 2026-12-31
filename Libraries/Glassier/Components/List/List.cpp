@@ -289,7 +289,7 @@ Runtime::Element Row(const ListRows& rows, std::size_t section, std::size_t row,
     const OutlinePlace* const place = rows.places.empty() ? nullptr : &rows.places[static_cast<std::size_t>(number)];
     const double indentation = place != nullptr ? OutlineContentIndentation(style.metrics, place->level) : 0.0;
     Runtime::Element cell = Cell(std::move(content), style, indentation);
-    if (place != nullptr && place->item.children) {
+    if (place != nullptr && place->item.children && place->item.triangle) {
         const double x = style.metrics.rowContentInset + style.metrics.disclosureLeadingSpacing + indentation - OutlineContentIndentation(style.metrics, 0);
         const auto toggle = [expand = style.expand, id, open = place->expanded](bool inside) { expand({id}, !open, inside); };
         cell = std::move(cell).Overlay(Runtime::Element(OutlineTriangle{place->expanded, selected && style.emphasized, toggle}).Padding(Runtime::EdgeSet::Leading, x), Runtime::Alignment::Leading());
@@ -380,7 +380,7 @@ Runtime::Element ListView::Rows(const Runtime::ScrollViewProxy& proxy) {
         Runtime::LazySection section;
         const auto banner = [&](const Runtime::Element& view) {
             Runtime::Element cell = Cell(view, *style);
-            return style->look ? std::move(cell).Background(Shape(ShapeKind::Rectangle, style->look->background)) : std::move(cell);
+            return style->look && options.background ? std::move(cell).Background(Shape(ShapeKind::Rectangle, style->look->background)) : std::move(cell);
         };
         if (s.header) section.header = banner(*s.header);
         if (s.footer) section.footer = banner(*s.footer);
@@ -452,7 +452,7 @@ Runtime::Element ListView::Rows(const Runtime::ScrollViewProxy& proxy) {
         list = std::move(list).Background(Area(std::make_shared<ListInput>(std::move(rules), *state, *scroll, focused, Runtime::Env<IsEnabledKey>(), rows, *places, proxy, top, style->expand, swiped)));
     }
     list = std::move(list).Accessibility({.role = Runtime::AccessibilityRole::Outline});
-    if (style->look) {
+    if (style->look && options.background) {
         Runtime::Element ground = Shape(ShapeKind::Rectangle, style->look->background);
         list = std::move(list).Background(options.style == ListStyle::Bordered ? std::move(ground) : Runtime::ReachSafeArea(Runtime::Env<Runtime::UnderTopBarKey>(), std::move(ground)));
     }

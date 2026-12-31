@@ -31,6 +31,7 @@ struct ListOptions {
     bool alternatingRows = false;           // alternatingRowBackgrounds(): every other row on a darker ground, and no lines
     // The ids of the rows of an outline that are open; without one the list keeps them, closed at first.
     std::optional<Runtime::Binding<std::set<std::string>>> expanded = {};
+    bool background = true;                 // scrollContentBackground(_:): false for a list over what is behind it, as in a sidebar
     std::optional<double> minRowHeight = {};   // environment(\.defaultMinListRowHeight)
     // What a row is found by when its first letters are typed; none: typing is not taken (SwiftUI looks for the row's texts itself).
     std::function<std::string(const std::string& id)> text = {};
@@ -50,6 +51,7 @@ struct OutlineItem {
     std::string id;
     std::function<Runtime::Element()> row;
     std::function<std::vector<OutlineItem>()> children = {};   // none for a row that does not open; asked for while it is open
+    bool triangle = true;                                      // false for a row that is open for good, with nothing to close it by
 };
 // List(_:children:selection:rowContent:): a triangle before each row that opens, which shows its children one level in. With Option held it
 // opens those inside too. Right and Left open and close the rows selected, and Left on one that is closed goes to the row it is in.
