@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Other lines
+    symbols: [.Strikethrough]
+  - title: A part of a text
+    symbols: [AttributedString]
+---
+
+## Overview
+
+The line goes where the font has it, and opens around the letters that go below it. It has the text’s colour unless you give another:
+
+```cpp picture="ElementUnderline" size="320x60" alt="The word Shipping underlined in red."
+Text("Shipping").Font(Font::Title3()).Underline(true, Color{1, 0.23f, 0.19f, 1})
+```
+
+<Aside kind="tip">
+People take an underlined text for a link. Use bold to give a word weight.
+</Aside>

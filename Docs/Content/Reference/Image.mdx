@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Making and drawing one
+    symbols: [LoadImageFile, Picture]
+---
+
+## Overview
+
+An `Image` is a width, a height and four numbers for each pixel: red, green, blue and alpha, from 0 to 1. The first three are already multiplied by the
+alpha.
+
+```cpp
+struct StripesView {
+    static std::shared_ptr<const Image> Stripes() {
+        Image image = Image::Make(64, 64);
+        for (int y = 0; y < image.height; ++y)
+            for (int x = 0; x < image.width; ++x) {
+                float* pixel = image.Pixel(x, y);
+                pixel[0] = pixel[1] = pixel[2] = x / 8 % 2 ? 1.0f : 0.6f;
+                pixel[3] = 1.0f;
+            }
+        return std::make_shared<const Image>(std::move(image));
+    }
+
+    std::shared_ptr<const Image> stripes = Stripes();
+
+    Element body() { return Picture(stripes).Frame(64, 64); }
+};
+```
+
+To put an image on the screen, give it to a `Picture`.

@@ -1,0 +1,17 @@
+---
+topics:
+  - title: What shows
+    symbols: [LabelStyle, .LabelStyle]
+  - title: Its parts apart
+    symbols: [SymbolImage, Text]
+---
+
+## Overview
+
+A `Label` puts a symbol before its title, both in the font around them:
+
+```cpp picture="Label" size="320x90" alt="A folder beside the word Projects, and under it a star beside the word Favourites."
+VStack(Leading, 8, Label("Projects", "folder"_symbol), Label("Favourites", "star"_symbol))
+```
+
+Give a view in place of the symbol’s name for an icon of your own.

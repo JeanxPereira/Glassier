@@ -1,0 +1,15 @@
+---
+topics:
+  - title: One element of many
+    symbols: [.AccessibilityElement]
+---
+
+## Overview
+
+The view and all in it are passed over. Use it for what only decorates, or says again what is said beside it:
+
+```cpp
+HStack(Center, 6,
+       SymbolImage("checkmark.circle.fill"_symbol).AccessibilityHidden(),
+       Text("Everything is up to date"))
+```

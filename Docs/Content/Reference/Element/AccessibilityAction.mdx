@@ -1,0 +1,18 @@
+---
+context: |
+  State<bool> open = false;
+topics:
+  - title: Other actions
+    symbols: [.AccessibilityAdjustableAction, .OnTapGesture]
+---
+
+## Overview
+
+A button has its own. Give one to a view that answers to a gesture, which a screen reader cannot make:
+
+```cpp
+Text("Kyoto")
+    .OnTapGesture([*this] { open = true; })
+    .AccessibilityAddTraits(AccessibilityTraits::IsButton)
+    .AccessibilityAction([*this] { open = true; })
+```

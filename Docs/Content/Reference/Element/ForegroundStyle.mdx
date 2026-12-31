@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Colours
+    symbols: [Color, HierarchicalLevel]
+  - title: Controls
+    symbols: [.Tint]
+---
+
+## Overview
+
+It reaches every text and symbol below that has no colour of its own:
+
+```cpp picture="ElementForegroundStyle" size="320x72" alt="A star and the word Favourites, both orange."
+Label("Favourites", "star.fill"_symbol).ForegroundStyle(Color{1, 0.58f, 0, 1})
+```
+
+The weaker levels, such as `Secondary`, become paler shades of the same colour. Give a second and a third colour to choose them yourself. With a level in the colour’s place, everything below is that much weaker.

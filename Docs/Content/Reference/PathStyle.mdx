@@ -1,0 +1,15 @@
+---
+context: |
+  std::vector<PathItem> places = {{.title = "Home", .symbol = "house"_symbol}, {.title = "Pictures", .symbol = "folder"_symbol}};
+topics:
+  - title: Where it is used
+    symbols: [PathControlOptions, PathControl]
+---
+
+## Overview
+
+`PopUp` takes little room. It shows the last place, and its menu has the way back to the first:
+
+```cpp picture="PathPopUp" size="320x72" alt="A pop-up button with a folder and the word Pictures."
+PathControl(places, {.style = PathStyle::PopUp})
+```

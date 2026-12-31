@@ -1,0 +1,27 @@
+---
+topics:
+  - title: What it closes
+    symbols: [.Sheet, .Popover, OpenWindowKey]
+  - title: Reading it
+    symbols: [Env]
+---
+
+## Overview
+
+A view inside a sheet or a popover closes it with this action, without knowing who opened it. Read it in the body:
+
+```cpp
+struct NameSheet {
+    State<std::string> name = std::string();
+
+    Element body() {
+        auto dismiss = Env<DismissKey>();
+        return VStack(Trailing, 12,
+                      TextField("Name", name).Frame({.width = 220}),
+                      PushButton("Done", [dismiss] { dismiss(); }))
+            .Padding(20);
+    }
+};
+```
+
+Outside anything presented, it closes the window.

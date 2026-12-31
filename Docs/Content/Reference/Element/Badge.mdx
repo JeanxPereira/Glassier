@@ -1,0 +1,21 @@
+---
+context: |
+  State<std::size_t> unread = 12;
+topics:
+  - title: Rows
+    symbols: [List, SidebarList]
+---
+
+## Overview
+
+A badge is a count or a word at the end of a row. An empty text is no badge:
+
+```cpp picture="Badge" size="320x50" alt="The word Inbox with a small grey 12 at the other end of the row."
+Text("Inbox").Badge(std::to_string(*unread)).Frame({.width = 240})
+```
+
+A `prominent` badge is white on red, for what cannot wait:
+
+```cpp picture="BadgeProminent" size="320x50" alt="The words Missed calls with a white 3 on a red circle at the other end of the row."
+Text("Missed calls").Badge("3", true).Frame({.width = 240})
+```

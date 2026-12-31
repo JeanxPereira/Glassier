@@ -1,0 +1,34 @@
+---
+context: |
+  State<int> sort = 0;
+topics:
+  - title: Other ways to choose
+    symbols: [RadioButton, SegmentedControl, ComboBox]
+  - title: Menus of actions
+    symbols: [MenuButton, MenuItem]
+---
+
+## Overview
+
+A `PopUpButton` shows the chosen item. A press opens a menu with all of them. Give it their titles and the `State` that has the place of the chosen
+one, from 0.
+
+```cpp picture="PopUpButton" size="320x72" alt="The words Sort by and a button that says Name, with two small arrows at its end."
+HStack(Center, 8,
+       Text("Sort by"),
+       PopUpButton({"Name", "Date Modified", "Size", "Kind"}, sort))
+```
+
+With the keyboard, Space and the up and down arrows open the menu. Typing the first letters of an item chooses it with the menu closed.
+
+### Do something else on a choice
+
+Give the place of the item it shows and an action, which is told the place of the one the reader picked:
+
+```cpp
+PopUpButton({"Name", "Size"}, *sort, [*this](int item) { sort = item; })
+```
+
+<Aside kind="note">
+A pop-up button keeps a choice. For a button that opens a menu of things to do, use `MenuButton`.
+</Aside>

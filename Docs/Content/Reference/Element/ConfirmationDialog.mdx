@@ -1,0 +1,21 @@
+---
+context: |
+  State<bool> asked = false;
+  std::function<void()> save, discard;
+topics:
+  - title: Buttons
+    symbols: [AlertButton, AlertButtonRole]
+  - title: Telling something
+    symbols: [.Alert]
+---
+
+## Overview
+
+An alert tells what happened. A confirmation dialog asks before something is done, and has a Cancel even if you give none:
+
+```cpp
+PushButton("Close", [*this] { asked = true; })
+    .ConfirmationDialog("Save the changes to this note?", asked,
+                        {{.title = "Save", .action = save},
+                         {.title = "Don’t Save", .action = discard, .role = AlertButtonRole::Destructive}})
+```

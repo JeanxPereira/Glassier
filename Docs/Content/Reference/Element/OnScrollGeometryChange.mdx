@@ -1,0 +1,23 @@
+---
+topics:
+  - title: What it is asked of
+    symbols: [ScrollGeometry]
+---
+
+## Overview
+
+Say what you want to know, and the action has the last answer and the new one. Ask for as little as you need, since it runs only when the answer changes:
+
+```cpp
+struct Page {
+    State<bool> away = false;
+
+    Element body() {
+        return VStack(Leading, 8,
+                      Text(*away ? "Back to the top" : "At the top"),
+                      Element(ScrollContainer{{}, Text("A long story").Frame({.height = 2000})})
+                          .OnScrollGeometryChange([](const ScrollGeometry& at) { return at.offset.y > 40; },
+                                                  [*this](bool, bool now) { away = now; }));
+    }
+};
+```

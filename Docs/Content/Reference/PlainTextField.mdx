@@ -1,0 +1,18 @@
+---
+context: |
+  State<std::string> title = std::string("Shopping list");
+topics:
+  - title: Other fields
+    symbols: [TextField, TextEditor]
+---
+
+## Overview
+
+A `PlainTextField` is a `TextField` with nothing around it: no border, no background and no ring when it has the keyboard. The text is at its very
+edge, as that of a `Text` is.
+
+```cpp picture="PlainTextField" size="320x72" alt="The words Shopping list, in large letters, with nothing around them."
+PlainTextField("Title", title, {.pointSize = 22}).Frame({.width = 260})
+```
+
+Use it where the place itself says that the text can be changed, such as the title of a note. Elsewhere the reader may not see that it is a field.

@@ -1,0 +1,15 @@
+---
+context: |
+  State<std::optional<KeyboardShortcut>> keys = std::optional(KeyboardShortcut{Key::S});
+topics:
+  - title: Where it goes
+    symbols: [ShortcutField]
+---
+
+## Overview
+
+`name` says what the shortcut is of, for a screen reader. `width` is the field’s, in points.
+
+```cpp
+ShortcutField(keys, {.name = "Save", .width = 160})
+```

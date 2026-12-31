@@ -1,0 +1,19 @@
+---
+topics:
+  - title: The view of its own
+    symbols: [PhaseAnimator]
+  - title: Other motion
+    symbols: [.KeyframeAnimator, .Animation]
+---
+
+## Overview
+
+The same as `PhaseAnimator` around a view that is already there. The content is given the view, then the phase:
+
+```cpp
+SymbolImage("bell.fill"_symbol, 32).PhaseAnimator(std::vector{0.0, 14.0, -14.0}, [](const Element& bell, double turn) {
+    return Element(bell).RotationEffect(turn);
+})
+```
+
+With a trigger before the content, the phases run once each time it is another.

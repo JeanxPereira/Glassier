@@ -1,0 +1,31 @@
+---
+context: |
+  State<double> used = 72.0;
+  State<double> stars = 3.0;
+topics:
+  - title: Its looks
+    symbols: [LevelIndicatorStyle, LevelIndicatorOptions]
+  - title: Other measures
+    symbols: [ProgressBar, Slider]
+---
+
+## Overview
+
+A `LevelIndicator` shows how full, how strong or how good something is. It is not for a task that goes on: that is a `ProgressBar`.
+
+```cpp picture="LevelIndicator" size="320x90" alt="The words 72 GB of 100 used over a bar that is yellow for most of its length."
+VStack(Leading, 6, Text("72 GB of 100 used"),
+       LevelIndicator(*used, {.warning = 60, .critical = 85})).Frame({.width = 240})
+```
+
+From the `warning` value on the bar is yellow, and red from the `critical` one. For a value that is bad when it is low, such as a battery's, give a `critical` that is under the `warning`.
+
+### Let the person choose
+
+With a binding in place of the value a press, a drag and the arrow keys change it:
+
+```cpp picture="LevelIndicatorRating" size="320x60" alt="Five stars, the first three darker."
+LevelIndicator(stars, {.style = LevelIndicatorStyle::Rating})
+```
+
+A bar has no width of its own and takes the one it is offered. A row of stars is as wide as its stars.

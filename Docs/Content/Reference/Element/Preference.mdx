@@ -1,0 +1,32 @@
+---
+topics:
+  - title: Going up
+    symbols: [.OnPreferenceChange, .TransformPreference]
+---
+
+## Overview
+
+A value of the environment goes down to the views inside. A preference goes up, from a view to those around it. Its key says how the values of
+several views become one:
+
+```cpp
+struct WidestKey {
+    using Value = double;
+    static Value DefaultValue() { return 0; }
+    static void Reduce(Value& all, const Value& next) { all = std::max(all, next); }
+};
+
+struct ColumnsView {
+    State<double> widest = 0.0;
+
+    Element body() {
+        return VStack(Leading, 6,
+                      Text("Kyoto").Preference<WidestKey>(60),
+                      Text("Osaka").Preference<WidestKey>(80),
+                      Text(std::format("The widest is {:.0f}", *widest)))
+            .OnPreferenceChange<WidestKey>([*this](double all) { widest = all; });
+    }
+};
+```
+
+A view’s own value takes the place of those from the views inside it.

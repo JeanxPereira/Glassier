@@ -1,0 +1,20 @@
+# What every program over Glassier repeats: where the extracted resources are, the system's theme, its options and its errors, and a window of its own.
+add_library(GlassierApp STATIC AlertPanel.cpp AlertWindow.cpp App.cpp Application.cpp AppearancePhoto.cpp ColorPanelWindow.cpp Dump.cpp GlassPreference.cpp MainMenu.cpp MenuBarExtra.cpp OverlayRun.cpp Stage.cpp ReadyAssets.cpp SettingsButton.cpp SettingsSurface.cpp SettingsWindow.cpp SplitWindow.cpp StandardMenus.cpp Theme.cpp Dragging.cpp ToolTips.cpp ViewPresenter.cpp ViewWindow.cpp WallpaperGradient.cpp WallpaperGroups.cpp Window.cpp ZoomMenu.cpp)
+if(WIN32)
+    target_sources(GlassierApp PRIVATE Windows/AlertWindow.cpp Windows/App.cpp Windows/MainMenu.cpp Windows/OverlayLive.cpp Windows/RemoteView.cpp Windows/Window.cpp)
+else()
+    target_sources(GlassierApp PRIVATE Linux/AlertWindow.cpp Linux/App.cpp Linux/MainMenu.cpp Linux/OverlayLive.cpp)
+endif()
+add_library(Glassier::App ALIAS GlassierApp)
+set_target_properties(GlassierApp PROPERTIES EXPORT_NAME App)
+target_include_directories(GlassierApp PUBLIC "$<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/Include>" "$<INSTALL_INTERFACE:include>")
+# Where a program built here finds Apple's files; empty in one that goes to other computers, which fetches its own.
+set(GLASSIER_ASSETS_HINT "${PROJECT_SOURCE_DIR}/Assets" CACHE STRING "Where the programs built here find Apple's files; empty for a release")
+target_compile_definitions(GlassierApp PRIVATE GLASSIER_ASSETS_HINT="${GLASSIER_ASSETS_HINT}" GLASSIER_OLDER_SYMBOL_NAMES)
+target_link_libraries(GlassierApp PUBLIC Glassier PRIVATE Shard)
+if(WIN32)
+    target_link_libraries(GlassierApp PUBLIC shell32 gdi32 dwmapi advapi32)
+endif()
+# The words of its windows.
+glassier_strings(GlassierApp Strings.xcstrings NAMESPACE GlassierAppWords LIBRARY)
+glassier_target_warnings(GlassierApp)

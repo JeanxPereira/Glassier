@@ -1,0 +1,25 @@
+---
+context: |
+  State<bool> shown = false;
+topics:
+  - title: Other ways to present
+    symbols: [.Popover, .Alert]
+  - title: Closing
+    symbols: [DismissKey]
+---
+
+## Overview
+
+The window belongs to the sheet until the binding is `false`. Give the sheet a way to be closed:
+
+```cpp
+PushButton("New Folder…", [*this] { shown = true; })
+    .Sheet(shown, VStack(Trailing, 16,
+                         Text("Choose a name for the folder."),
+                         PushButton("Done", [*this] { shown = false; }, true))
+                      .Padding(20))
+```
+
+Escape closes it too. The function at the end runs once the sheet is gone, however it was closed.
+
+The buttons at its foot go in `SheetToolbar`, which gives them their places and their keys.

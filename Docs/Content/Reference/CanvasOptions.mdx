@@ -1,0 +1,24 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Canvas]
+---
+
+## Overview
+
+A canvas rests until its view is described again. Give it options when it is to do more:
+
+- `animates` calls the function for every frame. `GraphicsContext::Time()` then says how many seconds have gone by.
+- `interval` is the least number of seconds between two of those calls. Give it to a drawing that does not need every frame of the display, as `1.0 / 30`: the
+  window rests in between.
+- `input` is an object that takes the pointer and the keys, for a control that has to have the focus. The gestures of a view, as `OnTapGesture` and
+  `DragGesture`, are enough for one that answers the pointer alone.
+
+```cpp
+Canvas([](GraphicsContext& context, Size size) {
+    const double turn = context.Time() * 360;
+    Path arc;
+    arc.Arc({size.width / 2, size.height / 2}, size.width / 2 - 2, turn, turn + 270);
+    context.Stroke(arc, {0.56f, 0.56f, 0.58f, 1.0f}, {.width = 3, .roundCap = true});
+}, {.animates = true}).Frame(24, 24)
+```

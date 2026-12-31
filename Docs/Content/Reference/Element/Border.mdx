@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Other lines
+    symbols: [Divider, .Overlay]
+---
+
+## Overview
+
+The line is a point wide unless you say more, and lies inside the view’s bounds:
+
+```cpp picture="ElementBorder" size="320x72" alt="The words Drop here in a box with a blue line around it."
+Text("Drop here").Padding(12).Border(Color{0, 0.48f, 1, 1}, 2)
+```
+
+Its corners are square. For round ones put a stroked `Path` over the view with `Overlay`.

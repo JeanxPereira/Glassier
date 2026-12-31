@@ -1,0 +1,22 @@
+# glassier_find_assets(<root>...): GLASSIER_KIT, the first assets root that has the catalogs of the system's symbols whole, or none. The
+# one the programs share (GLASSIER_SHARED_ASSETS) comes after the roots given.
+function(glassier_find_assets)
+    if(WIN32)
+        file(TO_CMAKE_PATH "$ENV{LOCALAPPDATA}/Glassier/Assets" shared)
+    elseif(DEFINED ENV{XDG_DATA_HOME})
+        set(shared "$ENV{XDG_DATA_HOME}/Glassier/Assets")
+    else()
+        set(shared "$ENV{HOME}/.local/share/Glassier/Assets")
+    endif()
+    set(kit "none")
+    foreach(root IN ITEMS ${ARGN} "${shared}")
+        file(TO_CMAKE_PATH "${root}" root)
+        # A root Shard filled for one program has a catalog too, of that program's symbols alone: the whole one has its lists beside it.
+        if(root AND EXISTS "${root}/System/Library/PrivateFrameworks/SFSymbols.framework/Versions/A/Resources/CoreGlyphs.bundle/Contents/Resources/symbol_order.plist")
+            set(kit "${root}")
+            break()
+        endif()
+    endforeach()
+    set(GLASSIER_KIT "${kit}" CACHE INTERNAL "The assets root that has everything, or none")
+    set(GLASSIER_SHARED_ASSETS "${shared}" CACHE INTERNAL "The assets root the programs share")
+endfunction()

@@ -1,0 +1,19 @@
+---
+context: |
+  State<Color> accent = Color{0.0f, 0.53f, 1.0f, 1.0f};
+topics:
+  - title: Where it goes
+    symbols: [ColorPicker, ColorPickerOptions]
+---
+
+## Overview
+
+- `Default` has the colour inside a border. A press opens the colour panel.
+- `Minimal` is all colour. A press opens a grid of colours under it, which has a button for the panel.
+- `Expanded` has a button beside the colour. The colour opens the grid and the button opens the panel.
+
+```cpp
+ColorPicker(accent, {.style = ColorWellStyle::Expanded})
+```
+
+A minimal well suits a toolbar or a row of an inspector, where most people want a common colour. An expanded one keeps both ways a press away.

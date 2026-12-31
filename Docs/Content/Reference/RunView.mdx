@@ -1,0 +1,40 @@
+---
+topics:
+  - title: What it runs
+    symbols: [Element, State]
+  - title: Windows
+    symbols: [OpenWindowKey, DismissKey]
+---
+
+## Overview
+
+`RunView` is the whole of a program with one window. Give it the arguments of `main`, how the window opens, and the view:
+
+```cpp
+#include <GlassierApp/ViewWindow.h>
+
+using namespace Glassier::UI;
+
+struct HelloView {
+    Element body() { return Text("Hello", 22); }
+};
+
+int main(int argc, char** argv) {
+    return Glassier::App::RunView(argc, argv, {.body = {360, 240}, .program = "Hello"}, HelloView{});
+}
+```
+
+It returns when the window is closed, with the exit code of the program. If the window cannot open, it shows the person why.
+
+### Say how the window opens
+
+- `body` is the size of the content, in points.
+- `program` is the name the system shows, and that of the program’s menu.
+- `title` is drawn in the title bar.
+- `resizable` and `minimizable` are true unless you say otherwise.
+
+A view with a `NavigationSplitView`, a `NavigationStack` or a toolbar gets the tall title bar that goes with it.
+
+### Try it another way
+
+The program takes a few words on its command line: `--light` and `--dark` for the appearance, and `--language pt-BR` for the language.

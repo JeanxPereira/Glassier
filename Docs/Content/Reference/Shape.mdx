@@ -1,0 +1,33 @@
+---
+topics:
+  - title: What it is made of
+    symbols: [ShapeKind, Color]
+  - title: Other things to draw
+    symbols: [SymbolImage, Picture, Divider]
+---
+
+## Overview
+
+A `Shape` is as large as the place it is given and all of one colour. Give it a frame for a size of its own.
+
+```cpp picture="Shape" size="360x90" alt="A blue rectangle, a green rectangle with round corners, an orange capsule and a red circle in a row."
+HStack(Center, 16,
+       Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(50, 50),
+       Shape(ShapeKind::RoundedRectangle, Color{0.2f, 0.78f, 0.35f, 1.0f}, 12).Frame(50, 50),
+       Shape(ShapeKind::Capsule, Color{1.0f, 0.58f, 0.0f, 1.0f}).Frame(90, 50),
+       Shape(ShapeKind::Circle, Color{1.0f, 0.23f, 0.19f, 1.0f}).Frame(50, 50))
+```
+
+The last argument is the radius of the corners of a rounded rectangle. A capsule’s ends are always round, and a circle is as wide as the lesser side
+of its place.
+
+### Put a shape behind a view
+
+As a background, a shape takes the size of the view it is behind:
+
+```cpp picture="ShapeBackground" size="320x72" alt="The word New in a capsule of a pale blue."
+Text("New")
+    .Padding(EdgeSet::Horizontal, 12)
+    .Padding(EdgeSet::Vertical, 4)
+    .Background(Shape(ShapeKind::Capsule, Color{0.0f, 0.48f, 1.0f, 0.25f}))
+```

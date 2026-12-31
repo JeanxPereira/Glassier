@@ -1,0 +1,25 @@
+---
+topics:
+  - title: The transitions
+    symbols: [GlassEffectTransition]
+---
+
+## Overview
+
+```cpp
+struct HintView {
+    State<bool> shown = false;
+
+    Element body() {
+        std::vector<Element> parts = {PushButton("Show or Hide", [*this] {
+            WithAnimation(Animation::Default(), [&] { shown = !*shown; });
+        })};
+        if (*shown)
+            parts.push_back(Text("Drag a picture here")
+                                .Padding(12)
+                                .GlassEffect()
+                                .GlassEffectTransition(GlassEffectTransition::Materialize()));
+        return GlassEffectContainer(12, VStack({.spacing = 12}, std::move(parts)));
+    }
+};
+```

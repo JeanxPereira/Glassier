@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Containers
+    symbols: [ZStack]
+---
+
+## Overview
+
+The children of a container are drawn in their order, the last over the others. A greater value brings one to the front, for the pointer too. Without
+one it is 0.
+
+```cpp picture="ElementZIndex" size="320x110" alt="A blue and an orange square that overlap. The blue one, the first, is in front."
+HStack(Center, -20,
+       Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(60, 60).ZIndex(1),
+       Shape(ShapeKind::Rectangle, Color{1.0f, 0.58f, 0.0f, 1.0f}).Frame(60, 60))
+```
+
+The order is among the children of one container. A view does not come out in front of the views around its container.

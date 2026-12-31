@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Beside it
+    symbols: [.IgnoresSafeArea, NavigationSplitView]
+---
+
+## Overview
+
+A large picture at the top of a page ends where the sidebar begins, which cuts it short behind the glass. This modifier goes on with its own reflection under the sidebar and the toolbar, out of focus:
+
+```cpp
+struct Cover {
+    std::shared_ptr<const Image> photo;
+
+    Element body() { return Picture(photo).Frame({.minWidth = 0, .maxWidth = 4000, .minHeight = 280, .maxHeight = 280}).BackgroundExtensionEffect(); }
+};
+```
+
+What the page says over the picture goes outside, so that it is not reflected.

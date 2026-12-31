@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Use it in
+    symbols: [KeyboardShortcut, .KeyboardShortcut]
+  - title: Held with it
+    symbols: [Command, Option, System]
+---
+
+## Overview
+
+The key of capitals. On a PC’s keyboard it is Shift; in the Mac’s marks it is written as Shift is.
+
+```cpp
+PushButton("Go", [] {}).KeyboardShortcut(Key::G, Shift | Command)
+```
+
+Join it to the others with `|`.

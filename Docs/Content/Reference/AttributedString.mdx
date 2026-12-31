@@ -1,0 +1,37 @@
+---
+topics:
+  - title: Its looks
+    symbols: [TextAttributes, Font]
+  - title: Writing one
+    symbols: [TextEditor, AttributedTextSelection]
+  - title: Showing one
+    symbols: [Text]
+---
+
+## Overview
+
+An `AttributedString` is a text with a look for each of its parts. Put the parts together with `+` and give it to `Text`:
+
+```cpp picture="AttributedString" size="360x60" alt="The words Read the notes before Friday, with the notes in blue and Friday in bold."
+Text(AttributedString("Read ")
+     + AttributedString("the notes", {.link = "https://example.com/notes"})
+     + AttributedString(" before ")
+     + AttributedString("Friday", {.font = Font::Body().Bold()})
+     + AttributedString("."))
+```
+
+What a part does not say is that of the text around it. A part with a `link` opens it when it is clicked.
+
+### Change a part
+
+Places in the text are counted in bytes. `Change` alters the looks between two of them:
+
+```cpp
+struct Marked {
+    Element body() {
+        AttributedString words("Only today");
+        words.Change(5, 10, [](TextAttributes& look) { look.underline = true; });
+        return Text(words);
+    }
+};
+```

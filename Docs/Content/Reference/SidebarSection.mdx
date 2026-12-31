@@ -1,0 +1,21 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [SidebarList, SidebarItem]
+---
+
+## Overview
+
+A section is some items under a title. Leave the title out for the first, the places everybody knows:
+
+```cpp
+struct MusicSidebar {
+    State<std::string> place = std::string("albums");
+
+    Element body() {
+        return SidebarList({SidebarSection{.items = {{"albums", "Albums", "square.stack"_symbol}}},
+                            SidebarSection{.title = "Playlists", .items = {{"run", "Running", "music.note.list"_symbol}}}},
+                           place);
+    }
+};
+```

@@ -1,0 +1,14 @@
+---
+topics:
+  - title: Labels
+    symbols: [Label, LabelStyle]
+---
+
+## Overview
+
+```cpp picture="ElementLabelStyle" size="360x60" alt="A folder with the word Projects, the folder alone and the word alone."
+HStack(Center, 30,
+       Label("Projects", "folder"_symbol),
+       Label("Projects", "folder"_symbol).LabelStyle(LabelStyle::IconOnly),
+       Label("Projects", "folder"_symbol).LabelStyle(LabelStyle::TitleOnly))
+```

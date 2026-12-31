@@ -1,0 +1,24 @@
+---
+topics:
+  - title: Made from your values
+    symbols: [OutlineItems]
+  - title: Where it goes
+    symbols: [List]
+---
+
+## Overview
+
+Make the items yourself when the children are found only as a row opens, as the files of a folder are:
+
+```cpp
+struct NumbersView {
+    static OutlineItem Number(int number) {
+        return {.id = std::to_string(number),
+                .row = [number] { return Text(std::to_string(number)); },
+                .children = [number] { return std::vector<OutlineItem>{Number(number * 2), Number(number * 2 + 1)}; }};
+    }
+    Element body() { return List(std::vector<OutlineItem>{Number(1)}); }
+};
+```
+
+`children` is asked while its row is open. An item without it does not open.

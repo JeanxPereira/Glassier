@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [CollectionGrid, CollectionGridOptions]
+---
+
+## Overview
+
+A grid may have its items in groups, each under a header. The heights are needed, because the grid places what is not in sight without making it:
+
+```cpp
+struct Albums {
+    Element body() {
+        return CollectionGrid({{.ids = {"a", "b"}, .header = Text("This week"), .headerHeight = 28},
+                               {.ids = {"c", "d", "e"}, .header = Text("Before"), .headerHeight = 28}},
+                              [](const std::string& id, const CollectionItemState&) { return Text(id); },
+                              {.pinsHeaders = true});
+    }
+};
+```
+
+An id stands for one item in the whole grid, so no two sections may have the same one.

@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [LevelIndicator, LevelIndicatorOptions]
+---
+
+## Overview
+
+- `Continuous` is a bar filled up to the value.
+- `Discrete` has a segment for each unit of the range.
+- `Rating` has a star for each.
+
+```cpp picture="LevelIndicatorStyle" size="320x120" alt="A bar partly green, five segments with four of them lit, and five stars with four of them darker."
+VStack(Leading, 14, LevelIndicator(70),
+       LevelIndicator(4, {.style = LevelIndicatorStyle::Discrete}),
+       LevelIndicator(4, {.style = LevelIndicatorStyle::Rating})).Frame({.width = 240})
+```

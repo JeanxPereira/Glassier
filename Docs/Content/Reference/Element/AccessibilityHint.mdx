@@ -1,0 +1,17 @@
+---
+context: |
+  std::function<void()> sync;
+topics:
+  - title: What else is told
+    symbols: [.AccessibilityLabel]
+---
+
+## Overview
+
+Say what comes of using the view, where its label does not make that plain:
+
+```cpp
+PushButton("Sync", sync).AccessibilityHint("Brings the notes of your other computers here")
+```
+
+A person may have hints turned off, so put nothing in one that is needed.

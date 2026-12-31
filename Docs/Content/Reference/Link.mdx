@@ -1,0 +1,27 @@
+---
+context: |
+  State<bool> shown = false;
+topics:
+  - title: Other ways
+    symbols: [HelpLink, PathControl, ActionButton]
+---
+
+## Overview
+
+A `Link` opens an address with the program the system has for it: a page in the browser, a `mailto:` address in the mail program.
+
+```cpp picture="Link" size="320x50" alt="The words Read the release notes in blue."
+Link("Read the release notes", "https://example.com/notes")
+```
+
+With an action in place of the address the program itself decides what happens:
+
+```cpp
+Link("Show the details", [*this] { shown = true; })
+```
+
+For something that changes data use a button. A link only goes somewhere.
+
+### Take an address for yourself
+
+A program can look at every address before the system has it. See `OpenURLAction`.

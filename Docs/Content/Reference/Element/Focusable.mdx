@@ -1,0 +1,26 @@
+---
+context: |
+  State<int> level = 3;
+topics:
+  - title: The focus
+    symbols: [.Focused, .OnKeyPress]
+  - title: Presses
+    symbols: [.OnTapGesture, .ContentShape]
+---
+
+## Overview
+
+```cpp
+Text(std::format("Level {}", *level)).Padding(12)
+    .Focusable()
+    .OnKeyPress(Key::Up, [*this] { return level += 1, true; })
+    .OnKeyPress(Key::Down, [*this] { return level += -1, true; })
+```
+
+A press on the view gives it the focus, and so does Tab, whether or not a person has turned on the keyboard for every control. While the view has the focus, a ring goes around its frame.
+
+The controls and gestures in the view keep their presses. A control in it that takes the focus has it in place of the view.
+
+<Aside kind="note">
+The kit's own controls have the focus already. Use this for a view you draw yourself.
+</Aside>

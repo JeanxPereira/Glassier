@@ -1,0 +1,37 @@
+---
+topics:
+  - title: The buttons
+    symbols: [SwipeAction, HorizontalEdge]
+  - title: Lists
+    symbols: [List]
+---
+
+## Overview
+
+Two fingers across a row bring its buttons out at that edge. The first is the outermost, and swiping all the way does it at once:
+
+```cpp
+struct Inbox {
+    State<std::vector<std::string>> mail = std::vector<std::string>{"Ana", "Rui"};
+
+    Element body() {
+        auto id = [](const std::string& from) { return from; };
+        auto row = [*this](const std::string& from) {
+            auto remove = [*this, from] {
+                auto left = *mail;
+                std::erase(left, from);
+                mail = left;
+            };
+            return Text(from).SwipeActions(HorizontalEdge::Trailing,
+                                           {{.title = "Delete", .symbol = "trash"_symbol, .action = remove, .destructive = true}});
+        };
+        return List({ForEach(*mail, id, row)});
+    }
+};
+```
+
+Pass `false` at the end when a swipe should only bring the buttons out.
+
+<Aside kind="tip">
+Not every mouse can swipe. Have the same actions in a `ContextMenu` too.
+</Aside>

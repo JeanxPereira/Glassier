@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.OnDrop, DropOperation]
+---
+
+## Overview
+
+A `DropDelegate` is for a view that has to know where a drag is, and not only that it was dropped: to show a line between two rows, or to refuse a
+part of itself. Give it to `OnDrop`.
+
+- `accepts` says whether the view wants the drag at all. It is asked first, and nothing else runs for a drag it refuses.
+- `updated` runs each time the pointer moves over the view. It says what letting go there would do. Without it, the answer is a copy.
+- `dropped` runs when the drag is let go. Return `false` if it was of no use.
+- `targeted` runs with `true` when the drag comes and with `false` when it leaves or is dropped.
+
+The points are in the view.

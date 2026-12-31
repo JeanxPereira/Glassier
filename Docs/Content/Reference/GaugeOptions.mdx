@@ -1,0 +1,17 @@
+---
+context: |
+  State<double> degrees = 21.0;
+topics:
+  - title: Where they are used
+    symbols: [Gauge, GaugeStyle]
+---
+
+## Overview
+
+The options give a gauge its range and its texts. Each text is optional, and what is not given takes no room:
+
+```cpp
+Gauge(*degrees, {.minimum = 10, .maximum = 30, .label = "Temperature", .currentValueLabel = "21°", .minimumValueLabel = "10°", .maximumValueLabel = "30°"})
+```
+
+A ring has room for the current value and for either the label or the two ends. The colours of `gradient` lie evenly along a line or a ring; a bar does not take them.

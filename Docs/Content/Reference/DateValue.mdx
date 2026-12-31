@@ -1,0 +1,20 @@
+---
+context: |
+  State<DateValue> when = DateValue{2026, 12, 28, 9, 41, 0};
+topics:
+  - title: Editing it
+    symbols: [DatePicker]
+---
+
+## Overview
+
+A `DateValue` is a date of the Gregorian calendar and a time of day, as plain numbers. The hour goes from 0 to 23, also where the clock on the screen has
+12.
+
+```cpp picture="DateValue" size="360x72" alt="A date picker and, beside it, the hour and the minute it holds."
+HStack(Center, 12,
+       DatePicker(when),
+       Text(std::format("{:02}:{:02}", when->hour, when->minute)))
+```
+
+It has no time zone. Keep the zone beside it when the moment matters and not only what the clock says.

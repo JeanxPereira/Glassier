@@ -1,0 +1,39 @@
+---
+context: |
+  State<bool> wifi = true;
+topics:
+  - title: Other ways to choose
+    symbols: [Checkbox, RadioButton]
+  - title: Forms
+    symbols: [GroupedFormView, FormRow]
+---
+
+## Overview
+
+A `Switch` turns something on or off, at once. It has no title of its own; put it beside one.
+
+```cpp picture="Switch" size="320x72" alt="The word Wi-Fi and a switch that is on."
+HStack(Center, 12, Text("Wi-Fi"), Switch(wifi))
+```
+
+In a form, a `FormRow` has the title and puts the switch at the end of the row:
+
+```cpp
+GroupedFormView({FormSection("Network", {FormRow("Wi-Fi", Switch(wifi))})})
+```
+
+The reader presses it or drags its knob. With the keyboard, Space turns it over, the right arrow turns it on and the left arrow turns it off.
+
+### Do something else on a change
+
+Give the value it shows and an action. The action is told the value the reader asks for, and only when it is another than the one shown.
+
+```cpp
+Switch(*wifi, [*this](bool on) { wifi = on; })
+```
+
+### Choose a size
+
+```cpp picture="SwitchSizes" size="320x72" alt="Three switches: mini, small and regular."
+HStack(Center, 16, Switch(wifi).ControlSize(Mini), Switch(wifi).ControlSize(Small), Switch(wifi))
+```

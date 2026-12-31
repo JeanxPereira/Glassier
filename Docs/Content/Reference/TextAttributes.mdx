@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [AttributedString, AttributedTextSelection]
+  - title: Its values
+    symbols: [Font, Color, TextTrait]
+---
+
+## Overview
+
+Name only what is to be another than the text around it:
+
+```cpp picture="TextAttributes" size="320x60" alt="The word Before struck through and the word Now on a yellow ground."
+Text(AttributedString("Before", {.strikethrough = true})
+     + AttributedString("  ")
+     + AttributedString("Now", {.foregroundColor = Color{0, 0, 0, 1}, .backgroundColor = Color{1, 0.85f, 0.2f, 1}}))
+```

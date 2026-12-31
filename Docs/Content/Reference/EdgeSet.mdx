@@ -1,0 +1,21 @@
+---
+topics:
+  - title: One side
+    symbols: [Edge]
+---
+
+## Overview
+
+An `EdgeSet` names some of a view’s sides. `Padding` takes one before the length, to leave room only there:
+
+```cpp picture="EdgeSet" size="320x110" alt="A box whose text has more room at its sides than over and under it."
+GroupBox({Text("Invoice 2041").Padding(EdgeSet::Horizontal, 40).Padding(EdgeSet::Vertical, 8)})
+```
+
+`Horizontal` is the leading and the trailing sides, `Vertical` the top and the bottom, and `All` the four. Join others with `|`:
+
+```cpp
+Text("Invoice 2041").Padding(EdgeSet::Top | EdgeSet::Leading, 12)
+```
+
+Without a length the room is the system’s own, 16 points.

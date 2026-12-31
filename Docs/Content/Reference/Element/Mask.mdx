@@ -1,0 +1,20 @@
+---
+topics:
+  - title: Simpler cuts
+    symbols: [.ClipShape, .Clipped]
+---
+
+## Overview
+
+The view shows where the mask draws, and as much as the mask is opaque there. The mask’s colour does not matter:
+
+```cpp picture="ElementMask" size="320x90" alt="A star filled with bands of orange, pink and blue."
+HStack(Center, 0,
+       Shape(ShapeKind::Rectangle, Color{1, 0.6f, 0.1f, 1}),
+       Shape(ShapeKind::Rectangle, Color{0.9f, 0.2f, 0.5f, 1}),
+       Shape(ShapeKind::Rectangle, Color{0.2f, 0.4f, 1, 1}))
+    .Frame(64, 64)
+    .Mask(SymbolImage("star.fill"_symbol, 56))
+```
+
+The pointer still meets the whole view.

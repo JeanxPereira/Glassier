@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Fonts
+    symbols: [Font, TextStyle]
+  - title: Changing it
+    symbols: [.FontWeight, .FontDesign, .Bold, .Italic, .Monospaced]
+---
+
+## Overview
+
+On a container it is for all the texts and symbols in it. One that has a font of its own keeps it:
+
+```cpp picture="ElementFont" size="320x90" alt="A title over a line of smaller text."
+VStack(Leading, 4, Text("Harbour at night").Font(Font::Title2()), Text("Lisbon, 2026")).Font(Font::Callout())
+```

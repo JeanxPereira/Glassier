@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.FontDesign, Font]
+---
+
+## Overview
+
+```cpp picture="FontDesigns" size="420x60" alt="The word Glass in four designs: plain, with serifs, with round ends and with letters of one width."
+HStack(Center, 20,
+       Text("Glass"),
+       Text("Glass").FontDesign(FontDesign::Serif),
+       Text("Glass").FontDesign(FontDesign::Rounded),
+       Text("Glass").FontDesign(FontDesign::Monospaced))
+    .Font(Font::Title3())
+```
+
+The rounded design has no italic.

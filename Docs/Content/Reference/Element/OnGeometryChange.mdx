@@ -1,0 +1,26 @@
+---
+topics:
+  - title: What it is asked of
+    symbols: [GeometryProxy, GeometryReader]
+---
+
+## Overview
+
+Say what you want to know of the view, and what to do with it. The action runs once at first, and then each time the answer is another:
+
+```cpp
+struct Measured {
+    State<double> wide = 0.0;
+
+    Element body() {
+        return VStack(Leading, 8,
+                      Text("Some words").OnGeometryChange([](const GeometryProxy& proxy) { return proxy.GetSize().width; },
+                                                          [*this](double now) { wide = now; }),
+                      Shape(ShapeKind::Rectangle, Color{0, 0.48f, 1, 1}).Frame(*wide, 2));
+    }
+};
+```
+
+<Aside kind="warning">
+Do not change the size of the same view with what you are told, or it will go on changing.
+</Aside>

@@ -1,0 +1,39 @@
+---
+topics:
+  - title: Grids it describes
+    symbols: [LazyVGrid, LazyHGrid]
+---
+
+## Overview
+
+A lazy grid takes a list of `GridItem`. In a `LazyVGrid` each one is a column and tells its width. In a `LazyHGrid` each one is a row and tells its
+height.
+
+- `Fixed` is always the same width.
+- `Flexible` shares the room that is left with the other flexible ones, within a least and a most width.
+- `Adaptive` is as many columns as fit, each at least as wide as you say.
+
+```cpp picture="GridItem" size="360x150" alt="Six boxes in two rows: a narrow first column and two wide ones that share the rest."
+LazyVGrid({.columns = {GridItem::Fixed(60), GridItem::Flexible(), GridItem::Flexible()},
+           .spacing = 8},
+          {ForEach(6, [](std::size_t i) {
+              return GroupBox({Text(std::to_string(i + 1)).Frame({.minWidth = 0, .maxWidth = 1000})});
+          })})
+    .Padding(20)
+```
+
+### Fit as many as there is room for
+
+One `Adaptive` item is enough for a grid that changes with the window:
+
+```cpp picture="GridItemAdaptive" size="360x150" alt="Eight boxes in two rows of four."
+LazyVGrid({.columns = {GridItem::Adaptive(64)}, .spacing = 8},
+          {ForEach(8, [](std::size_t i) {
+              return GroupBox({Text(std::to_string(i + 1)).Frame({.minWidth = 0, .maxWidth = 1000})});
+          })})
+    .Padding(20)
+```
+
+### Set the space and the place
+
+`spacing` is the distance to the next column, 8 points unless you say otherwise. `alignment` is where a cell stands in its column.

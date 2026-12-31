@@ -1,0 +1,23 @@
+---
+topics:
+  - title: Movement
+    symbols: [WithAnimation, Animation, PhaseAnimator]
+---
+
+## Overview
+
+Some people ask their system for less movement, because it makes them unwell. Read this where a view moves for show, and put the change in its place at once or let it fade:
+
+```cpp
+struct Pulse {
+    State<bool> large = false;
+
+    Element body() {
+        const bool still = Env<ReduceMotionKey>();
+        return PushButton("Pulse", [*this, still] {
+                   if (still) large = !*large;
+                   else WithAnimation(Animation::Default(), [&] { large = !*large; });
+               }).ScaleEffect(*large ? 1.3 : 1);
+    }
+};
+```

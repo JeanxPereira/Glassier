@@ -1,0 +1,19 @@
+---
+context: |
+  std::function<void()> send = [] {}, later = [] {}, draft = [] {};
+topics:
+  - title: Its looks
+    symbols: [ComboButtonStyle]
+  - title: Other menus
+    symbols: [MenuButton, PopUpButton, ControlGroup]
+---
+
+## Overview
+
+A `ComboButton` does the usual thing when it is pressed, and has a menu with the less usual ones:
+
+```cpp picture="ComboButton" size="320x72" alt="A button that says Send, with a small arrow at its end."
+ComboButton("Send", send, {{.title = "Send Later…", .action = later}, {.title = "Save as Draft", .action = draft}})
+```
+
+The title says what a press does, so the menu should be of the same kind of thing.

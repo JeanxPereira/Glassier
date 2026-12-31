@@ -1,0 +1,45 @@
+---
+context: |
+  State<std::string> name = std::string("Ana");
+  State<std::string> city = std::string();
+  std::function<void()> save;
+topics:
+  - title: Other fields
+    symbols: [PlainTextField, TextEditor, ComboBox, EditedSearchField]
+  - title: Data
+    symbols: [State, Binding]
+---
+
+## Overview
+
+A `TextField` edits one line of text. Give it a title and the `State` that has the text. While the field is empty, it shows the title.
+
+```cpp picture="TextField" size="320x100" alt="Two fields, one over the other. The first has the text Ana, the second shows its title, City, in grey."
+VStack(Leading, 10,
+       TextField("Name", name),
+       TextField("City", city))
+    .Frame({.width = 220})
+```
+
+It takes the width it is offered, so give it one with `Frame` where the room around it is large. The state changes with each key.
+
+### Do something when the reader is done
+
+`submit` runs when Return is pressed:
+
+```cpp
+TextField("Name", name, {.submit = save})
+```
+
+### Change how it looks
+
+`prompt` is shown in the empty field in place of the title, `pointSize` is the size of the text, and `shape` makes the ends round:
+
+```cpp picture="TextFieldShape" size="320x72" alt="An empty field with round ends that shows Where to?"
+TextField("City", city, {.prompt = "Where to?", .shape = Capsule})
+    .Frame({.width = 220})
+```
+
+<Aside kind="note">
+In a form the title is the label of the row, and the text stands at its right. Put the field in a `FormCellRow`.
+</Aside>

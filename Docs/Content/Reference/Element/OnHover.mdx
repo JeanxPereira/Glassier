@@ -1,0 +1,22 @@
+---
+context: |
+  State<bool> over = false;
+topics:
+  - title: Tool tips
+    symbols: [.Help]
+---
+
+## Overview
+
+The action is told `true` when the pointer comes and `false` when it goes:
+
+```cpp
+Text("Kyoto")
+    .Padding(12)
+    .Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, *over ? 0.3f : 0.1f}, 8))
+    .OnHover([*this](bool now) { over = now; })
+```
+
+<Aside kind="note">
+Not everyone has a pointer. Show nothing on hover that cannot be found another way.
+</Aside>

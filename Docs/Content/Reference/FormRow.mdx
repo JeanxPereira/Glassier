@@ -1,0 +1,21 @@
+---
+context: |
+  State<bool> automatic = true, night = false;
+topics:
+  - title: Where it is used
+    symbols: [FormSection, GroupedFormView]
+  - title: Another kind of row
+    symbols: [FormCellRow]
+---
+
+## Overview
+
+A row is a label and the view at its right, most often a control. The third argument moves a row that depends on the one over it to the right:
+
+```cpp picture="FormRow" size="380x130" alt="A box with two rows. The second begins further to the right than the first."
+GroupedFormView({FormSection(std::nullopt,
+                             {FormRow("Update automatically", Switch(automatic)),
+                              FormRow("Only at night", Switch(night), 1)})})
+```
+
+A `Text` makes a row that only tells something.

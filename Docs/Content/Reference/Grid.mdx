@@ -1,0 +1,48 @@
+---
+context: |
+  State<std::string> name = std::string("Studio");
+  State<std::string> city = std::string("Kyoto");
+topics:
+  - title: Rows
+    symbols: [GridRow]
+  - title: Grids for many cells
+    symbols: [LazyVGrid, LazyHGrid, GridItem]
+  - title: Placing a cell
+    symbols: [UnitPoint, Element]
+---
+
+## Overview
+
+A `Grid` lines its cells up in both directions: each column is as wide as its widest cell and each row as tall as its tallest.
+
+```cpp picture="Grid" size="360x130" alt="Two rows, each with a word and a text field. The words line up at their trailing edge and the fields at their leading edge."
+Grid({.horizontalSpacing = 10, .verticalSpacing = 10},
+     GridRow(Text("Name:").GridColumnAlignment(Trailing), TextField("", name).Frame({.width = 180})),
+     GridRow(Text("City:"), TextField("", city).Frame({.width = 180})))
+```
+
+Leave a spacing out and the cells are as far apart as they ask to be.
+
+### Put a view across all the columns
+
+A child that is not a `GridRow` is a row of its own, over every column. A line between two rows is a `Divider` with no row around it:
+
+```cpp picture="GridAcross" size="320x150" alt="A small table of three rows with a line over the last one, the total."
+Grid({.alignment = {Trailing, FirstTextBaseline}, .horizontalSpacing = 40, .verticalSpacing = 8},
+     GridRow(Text("Photos"), Text("12.4 GB")),
+     GridRow(Text("Music"), Text("3.1 GB")),
+     Divider().GridCellUnsizedAxes(true, false),
+     GridRow(Text("Total"), Text("15.5 GB")))
+```
+
+`GridCellUnsizedAxes` keeps a view that takes all the room it finds, as a divider does, from making the grid wider.
+
+### Change one cell
+
+- `GridCellColumns` puts a cell over several columns.
+- `GridCellAnchor` says where it stands in its room.
+- `GridColumnAlignment` lines up the whole column the cell is in.
+
+<Aside kind="note">
+A grid makes all of its cells at once, which is how it knows each column’s width. For hundreds of them in a scroll view use `LazyVGrid`.
+</Aside>

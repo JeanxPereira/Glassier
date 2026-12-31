@@ -1,0 +1,37 @@
+---
+topics:
+  - title: Other ways to arrange views
+    symbols: [VStack, HStack, Grid]
+  - title: Changing what is over what
+    symbols: [Element]
+---
+
+## Overview
+
+A `ZStack` puts its children in the same place. The first is at the back and the last at the front.
+
+```cpp picture="ZStack" size="320x120" alt="A turning spinner over a dimmed list of two lines."
+ZStack(Center,
+       VStack(Center, 6, Text("Holiday photos", 22), Text("1,204 items")).Opacity(0.25),
+       Spinner())
+```
+
+The stack is as large as its largest child, or as those with the highest `LayoutPriority` when they differ.
+
+### Line the children up
+
+The alignment has both directions. `Center` is the middle of the two; for another place write the horizontal one and the vertical one:
+
+```cpp picture="ZStackCorner" size="320x130" alt="A box with a sentence in it and the word New in its top trailing corner."
+ZStack({Trailing, Top},
+       GroupBox({Text("Your library is up to date.").Padding(24)}),
+       Text("New", 11).Padding(8))
+```
+
+### Put something behind or over one view
+
+When the size is to be one view’s alone, use that view’s `Background` or `Overlay`. What they add is offered the view’s size and never changes it.
+
+<Aside kind="tip">
+`ZIndex` brings one child in front of the others without moving it in the code.
+</Aside>

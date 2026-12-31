@@ -1,0 +1,18 @@
+---
+context: |
+  std::function<void()> open;
+topics:
+  - title: Controls
+    symbols: [.Disabled]
+---
+
+## Overview
+
+With `false` the pointer goes through the view to what is behind it. Use it for a decoration over a control:
+
+```cpp
+PushButton("Open", open)
+    .Overlay(Shape(ShapeKind::Capsule, Color{1.0f, 0.8f, 0.0f, 0.3f}).AllowsHitTesting(false))
+```
+
+The view looks the same. To show that a control cannot be used, use `Disabled`.

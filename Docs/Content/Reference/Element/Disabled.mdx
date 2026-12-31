@@ -1,0 +1,22 @@
+---
+context: |
+  State<std::string> name = std::string();
+topics:
+  - title: Controls
+    symbols: [PushButton, TextField]
+---
+
+## Overview
+
+A control that is disabled is drawn fainter and takes neither the pointer nor the keyboard. It counts for all the controls in the view, and for
+its gestures:
+
+```cpp picture="ElementDisabled" size="360x90" alt="An empty text field and a button beside it that is faint."
+HStack(Center, 10,
+       TextField("Name", name).Frame({.width = 160}),
+       PushButton("Create").Disabled(name->empty()))
+```
+
+<Aside kind="tip">
+Disable what cannot be done now instead of hiding it. The reader learns that it is there.
+</Aside>

@@ -1,0 +1,33 @@
+---
+context: |
+  State<double> speed = 60.0;
+  State<double> charge = 0.6;
+topics:
+  - title: Its looks
+    symbols: [GaugeStyle, GaugeOptions]
+  - title: Other measures
+    symbols: [LevelIndicator, ProgressBar]
+---
+
+## Overview
+
+A `Gauge` shows where a value is between a minimum and a maximum. It only shows: for a value the person changes use a `Slider`.
+
+```cpp picture="Gauge" size="320x110" alt="The word Battery over a bar filled a little over the half, with 60% under it."
+Gauge(*charge, {.label = "Battery", .currentValueLabel = "60%"}).Frame({.width = 240})
+```
+
+The range is from 0 to 1 unless the options say another.
+
+### Show it in little room
+
+The ring and line styles are for a corner of a window, a card or a status. An open ring has a dot at the value, and a closed one fills as the value grows:
+
+```cpp picture="GaugeRings" size="320x100" alt="Two rings with the number 60 in them: an open one from green to red with a dot, and a closed one in blue."
+HStack(Center, 24,
+       Gauge(*speed, {.style = GaugeStyle::AccessoryCircular, .maximum = 100, .currentValueLabel = "60", .minimumValueLabel = "0", .maximumValueLabel = "100",
+                      .gradient = {{0.2f, 0.78f, 0.35f, 1.0f}, {1.0f, 0.8f, 0.0f, 1.0f}, {1.0f, 0.22f, 0.24f, 1.0f}}}),
+       Gauge(*speed, {.style = GaugeStyle::AccessoryCircularCapacity, .maximum = 100, .currentValueLabel = "60"}))
+```
+
+A `gradient` tells what the parts of the range mean. Without one the gauge takes the tint.

@@ -1,0 +1,7 @@
+Build/
+Resources/Apple/
+/Assets/
+.vscode/
+.idea/
+*.user
+compile_commands.json

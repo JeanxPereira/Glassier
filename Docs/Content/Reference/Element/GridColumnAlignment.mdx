@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Grids
+    symbols: [Grid, GridRow]
+---
+
+## Overview
+
+Give it to one cell and it counts for its whole column. The labels of a form end at the same line this way:
+
+```cpp picture="ElementGridColumnAlignment" size="320x110" alt="Three labels that end at the same line, each with its value after it."
+Grid({.horizontalSpacing = 8, .verticalSpacing = 6},
+     GridRow(Text("Name:").GridColumnAlignment(Trailing), Text("Studio").GridColumnAlignment(Leading)),
+     GridRow(Text("Capacity:"), Text("512 GB")),
+     GridRow(Text("Kind:"), Text("Disk")))
+```

@@ -1,0 +1,78 @@
+---
+topics:
+  - title: What it is drawn with
+    symbols: [GraphicsContext, Path, StrokeStyle, CanvasText, CanvasSymbol]
+  - title: How it behaves
+    symbols: [CanvasOptions]
+  - title: Simpler pictures
+    symbols: [Shape, SymbolImage, Picture]
+---
+
+## Overview
+
+A `Canvas` calls your function with something to draw on and the size of the view. What is drawn first is under what is drawn after it.
+
+```cpp picture="Canvas" size="360x130" alt="A blue line that rises and falls over a pale area of the same colour, with a dot at its end."
+Canvas([](GraphicsContext& context, Size size) {
+    const std::vector<double> values{0.2, 0.45, 0.35, 0.7, 0.55, 0.9};
+    const Color blue{0.0f, 0.48f, 1.0f, 1.0f};
+    const auto place = [&](std::size_t i) { return Point{size.width * i / (values.size() - 1.0), size.height * (1.0 - values[i])}; };
+
+    Path line;
+    for (std::size_t i = 0; i < values.size(); ++i) line.LineTo(place(i));
+    Path area = line;
+    area.LineTo({size.width, size.height}).LineTo({0, size.height}).Close();
+
+    context.Fill(area, {blue.r, blue.g, blue.b, 0.2f});
+    context.Stroke(line, blue, {.width = 3, .roundCap = true});
+    const Point end = place(values.size() - 1);
+    context.Fill(Path::Ellipse({end.x - 5, end.y - 5, 10, 10}), blue);
+}).Frame(300, 90)
+```
+
+A canvas is as large as the place it is given. It is one view: what it draws has no layout, no state and no input of its own.
+
+### Make a control
+
+A control is a view with a canvas for its looks and a gesture for its input. This one turns as the pointer drags it, and says its value to a screen reader:
+
+```cpp picture="CanvasDial" size="360x150" alt="A dial: an arc of a circle, blue up to its value, with 65 in the middle."
+struct Dial {
+    State<double> value = 0.65;
+
+    Element body() {
+        return Canvas([value = *value](GraphicsContext& context, Size size) {
+                   const double radius = std::min(size.width, size.height) / 2 - 6;
+                   const bool dark = context.ColorScheme() == Appearance::Dark;
+                   Path track;
+                   track.Arc({size.width / 2, size.height / 2}, radius, 135, 405);
+                   context.Stroke(track, dark ? Color{1, 1, 1, 0.15f} : Color{0, 0, 0, 0.1f}, {.width = 10, .roundCap = true});
+                   context.Stroke(track, {0.0f, 0.48f, 1.0f, 1.0f}, {.width = 10, .roundCap = true, .to = value});
+                   context.Draw(std::format("{:.0f}", value * 100), {size.width / 2, size.height / 2}, {.pointSize = 28, .semibold = true});
+               })
+            .Frame(110, 110)
+            .Gesture(DragGesture().OnChanged([value = value](const DragValue& drag) {
+                value = std::clamp(1.0 - drag.location.y / 110, 0.0, 1.0);
+            }))
+            .AccessibilityLabel("Volume")
+            .AccessibilityValue(std::format("{:.0f}%", *value * 100));
+    }
+};
+```
+
+Take the values the drawing needs into the function, as `value` is here. When a state the body reads changes, the view is described again and the
+function is called again; until then what it drew stays, and costs nothing.
+
+### Draw what moves
+
+With `animates`, the function is called for each frame, and `Time()` says how many seconds have gone by:
+
+```cpp
+Canvas([](GraphicsContext& context, Size size) {
+    const double x = size.width / 2 + std::sin(context.Time() * 2) * (size.width / 2 - 8);
+    context.Fill(Path::Ellipse({x - 8, size.height / 2 - 8, 16, 16}), {1.0f, 0.58f, 0.0f, 1.0f});
+}, {.animates = true})
+```
+
+A canvas that animates draws its window on every frame. Use `WithAnimation` and the modifiers of a view where they are enough, and let a canvas rest
+when nothing in it moves.

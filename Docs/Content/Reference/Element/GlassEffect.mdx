@@ -1,0 +1,42 @@
+---
+topics:
+  - title: The glass
+    symbols: [Glass, RoundedRectangle]
+  - title: Several together
+    symbols: [GlassEffectContainer, .GlassEffectID, .GlassEffectUnion]
+---
+
+## Overview
+
+The glass is as large as the view and stands behind it. Leave room between the two with `Padding`:
+
+```cpp picture="ElementGlassEffect" size="360x90" alt="Two titles on glass: one in a capsule, one in a rectangle with round corners."
+HStack(Center, 16,
+       Text("Saved").Padding(12).GlassEffect(),
+       Text("Edited today").Padding(12).GlassEffect(Glass::Regular(), RoundedRectangle(12)))
+```
+
+Without a shape the glass is a capsule. `Circle` and `Capsule` are shapes too.
+
+What is in the view turns light or dark with its glass, so a text stays readable over whatever is behind the two.
+
+## A glass that answers to the pointer
+
+An `Interactive` glass swells and lights up under a press. What the press does is said by a gesture:
+
+```cpp
+struct LikeView {
+    State<int> likes = 0;
+
+    Element body() {
+        return Text(std::format("{} likes", *likes))
+            .Padding(12)
+            .GlassEffect(Glass::Regular().Interactive())
+            .OnTapGesture([*this] { likes = *likes + 1; });
+    }
+};
+```
+
+<Aside kind="tip">
+For a button, use `ActionButton` with `ButtonStyle`: the keyboard and a screen reader can press it as well.
+</Aside>

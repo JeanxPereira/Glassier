@@ -1,0 +1,32 @@
+---
+context: |
+  std::function<void()> erase, keep;
+topics:
+  - title: Where it is used
+    symbols: [.GlassEffect, .ButtonStyle, ActionButton]
+  - title: Drawn together
+    symbols: [GlassEffectContainer]
+---
+
+## Overview
+
+Liquid Glass lets through what is behind it, and bends it at the edges. A button takes a `Glass` in its style:
+
+```cpp picture="Glass" size="360x90" alt="Three buttons of glass: Keep, More, and Erase, which is red."
+HStack(Center, 12,
+       ActionButton("Keep", keep).ButtonStyle(GlassStyle(Glass::Regular())),
+       ActionButton("More", keep).ButtonStyle(GlassStyle(Glass::Clear())),
+       ActionButton("Erase", erase).ButtonStyle(GlassStyle(Glass::Regular().Tint(Color{0.9f, 0.1f, 0.2f, 1.0f}))))
+```
+
+- `Regular` keeps a title readable over anything.
+- `Clear` lets more through. Use it over a photograph or a film.
+- `Tint` gives either of them a colour.
+
+<Aside kind="tip">
+Tint the one button that matters most. Where everything has a colour, none stands out.
+</Aside>
+
+<Aside kind="note">
+`Interactive` and `Identity`, which is no glass at all, are for `GlassEffect`. A button always has its glass and always answers to the pointer.
+</Aside>

@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Use it in
+    symbols: [KeyboardShortcut, .KeyboardShortcut]
+  - title: Held with it
+    symbols: [Command, Shift, Option]
+---
+
+## Overview
+
+The key of the system. On a PC’s keyboard it is the Windows key, or Super; in the Mac’s marks it is written as Control is.
+
+```cpp
+PushButton("Go", [] {}).KeyboardShortcut(Key::G, System | Command)
+```
+
+Join it to the others with `|`.

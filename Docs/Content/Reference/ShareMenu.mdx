@@ -1,0 +1,15 @@
+---
+topics:
+  - title: As a button
+    symbols: [ShareLink]
+---
+
+## Overview
+
+It answers the items of a `ShareLink`, to be put in another menu. Call it in the body of a view:
+
+```cpp
+struct PhotoRow {
+    Element body() { return Text("Harbour.jpg").ContextMenu(ShareMenu({.title = "Harbour", .files = {"C:/Photos/Harbour.jpg"}})); }
+};
+```

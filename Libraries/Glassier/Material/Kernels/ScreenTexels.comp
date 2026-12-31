@@ -1,0 +1,34 @@
+// The desktop's picture as the layers read it: linear half floats with the standard white at `white` (what the compositor works in when
+// it manages colour, scRGB) encoded as sRGB bytes, opaque. Glassier's own.
+//
+// Bindings (storage buffers): 0 the pixels, four halves in two words; 1 the texels, BGRA8.
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint first;    // the first pixel of this dispatch
+    uint count;    // the pixels
+    float white;
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Pixels { uvec2 pixels[]; };
+layout(std430, binding = 1) writeonly buffer Texels { uint texels[]; };
+
+//@own: the sRGB transfer function's encoding
+float Encode(float v)
+{
+    v = clamp(v, 0.0, 1.0);
+    return v <= 0.0031308 ? v * 12.92 : 1.055 * pow(v, 1.0 / 2.4) - 0.055;
+}
+
+//@own: one pixel
+void main()
+{
+    const uint i = arguments.first + gl_GlobalInvocationID.x;
+    if (i >= arguments.count) return;
+    const vec2 rg = unpackHalf2x16(pixels[i].x) / arguments.white;
+    const float b = unpackHalf2x16(pixels[i].y).x / arguments.white;
+    texels[i] = packUnorm4x8(vec4(Encode(b), Encode(rg.g), Encode(rg.r), 1.0));
+}

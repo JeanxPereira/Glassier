@@ -1,0 +1,19 @@
+---
+context: |
+  State<bool> sounds = true;
+topics:
+  - title: Where it is used
+    symbols: [GroupedFormView]
+  - title: Its rows
+    symbols: [FormRow, FormCellRow]
+---
+
+## Overview
+
+A section is one box of a form, with lines between its rows. Give it a title, or `std::nullopt` for none:
+
+```cpp picture="FormSection" size="380x130" alt="A box with the title Notifications and one row, Play sounds, with a switch."
+GroupedFormView({FormSection("Notifications", {FormRow("Play sounds", Switch(sounds))})})
+```
+
+Put together what the reader changes together, and give the box a title only when the rows do not say it.

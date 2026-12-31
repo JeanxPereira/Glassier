@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Running it
+    symbols: [RunApp, ProgramOptions]
+  - title: Opening and closing
+    symbols: [OpenWindowKey, DismissKey]
+---
+
+## Overview
+
+A `Scene` says how a window opens and what is in it. `content` is called for each window that opens, so that each has a state of its own.
+
+With `many`, another window opens every time it is asked for. Without it, the one that is open comes to the front.
+
+The scene whose id is `App::SettingsScene` is the program’s settings, and gives its menu the Settings item.

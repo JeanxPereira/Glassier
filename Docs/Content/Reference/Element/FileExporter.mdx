@@ -1,0 +1,23 @@
+---
+topics:
+  - title: The other way
+    symbols: [.FileImporter]
+---
+
+## Overview
+
+The dialog offers a name and the kinds of file you can write. The function is told where, and your program writes the file:
+
+```cpp
+struct SaveButton {
+    State<bool> saving = false;
+    std::function<void(const std::filesystem::path&)> write;
+
+    Element body() {
+        return PushButton("Save As…", [*this] { saving = true; })
+            .FileExporter(saving, "Untitled.txt", {{"Text", {"txt"}}}, [write = write](std::filesystem::path where) { write(where); });
+    }
+};
+```
+
+The system asks before a file is replaced.

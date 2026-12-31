@@ -1,0 +1,38 @@
+---
+topics:
+  - title: Its items
+    symbols: [CollectionItemState, CollectionHighlight, CollectionSection]
+  - title: What it answers to
+    symbols: [CollectionGridOptions]
+  - title: Other grids and lists
+    symbols: [LazyVGrid, List, Table]
+---
+
+## Overview
+
+A `CollectionGrid` shows items in lines, as many to a line as fit, and lets a person select them: with a press, with a rectangle drawn around them or with the arrows. Say what each item looks like by its state:
+
+```cpp picture="CollectionGrid" size="360x150" alt="Six coloured squares in two lines, one of them with a blue ring because it is selected."
+struct Swatches {
+    State<std::set<std::string>> chosen = std::set<std::string>{"2"};
+
+    Element body() {
+        return CollectionGrid({"1", "2", "3", "4", "5", "6"},
+                              [](const std::string& id, const CollectionItemState& state) {
+                                  const float n = static_cast<float>(id[0] - '1') / 6.0f;
+                                  Element tile = Shape(ShapeKind::RoundedRectangle, Color{0.3f + 0.6f * n, 0.5f, 0.95f - 0.6f * n, 1}, 10).Frame(56, 56);
+                                  if (state.Chosen())
+                                      tile = Element(std::move(tile)).Background(Shape(ShapeKind::RoundedRectangle, Color{0, 0.48f, 1, 1}, 13).Frame(62, 62));
+                                  return tile;
+                              },
+                              {.itemSize = {64, 64}, .selection = chosen})
+            .Frame({.width = 260, .height = 150});
+    }
+};
+```
+
+The grid scrolls, and makes only the items in sight. It draws nothing of its own around a selected item: the look is all yours.
+
+### Let the items be moved
+
+With `move` in the options a person drags the items to another place. The function has their numbers and the number they go before, as `Move` takes them.

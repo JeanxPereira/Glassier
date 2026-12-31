@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Stacks
+    symbols: [HStack, VStack, Spacer]
+---
+
+## Overview
+
+A stack divides its room among its children. One with a greater priority is offered all but the least the others can do with, and those share what
+it leaves. Without a priority it is 0.
+
+```cpp picture="ElementLayoutPriority" size="360x90" alt="Two boxes in a row. The first, Notes, takes almost all the width, and the second, Tags, is narrow."
+HStack(Center, 10,
+       GroupBox({Text("Notes").Frame({.minWidth = 60, .maxWidth = 2000})}).LayoutPriority(1),
+       GroupBox({Text("Tags").Frame({.minWidth = 60, .maxWidth = 2000})}))
+    .Padding(EdgeSet::Horizontal, 20)
+```
+
+With the same priority the two boxes would be as wide as each other.

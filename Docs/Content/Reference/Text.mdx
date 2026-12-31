@@ -1,0 +1,65 @@
+---
+topics:
+  - title: Lines
+    symbols: [.LineLimit, .MultilineTextAlignment, TextAlignment, .MinimumScaleFactor, .FixedSize]
+  - title: How it looks
+    symbols: [TextRun, HierarchicalLevel]
+  - title: Text the reader edits
+    symbols: [TextField, TextEditor]
+---
+
+## Overview
+
+A `Text` is one line where it has the room, and is broken at its words where it does not:
+
+```cpp picture="Text" size="320x120" alt="A sentence about a museum's hours in two lines, broken between two words."
+Text("The museum opens at nine and closes at six, but on Thursdays it stays open until ten.")
+    .Frame({.width = 280})
+```
+
+It is as wide as its widest line, so a border or a background around it is only as large as the words are. A `\n` in the text begins a new line.
+
+### Choose the size and the strength
+
+The size is in points, 13 unless you say another. After it comes how strong the text is:
+
+```cpp picture="TextSizes" size="320x100" alt="A title, Kyoto, over a smaller and paler line, Three days in April."
+VStack(Leading, 4,
+       Text("Kyoto", 22),
+       Text("Three days in April", 13, HierarchicalLevel::Secondary))
+```
+
+### Give a part of it another colour
+
+Hand over the parts in a list. They are one text: it is broken into lines and cut as if it were of one colour.
+
+```cpp picture="TextRuns" size="320x100" alt="One line, Build finished in 12 seconds, with a green word, dark words and grey ones."
+Text({{"Build "}, {"finished", HierarchicalLevel::Primary, Color{0.16f, 0.6f, 0.28f, 1.0f}}, {" in 12 seconds", HierarchicalLevel::Secondary}})
+```
+
+### Let the reader copy it
+
+A text cannot be selected unless you say so. `TextSelection` lets the reader select words with the pointer and copy them:
+
+```cpp
+Text("Order 2041-7").TextSelection()
+```
+
+### Keep it short
+
+A text has only the lines its place has the height for, one at the least. `LineLimit` gives it fewer. What is left over ends in an ellipsis:
+
+```cpp picture="TextLineLimit" size="320x100" alt="The sentence about the museum in one line that ends in an ellipsis."
+Text("The museum opens at nine and closes at six, but on Thursdays it stays open until ten.")
+    .LineLimit(1)
+    .Frame({.width = 280})
+```
+
+<Aside kind="note">
+A container that divides its height, such as a `Grid`, may offer a text less than all its lines ask for. `FixedSize(false, true)` keeps every line,
+at the width it has.
+</Aside>
+
+### Give its parts looks of their own
+
+An `AttributedString` has parts in bold, in another colour or with a link. Give it to `Text` in the place of the string. For a look of the whole text use `Font`, `Bold` and `ForegroundStyle`.

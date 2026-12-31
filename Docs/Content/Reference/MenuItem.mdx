@@ -1,0 +1,38 @@
+---
+context: |
+  State<bool> hidden = false;
+  std::function<void()> rename, mail, message;
+topics:
+  - title: Where it is used
+    symbols: [MenuButton, .ContextMenu]
+  - title: Its keys
+    symbols: [KeyboardShortcut, KeyCommand]
+---
+
+## Overview
+
+An item is a title and what it does. Name only what you set:
+
+```cpp
+MenuButton("View", {{.title = "Hidden Files", .checked = *hidden, .action = [*this] { hidden = !*hidden; }},
+                    {.title = "Rename…", .enabled = false, .action = rename},
+                    MenuItem::Separator(),
+                    MenuItem::Header("Send"),
+                    {.title = "Share", .submenu = {{.title = "Mail", .action = mail},
+                                                   {.title = "Message", .action = message}}}})
+```
+
+- `checked` puts a tick before the title.
+- `enabled` is true unless you say otherwise. An item that is not enabled is dimmed and cannot be chosen.
+- `symbol` is the name of a symbol before the title.
+- `submenu` is a menu that opens beside the item. `opens` is a function that makes one each time.
+- `shortcut` is the item's keys, shown at its end. `command` is the name of a command whose keys it has.
+- `keyEquivalent` is a text shown in their place.
+
+`Separator` is a line between items, and `Header` a title over some of them.
+
+The keys of an item in a `MenuButton` do what the item does while the menu is closed. In a `ContextMenu` they are only shown.
+
+### Change an item with a key
+
+An item with `alternate` takes the place of the one before it while its `modifiers` are held.

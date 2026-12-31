@@ -1,0 +1,30 @@
+---
+topics:
+  - title: The motion
+    symbols: [Animation]
+  - title: Views that come and go
+    symbols: [Transition, .Transition]
+---
+
+## Overview
+
+A change of a state shows at once. Make it inside `WithAnimation` and what it changes on the screen moves there:
+
+```cpp
+struct SizeView {
+    State<bool> large = false;
+
+    Element body() {
+        return VStack(Center, 16,
+                      Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f})
+                          .Frame({.width = *large ? 120.0 : 60.0, .height = *large ? 120.0 : 60.0}),
+                      PushButton("Change size", [*this] {
+                          WithAnimation(Animation::Default(), [&] { large = !*large; });
+                      }));
+    }
+};
+```
+
+Places, sizes, opacities and turns move. A view that the change brings in or takes away has a `Transition`.
+
+If the state changes again on the way, the motion goes on from where it is.

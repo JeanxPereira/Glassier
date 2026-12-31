@@ -1,0 +1,51 @@
+---
+topics:
+  - title: The motion of a phase
+    symbols: [Animation]
+  - title: On a view
+    symbols: [.PhaseAnimator]
+  - title: Several properties on a clock
+    symbols: [KeyframeAnimator]
+---
+
+## Overview
+
+A phase is a state of the view: a size, a colour, a case of an enumeration of yours. Give them in order, and say what the view is in each. `PhaseAnimator` goes from one to the next, and from the last to the first, for as long as the view is there:
+
+```cpp
+PhaseAnimator(std::vector{1.0, 1.15}, [](double scale) {
+    return SymbolImage("heart.fill"_symbol, 40).ScaleEffect(scale);
+})
+```
+
+## Once, when something happens
+
+With a trigger the view rests in the first phase. Each time the trigger is another, the phases run once and end in the first again. A trigger that changes during a run starts it over:
+
+```cpp
+struct LikeView {
+    State<int> likes = 0;
+
+    Element body() {
+        return HStack(Center, 12,
+                      PhaseAnimator(
+                          std::vector{0.0, -12.0, 0.0}, *likes,
+                          [](double y) { return SymbolImage("hand.thumbsup.fill"_symbol, 28).Offset(0, y); }),
+                      PushButton("Like", [*this] { likes += 1; }));
+    }
+};
+```
+
+## An animation for each phase
+
+The last argument gives the animation that takes the view into a phase. Without it that is `Animation::Default()`:
+
+```cpp
+PhaseAnimator(
+    std::vector{false, true}, [](bool dim) { return Text("Recording").Opacity(dim ? 0.4 : 1.0); },
+    [](bool dim) { return dim ? Animation::EaseIn(0.8) : Animation::EaseOut(0.3); })
+```
+
+The next phase comes when a curve ends, or when a spring has run for its response, while it still settles. The motions join without a stop.
+
+Phases that all have `Animation::None()` do not go round: the view stays in the first.

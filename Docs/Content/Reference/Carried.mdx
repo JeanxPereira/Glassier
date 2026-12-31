@@ -1,0 +1,26 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Transfer, Carries, .DropsOf, .OnDrop]
+---
+
+## Overview
+
+`Carried<T>` gives the values of a type that a drag has, in a vector, which is empty when it has none:
+
+```cpp
+struct FilesView {
+    State<std::string> told = std::string("Drop files here");
+
+    Element body() {
+        return Text(*told).Padding(30).ContentShape().DropsOf(
+            Carries<std::filesystem::path>,
+            [*this](const Transfer& drag, Point) {
+                told = std::format("{} files", Carried<std::filesystem::path>(drag).size());
+                return true;
+            });
+    }
+};
+```
+
+`DropDestination` calls it for you.

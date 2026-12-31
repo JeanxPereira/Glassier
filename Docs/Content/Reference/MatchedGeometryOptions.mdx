@@ -1,0 +1,17 @@
+---
+context: |
+  Namespace space;
+topics:
+  - title: Where they are used
+    symbols: [.MatchedGeometryEffect, MatchedGeometryProperties]
+---
+
+## Overview
+
+`properties` says what a view takes of its source's frame, and `anchor` which point of the view comes to the anchor of the source. With `isSource` off the view follows and is never followed:
+
+```cpp
+Text("New").MatchedGeometryEffect("inbox", space, {.properties = MatchedGeometryProperties::Position, .anchor = UnitPoint::TopTrailing(), .isSource = false})
+```
+
+Of several sources that show at once, the newest is the one the others follow.

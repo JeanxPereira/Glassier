@@ -1,0 +1,42 @@
+---
+context: |
+  Namespace space;
+  State<bool> open = false;
+  State<std::string> tab = std::string("Day");
+topics:
+  - title: Its options
+    symbols: [MatchedGeometryOptions, MatchedGeometryProperties, Namespace]
+  - title: Other movements
+    symbols: [.Transition, .Animation, .GlassEffectID]
+---
+
+## Overview
+
+Views with the same id in the same `Namespace` share a frame. Use it to let one view seem to become another, or to let a mark travel between the things it marks.
+
+### Let a view become another
+
+Give the view that goes and the one that comes the same id, and make the change in `WithAnimation`. The one that comes starts from the place and the size of the one that goes, and while they travel one fades into the other:
+
+```cpp
+*open ? Shape(ShapeKind::RoundedRectangle, Color{0.2f, 0.5f, 1.0f, 1.0f}).MatchedGeometryEffect("card", space).Frame(300, 200).Id("open")
+      : Shape(ShapeKind::RoundedRectangle, Color{0.2f, 0.5f, 1.0f, 1.0f}).MatchedGeometryEffect("card", space).Frame(80, 60).Id("closed")
+```
+
+Two views that take turns at one place need an `Id` each: without it they are one view that changed.
+
+The effect goes before the `Frame`, so that the view itself takes the size it is given on the way.
+
+### Move a mark
+
+A view with `isSource` off has no frame to share and goes where the source of its id is. Changing its id sends it to another:
+
+```cpp picture="MatchedGeometryEffect" size="320x60" alt="The words Day, Week and Month in a row, the first on a grey capsule."
+HStack(Center, 4, Text("Day").Padding(8).MatchedGeometryEffect("Day", space), Text("Week").Padding(8).MatchedGeometryEffect("Week", space),
+       Text("Month").Padding(8).MatchedGeometryEffect("Month", space))
+    .Background(Shape(ShapeKind::Capsule, Color{0.5f, 0.5f, 0.5f, 0.25f}).MatchedGeometryEffect(*tab, space, {.isSource = false}))
+```
+
+The room a view has among its neighbours does not change: only where it is drawn does.
+
+For shapes of Liquid Glass that part and join use `GlassEffectID`.

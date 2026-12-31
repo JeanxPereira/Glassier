@@ -1,0 +1,39 @@
+---
+topics:
+  - title: Making one
+    symbols: [ToolbarSymbolItem, ToolbarMenuItem, ToolbarTitle, ToolbarFlexibleSpace]
+  - title: Where it goes
+    symbols: [.WindowToolbar, NavigationSplitView]
+---
+
+## Overview
+
+An item is a part of the toolbar in a window’s title bar. The functions below make them, and `WindowToolbar` or a `NavigationSplitView` takes a list:
+
+```cpp
+struct ListPage {
+    std::function<void()> add;
+    bool mayAdd = true;
+
+    Element body() {
+        std::vector<WindowToolbarItem> items;
+        if (mayAdd) items.push_back(ToolbarSymbolItem("plus"_symbol, add, false));
+        return Text("Nothing here yet").WindowToolbar(std::move(items));
+    }
+};
+```
+
+### Say what stays in a narrow window
+
+What does not fit goes to a menu at the end of the toolbar, under the item’s label. An item with a higher `Priority` stays longer:
+
+```cpp
+struct PrintPage {
+    std::function<void()> add, print;
+
+    Element body() {
+        return Text("Letter").WindowToolbar({ToolbarSymbolItem("plus"_symbol, add, false, "New").Priority(1000),
+                                             ToolbarSymbolItem("printer"_symbol, print, false, "Print")});
+    }
+};
+```

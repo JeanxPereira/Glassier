@@ -1,0 +1,11 @@
+---
+topics:
+  - title: Who tells it
+    symbols: [GeometryReader, .OnGeometryChange, .VisualEffect]
+---
+
+## Overview
+
+- `GetSize` is the size of the view.
+- `GlobalFrame` is where it stands in the window. A view that asks for it is described again whenever it moves.
+- `ScrollBounds` is the part of the scroll view around that shows, measured from the view’s own corner. Only `VisualEffect` is told it, and only inside a scroll view.

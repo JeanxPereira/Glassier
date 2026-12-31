@@ -1,0 +1,30 @@
+---
+topics:
+  - title: Where it comes from
+    symbols: [.OnKeyPress, .Focusable]
+  - title: What it holds
+    symbols: [Key, KeyModifiers, KeyPhase]
+---
+
+## Overview
+
+An action given to `OnKeyPress` is told which key it was, whether it was pressed or is held, and what was held along with it:
+
+```cpp
+struct Counter {
+    State<int> count = 0;
+
+    Element body() {
+        return Text(std::format("{}", *count), 22)
+            .Frame(120, 60)
+            .Focusable()
+            .OnKeyPress([*this](const KeyPress& press) {
+                if (press.key != Key::Up) return false;
+                count += press.modifiers.shift ? 10 : 1;
+                return true;
+            });
+    }
+};
+```
+
+A key that is let go is not told.

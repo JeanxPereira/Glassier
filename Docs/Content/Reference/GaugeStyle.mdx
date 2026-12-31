@@ -1,0 +1,15 @@
+---
+context: |
+  State<double> speed = 0.6;
+topics:
+  - title: Where it is used
+    symbols: [Gauge, GaugeOptions]
+---
+
+## Overview
+
+`LinearCapacity` is a bar with its labels around it, and `AccessoryLinearCapacity` a thinner one. `AccessoryLinear` is a line with a dot at the value, `AccessoryCircular` an open ring with a dot, and `AccessoryCircularCapacity` a ring that closes as the value grows.
+
+```cpp picture="GaugeStyle" size="320x70" alt="A line with a dot a little past its middle, between Low and High."
+Gauge(*speed, {.style = GaugeStyle::AccessoryLinear, .minimumValueLabel = "Low", .maximumValueLabel = "High"}).Frame({.width = 240})
+```

@@ -1,0 +1,46 @@
+---
+topics:
+  - title: Its parts
+    symbols: [SidebarSection, SidebarItem]
+  - title: Where it goes
+    symbols: [NavigationSplitView]
+---
+
+## Overview
+
+A `SidebarList` is the list of places in the sidebar of a window, each with a symbol and a title. Give it the sections and the state with the `id` of the
+one that is chosen:
+
+```cpp
+struct FilesSidebar {
+    State<std::string> place = std::string("recent");
+
+    Element body() {
+        return SidebarList({{.items = {{"recent", "Recents", "clock"_symbol},
+                                       {"shared", "Shared", "folder"_symbol}}},
+                            {.title = "Tags",
+                             .items = {{"work", "Work", "tag"_symbol}, {"home", "Home", "tag"_symbol}}}},
+                           place);
+    }
+};
+```
+
+Once it was clicked, the up and down arrows go from one place to the next. It scrolls when there are more than fit.
+
+### Search in it
+
+`search` puts a field at the top of the sidebar, where it stays while the list scrolls under it. What the list shows for the text is up to you: give it fewer items.
+
+```cpp
+struct NotesSidebar {
+    State<std::string> note = std::string("list"), query = std::string();
+
+    Element body() {
+        std::vector<SidebarItem> found;
+        for (const SidebarItem& each : {SidebarItem{"list", "Shopping", "text.pad.header"_symbol},
+                                        SidebarItem{"trip", "Trip", "text.pad.header"_symbol}})
+            if (each.title.contains(*query)) found.push_back(each);
+        return SidebarList({{.items = found}}, note, {.search = query});
+    }
+};
+```

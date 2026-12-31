@@ -1,0 +1,35 @@
+---
+context: |
+  State<std::string> font = std::string("Inter");
+topics:
+  - title: Other ways to choose
+    symbols: [PopUpButton]
+  - title: Text without a list
+    symbols: [TextField]
+---
+
+## Overview
+
+A `ComboBox` is a text field with a list. The reader chooses from the list or types something that is not in it. Give it the list and the `State` that has
+the text.
+
+```cpp picture="ComboBox" size="320x72" alt="A text field that says Inter with an arrow button at its end."
+ComboBox({"Inter", "JetBrains Mono", "Source Serif"}, font).Frame({.width = 200})
+```
+
+The state is written when the reader is done: on Return, when an item is chosen, or when the keyboard goes to another control. It does not change with
+each letter.
+
+The arrow at the end opens the list, and so does the down arrow of the keyboard. The list shows five items at a time and scrolls to the others.
+
+### Say what goes in it
+
+The last argument is the text an empty field shows:
+
+```cpp picture="ComboBoxPlaceholder" size="320x72" alt="An empty text field with the grey words Choose or type a font."
+ComboBox({"Inter", "JetBrains Mono"}, "", {}, "Choose or type a font").Frame({.width = 200})
+```
+
+<Aside kind="tip">
+When only what is in the list is right, use a `PopUpButton`.
+</Aside>

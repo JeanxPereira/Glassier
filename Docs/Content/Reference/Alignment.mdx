@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Parts of a place
+    symbols: [UnitPoint, Edge, EdgeSet]
+  - title: Where it is used
+    symbols: [ZStack, Grid, Element]
+---
+
+## Overview
+
+An `Alignment` says where a view stands in a place larger than it: at a side, at a corner, or in the middle.
+
+```cpp picture="Alignment" size="360x110" alt="Two boxes: in the first a word is at the top left corner, in the second at the bottom right one."
+HStack(Center, 16,
+       GroupBox({Text("Top").Frame(120, 50, Alignment::TopLeading())}),
+       GroupBox({Text("Bottom").Frame(120, 50, Alignment::BottomTrailing())}))
+```
+
+`Frame`, `Overlay` and `Background` take one, and so does a `ZStack`. Without one the view is in the middle.
+
+### Join two
+
+An alignment is one across and one down, so any two make one:
+
+```cpp
+Text("Total").Frame(200, 40, {Trailing, FirstTextBaseline})
+```

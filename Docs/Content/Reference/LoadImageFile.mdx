@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Drawing it
+    symbols: [Image, Picture]
+---
+
+## Overview
+
+`LoadImageFile` reads a photograph or a drawing in any format the system knows, and turns it the way it was taken.
+
+```cpp
+struct CoverView {
+    std::string problem;
+    std::shared_ptr<const Image> cover =
+        std::make_shared<const Image>(LoadImageFile(L"Cover.jpg", 600, &problem));
+
+    Element body() {
+        if (cover->width == 0) return Text(problem);
+        return Picture(cover, 8).Frame(150, 150);
+    }
+};
+```
+
+The number is the most pixels its longest side may have. Twice the points it is drawn at is enough for a sharp picture on most displays, and takes far
+less memory than the whole photograph. 0 keeps the size of the file.
+
+When the file cannot be read the image is empty and the string says why. Pass `nullptr` if you do not need to know.

@@ -1,0 +1,190 @@
+# Element's modifiers, in groups, and the sentence under each name; each has a page, Content/Reference/Element/<Name>.mdx.
+# A public method of Element that is neither in a group nor under `untold` stops the build.
+groups:
+  - title: Size and position
+    symbols:
+      Padding: Leaves room around a view.
+      Frame: Gives a view a size, or a least and a greatest one.
+      FixedSize: Keeps a view at its ideal size, whatever room it is offered.
+      LayoutPriority: Has a stack give a view its room before the others.
+      AspectRatio: Keeps the proportion between a view’s width and its height.
+      ScaledToFit: Makes a view as large as its room allows, in its own proportions.
+      ScaledToFill: Makes a view cover its room, in its own proportions.
+      ContainerRelativeFrame: Makes a view as long as the window or the scroll view around it, or a part of that.
+      Offset: Draws a view away from where it stands.
+      Position: Puts the middle of a view at a point of its room.
+      AlignmentGuide: Says where in a view its container lines it up.
+      OnGeometryChange: Tells the size or the place of a view when it changes.
+  - title: Layers
+    symbols:
+      Overlay: Puts a view over another, in its frame.
+      Background: Puts a view behind another, in its frame.
+      ZIndex: Says which of the views of a container are drawn over the others.
+      Mask: Shows a view only where another draws.
+      CompositingGroup: Takes a view as one picture for the effects around it.
+      SafeAreaInset: Holds a view at an edge while the content goes on behind it.
+      SafeAreaBar: Holds a bar over or under a view, which takes the room that is left.
+      IgnoresSafeArea: Lets a view go under the window's toolbar.
+      BackgroundExtensionEffect: Carries a picture on under the sidebar and the toolbar.
+  - title: Appearance
+    symbols:
+      Opacity: Makes a view and all in it more or less transparent.
+      Blur: Puts what a view draws out of focus.
+      Clipped: Cuts what a view draws at its bounds.
+      ClipShape: Cuts what a view draws to a shape.
+      Border: Draws a line around a view, inside its bounds.
+      Shadow: Puts a shadow behind what a view draws.
+      ScaleEffect: Draws a view larger or smaller, in the same place.
+      RotationEffect: Draws a view turned, in the same place.
+      Rotation3DEffect: Draws a view turned in space.
+      ImageScale: Makes the symbols in a view smaller or larger beside their text.
+      ContentTransition: Says how a symbol becomes another.
+      ForegroundStyle: Gives the texts and symbols in a view a colour.
+      LabelStyle: "Says whether labels show their title, their symbol or both."
+  - title: Text
+    symbols:
+      LineLimit: Says how many lines a text may have.
+      MultilineTextAlignment: Says where the lines of a text stand beside each other.
+      MinimumScaleFactor: Lets a text shrink to fit its room.
+      Font: Gives the texts in a view a font.
+      FontWeight: Makes the texts in a view lighter or heavier.
+      FontDesign: Gives the texts in a view another design of the system's letters.
+      Bold: Makes the texts in a view bold.
+      Italic: Slants the texts in a view.
+      Monospaced: Makes every letter in a view as wide as the others.
+      MonospacedDigit: Makes every digit in a view as wide as the others.
+      Underline: Draws a line under the texts in a view.
+      Strikethrough: Draws a line through the texts in a view.
+      Kerning: Puts room between the letters of the texts in a view.
+      LineSpacing: Puts room between the lines of the texts in a view.
+      TextCase: "Shows the texts in a view in capitals or in small letters."
+      FindNavigator: Opens the find bar of a text editor.
+      FindDisabled: Leaves a text editor without its find bar.
+      ReplaceDisabled: Leaves the find bar without the row that replaces.
+  - title: Controls
+    symbols:
+      ButtonStyle: Says how the buttons in a view look.
+      ButtonBorderShape: Says the shape of the glass buttons in a view.
+      ControlSize: Says how large the controls in a view are.
+      Disabled: Stops the controls in a view from being used.
+      Tint: Gives the controls in a view an accent colour of their own.
+      Help: Gives a view a tool tip.
+  - title: Liquid Glass
+    symbols:
+      GlassEffect: Puts a view on Liquid Glass.
+      GlassEffectID: Names a glass, so that it comes out of another and goes back into it.
+      GlassEffectUnion: Makes one glass of several.
+      GlassEffectTransition: Says how a glass appears and goes away.
+  - title: Grids and lists
+    symbols:
+      GridCellColumns: Puts a cell of a grid over several columns.
+      GridCellAnchor: Says where a cell of a grid stands in its room.
+      GridColumnAlignment: Lines up the cells of a grid’s column.
+      GridCellUnsizedAxes: Keeps a cell from making its grid larger.
+      Badge: Puts a count or a word at the end of a row.
+      ListRowInsets: Sets the room around the content of a list’s row.
+      ListRowSeparator: Shows or hides the line under a list’s row.
+      ListRowSeparatorTint: Colours the line under a list’s row.
+      SwipeActions: Gives a list's row the buttons that two fingers bring out.
+  - title: Colours and blending
+    symbols:
+      Saturation: Makes the colours of a view stronger or weaker.
+      Grayscale: Takes the colours of a view towards grey.
+      Brightness: Makes a view lighter or darker.
+      Contrast: Takes the colours of a view apart, or brings them together.
+      HueRotation: Turns the colours of a view around the wheel.
+      ColorInvert: Gives a view the opposite colours.
+      ColorMultiply: Multiplies the colours of a view by another.
+      BlendMode: Says how a view meets the colours under it.
+  - title: Scrolling
+    symbols:
+      ScrollPosition: Ties the view a scroll view is at to a value.
+      ScrollTargetBehavior: Says where a scroll comes to rest.
+      ScrollTargetLayout: Has a scroll come to rest at the views of a stack.
+      ScrollIndicators: Shows or hides the scroll bars.
+      ScrollDisabled: Stops a person from scrolling.
+      ScrollBounceBehavior: Says whether a scroll view stretches past its ends.
+      ContentMargins: Leaves room between a scroll view and its content.
+      ScrollTransition: Changes how a view is drawn as it is scrolled in and out.
+      VisualEffect: Draws a view by where it is.
+      OnScrollGeometryChange: Tells how far a scroll view is scrolled.
+      OnScrollPhaseChange: Tells when a scroll begins and ends.
+      OnScrollVisibilityChange: Tells when a view is scrolled into sight and out of it.
+  - title: Pointer and gestures
+    symbols:
+      OnTapGesture: Does something when a view is tapped, once or more times.
+      OnLongPressGesture: Does something when a view is pressed and held.
+      Gesture: Gives a view a gesture, after those of the views in it.
+      HighPriorityGesture: Gives a view a gesture that comes before those of the views in it.
+      SimultaneousGesture: Gives a view a gesture that goes on along with the others.
+      OnHover: Tells when the pointer comes over a view and when it goes.
+      OnContinuousHover: Tells where the pointer is over a view.
+      ContentShape: Has the whole frame of a view take the pointer.
+      AllowsHitTesting: Says whether a view takes the pointer at all.
+  - title: Focus and keys
+    symbols:
+      Focusable: Lets a view have the focus, as a control has it.
+      Focused: Ties the focus of a view to a value.
+      OnKeyPress: Does something when a key is pressed while a view has the focus.
+  - title: Keyboard shortcuts
+    symbols:
+      KeyboardShortcut: Gives a control the keys that press it.
+      OnKeyboardShortcut: Does something when a shortcut is pressed.
+      KeyCommand: Gives a control the shortcut of a command.
+      OnKeyCommand: Does something when a command's shortcut is pressed.
+  - title: Menus and dragging
+    symbols:
+      TextSelection: Lets the texts in a view be selected and copied.
+      ContextMenu: Gives a view a menu for the other button of the mouse.
+      Draggable: Lets a view be dragged, with a value.
+      DropDestination: Takes the values of one type that are dropped on a view.
+      DropsOf: Takes whatever is dropped on a view, if it wants it.
+      OnDrop: Follows a drag over a view, and takes what is dropped.
+  - title: Windows and what is presented
+    symbols:
+      Popover: Shows a view in a popover that points at this one.
+      Sheet: Shows a view over the window, which waits for it.
+      Alert: Shows a message with buttons over the window.
+      Inspector: Shows a column of details on the trailing side of a view.
+      NavigationTitle: Sets the title of the window while a page shows.
+      ConfirmationDialog: Asks what is to be done, with a button for each answer.
+      SheetToolbar: Puts the buttons at the foot of a sheet.
+      FileImporter: Asks for a file to open.
+      FileExporter: Asks where a file is to be saved.
+      PrintDialog: Asks how something is to be printed, and prints it.
+      WindowToolbar: Sets the items of the window’s toolbar while a page shows.
+      TitlebarAccessory: Puts a bar under the window's toolbar.
+      WindowTabs: Gives the window tabs.
+      SearchSuggestions: Offers rows under a search field while it is typed in.
+      SearchScopes: Offers the places a search may look in.
+  - title: Changes
+    symbols:
+      OnAppear: Does something when a view comes in.
+      OnDisappear: Does something when a view has gone.
+      OnChange: Does something when a value is another than it was.
+      Transition: Says how a view comes and goes.
+      Animation: Animates a view whenever a value is another than it was.
+      PhaseAnimator: Takes the view from one state to the next, each with its own animation.
+      KeyframeAnimator: Takes the numbers of the view through keyframes.
+      MatchedGeometryEffect: Puts views of the same id in the frame of one of them.
+      Id: Gives a view an identity of its own.
+  - title: Values for other views
+    symbols:
+      Environment: Sets a value that the views below read.
+      Preference: Sets a value that the views around read.
+      TransformPreference: Changes a value on its way from the views below.
+      OnPreferenceChange: Does something with a value from the views below.
+  - title: Accessibility
+    symbols:
+      AccessibilityLabel: Says what a view is called.
+      AccessibilityValue: Says what a view is at.
+      AccessibilityHint: Says what a view does.
+      AccessibilityIdentifier: Names a view for the program’s own tests.
+      AccessibilityHidden: Hides a view from screen readers.
+      AccessibilityAddTraits: Adds to what a view is said to be.
+      AccessibilityRemoveTraits: Takes from what a view is said to be.
+      AccessibilityElement: Makes one element of a view and all in it.
+      AccessibilitySortPriority: Says which views are read first.
+      AccessibilityAction: Says what a view does when a screen reader presses it.
+      AccessibilityAdjustableAction: Lets a screen reader raise and lower a view’s value.
+untold: [Accessibility, Carrying, DrawingIndex, ExplicitId, GlassTags, Responds, Trait, TraitFrom, TraitOf, Traits]

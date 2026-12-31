@@ -1,0 +1,24 @@
+---
+topics:
+  - title: The transitions
+    symbols: [ContentTransition]
+  - title: Symbols
+    symbols: [SymbolImage]
+---
+
+## Overview
+
+It counts for every symbol in the view, those of its buttons too. `SymbolReplace` turns one symbol into the next when a view gives it another name:
+
+```cpp
+struct PlayButton {
+    State<bool> playing = false;
+
+    Element body() {
+        return ActionButton("", *playing ? "pause.fill"_symbol : "play.fill"_symbol, [playing = playing]() mutable { playing = !*playing; })
+            .ContentTransition(SymbolReplace);
+    }
+};
+```
+
+Without it, or with `ContentTransition::Identity`, the new symbol is there at once.

@@ -1,0 +1,18 @@
+---
+context: |
+  std::function<void()> undo, redo;
+topics:
+  - title: Where it is used
+    symbols: [Toolbar]
+---
+
+## Overview
+
+The buttons of a group share one capsule of glass. Put together those that do the same kind of thing:
+
+```cpp
+Toolbar(ToolbarGroup(ActionButton("", "arrow.uturn.backward"_symbol, undo).Help("Undo"),
+                     ActionButton("", "arrow.uturn.forward"_symbol, redo).Help("Redo")))
+```
+
+A button that has to stand out goes in a group of its own.

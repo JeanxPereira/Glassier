@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Transitions
+    symbols: [Transition, WithAnimation, Animation]
+---
+
+## Overview
+
+A view that is brought in or taken out by a change made in `WithAnimation` fades, unless it has a transition of its own:
+
+```cpp
+struct NoteView {
+    State<bool> shown = true;
+
+    Element body() {
+        std::vector<Element> parts = {PushButton("Show or Hide", [*this] {
+            WithAnimation(Animation::Default(), [&] { shown = !*shown; });
+        })};
+        if (*shown)
+            parts.push_back(Text("Saved to your library").Transition(
+                Transition::Move(Edge::Bottom).Combined(Transition::Opacity())));
+        return VStack({.spacing = 12}, std::move(parts));
+    }
+};
+```
+
+A change made without an animation shows at once.

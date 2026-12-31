@@ -1,0 +1,35 @@
+---
+context: |
+  State<int> span = 1;
+topics:
+  - title: Its look
+    symbols: [SegmentedControlMorphology]
+  - title: Other ways to choose
+    symbols: [PopUpButton, RadioButton, TabView]
+---
+
+## Overview
+
+A `SegmentedControl` shows a few choices side by side, one of them chosen. Give it their titles and the `State` that has the place of the chosen one,
+from 0.
+
+```cpp picture="SegmentedControl" size="320x72" alt="A control with the segments Day, Week and Month. Week is chosen."
+SegmentedControl({"Day", "Week", "Month"}, span)
+```
+
+-1 is no choice at all.
+
+With the keyboard, the left and right arrows go from one segment to another and Space chooses the one they are at.
+
+### Go from page to page
+
+In a bar at the top of a window the control may be of glass. Ask for the navigation look:
+
+```cpp picture="SegmentedControlNavigation" size="320x72" alt="The same three segments in a capsule of glass."
+SegmentedControl({"Day", "Week", "Month"}, span,
+                 SegmentedControlMorphology::Navigation)
+```
+
+<Aside kind="tip">
+Keep the titles to a word or two and the segments to five or fewer. For more choices use a `PopUpButton`, and for whole pages a `TabView`.
+</Aside>

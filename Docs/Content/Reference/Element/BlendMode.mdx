@@ -1,0 +1,19 @@
+---
+topics:
+  - title: The ways to blend
+    symbols: [BlendMode]
+  - title: Keeping it inside
+    symbols: [.CompositingGroup]
+---
+
+## Overview
+
+A view covers what is behind it. A blend mode mixes the two:
+
+```cpp picture="ElementBlendMode" size="320x120" alt="Two circles that overlap, one yellow and one blue. Where they meet it is dark."
+ZStack(Center,
+       Shape(ShapeKind::Circle, Color{1, 0.8f, 0.1f, 1}).Frame(70, 70).Offset(-20, 0),
+       Shape(ShapeKind::Circle, Color{0.2f, 0.6f, 1, 1}).Frame(70, 70).Offset(20, 0).BlendMode(BlendMode::Multiply))
+```
+
+The view meets all that is behind it in the window. With a `CompositingGroup` around it, it meets only what is in the group.

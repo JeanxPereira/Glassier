@@ -1,0 +1,51 @@
+---
+topics:
+  - title: Making the rows
+    symbols: [ForEach]
+  - title: Scrolling
+    symbols: [ScrollContainer, ScrollViewReader]
+  - title: Other containers
+    symbols: [VStack, LazyVGrid, List]
+---
+
+## Overview
+
+A `LazyVStack` in a scroll view makes the rows that show and no others. Ten thousand rows open as fast as ten.
+
+```cpp picture="LazyVStack" size="320x160" alt="The first rows of a long list, cut at the bottom edge."
+ScrollContainer{
+    {.margins = {16, 24, 16, 24}},
+    LazyVStack({.alignment = Leading, .spacing = 10}, {ForEach(10000, [](std::size_t i) {
+        return Text(std::format("Message {}", i + 1));
+    })})}
+```
+
+The height of the rows not made yet is taken from the mean of those that were, so the scroll bar may adjust a little as the reader goes on.
+
+<Aside kind="important">
+Outside a scroll view the stack makes every row. Put it in a `ScrollContainer`.
+</Aside>
+
+### Divide it in sections
+
+The second argument is a list of sections. `Section` gives the rows of a `ForEach` a header, a footer or both, and `pinned` keeps the headers in
+sight while their rows scroll by:
+
+```cpp picture="LazyVStackSections" size="320x160" alt="A header, Today, with two rows under it, then Yesterday with its rows."
+struct Inbox {
+    static Element Message(std::size_t i) { return Text(std::format("Message {}", i + 1)); }
+
+    Element body() {
+        return ScrollContainer{
+            {.margins = {16, 24, 16, 24}},
+            LazyVStack({.alignment = Leading, .spacing = 8, .pinned = {.sectionHeaders = true}},
+                       {ForEach(2, Message).Section(Text("Today", 17)),
+                        ForEach(9, Message).Section(Text("Yesterday", 17))})};
+    }
+};
+```
+
+### Know what a row keeps
+
+A row that leaves the sight is let go of, and its own `State` with it. Keep what must outlive that in the view around the stack.
+`OnAppear` and `OnDisappear` on a row run as it comes and goes.

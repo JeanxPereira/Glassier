@@ -1,0 +1,36 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Element, HStack, VStack]
+---
+
+## Overview
+
+`AlignmentGuide` moves the line a view is lined up by. Its function is given the view’s `ViewDimensions` and answers where the line is, from the view’s
+top or its leading edge.
+
+```cpp picture="ViewDimensions" size="320x100" alt="A large 21 and a small km/h raised to stand on the number’s own line."
+HStack(Bottom, 4,
+       Text("21", 48),
+       Text("km/h", 15)
+           .AlignmentGuide(Bottom, [](const ViewDimensions& d) { return d[Bottom] + 10; }))
+```
+
+The row lines up the bottoms of the two texts. The second says its bottom is 10 points under its frame, so it stands 10 points higher.
+
+### Read the view’s size and its other lines
+
+- `width` and `height` are the size the view was given.
+- `d[Leading]`, `d[Bottom]`, `d[FirstTextBaseline]` and the others are where each line is now.
+- `Explicit` answers only for a line that the view or something in it has moved, and nothing for the others.
+
+```cpp
+VStack(Leading, 8,
+       Text("Contents", 17),
+       Text("Chapter 1")
+           .AlignmentGuide(Leading, [](const ViewDimensions& d) { return -d.height; }))
+```
+
+<Aside kind="note">
+A guide counts only in a container that lines up by it. A guide for `Bottom` changes nothing in an `HStack` lined up by its centre.
+</Aside>

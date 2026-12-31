@@ -1,0 +1,65 @@
+---
+topics:
+  - title: The sidebar
+    symbols: [SidebarList, SidebarSection, SidebarItem]
+  - title: The toolbar
+    symbols: [.NavigationTitle, .WindowToolbar, ToolbarSymbolItem]
+  - title: Other ways to go around
+    symbols: [NavigationStack, TabView]
+---
+
+## Overview
+
+A `NavigationSplitView` is a whole window: a sidebar at the left, what was chosen in it at the right, and the toolbar over both. Name the columns
+you have:
+
+```cpp
+struct MailView {
+    State<std::string> box = std::string("inbox");
+
+    Element body() {
+        return NavigationSplitView{
+            .sidebar = SidebarList({{.items = {{"inbox", "Inbox", "tray"_symbol},
+                                               {"sent", "Sent", "paperplane"_symbol}}}},
+                                   box),
+            .detail = Text(*box == "inbox" ? "No new messages" : "Nothing sent yet"),
+            .title = "Mail"};
+    }
+};
+```
+
+Give it to `RunView` as the view of the program.
+
+### Add columns
+
+`content` is a list between the sidebar and the detail. `inspector` is a column at the right that says more about what is shown.
+
+### Say how wide they are
+
+The reader drags the lines between the columns. `sidebarWidth`, `contentWidth` and `inspectorWidth` have a `minimum`, an `ideal`, which is the
+first width, and a `maximum`. `detailMinimum` keeps room for the detail.
+
+### Show and hide a column
+
+The sidebar has a button of its own in the toolbar. To hide it from your code as well, give `sidebarShown` a `State<bool>`, which follows the reader
+too. `inspectorShown` does the same for the inspector:
+
+```cpp
+struct PhotoView {
+    State<bool> told = true;
+
+    Element body() {
+        return NavigationSplitView{
+            .detail = Text("Harbour"),
+            .inspector = Text("Taken in May"),
+            .title = "Photo",
+            .actions = {ToolbarSymbolItem("info.circle"_symbol, [*this] { told = !*told; }, false)},
+            .inspectorShown = told};
+    }
+};
+```
+
+### Fill the toolbar
+
+`navigation` has the buttons before the title and `actions` those at the end. A column may have a title and buttons of its own instead, with
+`NavigationTitle` and `WindowToolbar`.

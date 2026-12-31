@@ -1,0 +1,34 @@
+---
+context: |
+  State<bool> on = true;
+  State<double> level = 0.6;
+  State<int> period = 0;
+topics:
+  - title: Controls
+    symbols: [PushButton, Slider, Switch, ProgressBar]
+---
+
+## Overview
+
+The accent colour is what a control is drawn in when it is on, chosen or the main one. A tint takes its place in the view and in all that is in it, and in the
+menus they open:
+
+```cpp picture="ElementTint" size="360x120" alt="A switch, a slider and a button, all of them green."
+VStack(Center, 14,
+       HStack(Center, 14, Switch(on), Slider(level).Frame({.width = 140})),
+       PushButton("Start", [] {}, true))
+    .Tint(Color{0.2f, 0.78f, 0.35f, 1.0f})
+```
+
+`Tint(std::nullopt)` gives the program’s accent back to a part of the view.
+
+What a button, a checkbox or a segmented control writes over its accent is white, and black where the accent is a light one:
+
+```cpp picture="ElementTintLight" size="360x120" alt="A button, a segmented control and a checkbox in yellow, with what is written over the yellow in black."
+VStack(Center, 14,
+       HStack(Center, 14, Checkbox("Sound", on), PushButton("Start", [] {}, true)),
+       SegmentedControl({"Day", "Week", "Month"}, period))
+    .Tint(Color{1.0f, 0.78f, 0.15f, 1.0f})
+```
+
+The chosen row of a list keeps its white text over any accent.

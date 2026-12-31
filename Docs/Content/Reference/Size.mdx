@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Canvas, GraphicsContext, Rect]
+---
+
+## Overview
+
+A `Size` has a `width` and a `height`, in points. A canvas is told its own, and a drawing made from it fits whatever place the view is given:
+
+```cpp
+Canvas([](GraphicsContext& context, Size size) {
+    const double side = std::min(size.width, size.height);
+    context.Fill(Path::Ellipse({(size.width - side) / 2, (size.height - side) / 2, side, side}), {1.0f, 0.23f, 0.19f, 1.0f});
+})
+```

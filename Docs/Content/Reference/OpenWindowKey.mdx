@@ -1,0 +1,28 @@
+---
+topics:
+  - title: Windows
+    symbols: [DismissKey, RunView]
+  - title: Reading it
+    symbols: [Env]
+---
+
+## Overview
+
+A program with several windows gives each a name. Read the action in the body and call it with the name of the window to open:
+
+```cpp
+struct AboutButton {
+    Element body() {
+        auto open = Env<OpenWindowKey>();
+        return PushButton("About…", [open] { open("about"); });
+    }
+};
+```
+
+A window that opens once is brought to the front if it is open already.
+
+<Aside kind="note">
+In a program with one window, one that `RunView` runs, the action does nothing.
+</Aside>
+
+A program of several windows is run by `RunApp`.

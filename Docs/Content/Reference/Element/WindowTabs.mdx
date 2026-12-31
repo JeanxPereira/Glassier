@@ -1,0 +1,27 @@
+---
+topics:
+  - title: The tabs
+    symbols: [WindowTab, WindowTabOptions]
+  - title: Tabs inside a view
+    symbols: [TabView]
+---
+
+## Overview
+
+Tell which tabs there are and which is chosen. The view under them is what the chosen one shows, and is yours to make:
+
+```cpp
+struct Browser {
+    State<std::vector<WindowTab>> tabs = std::vector<WindowTab>{{"1", "Harbour"}, {"2", "Trains"}};
+    State<std::string> open = std::string("1");
+
+    Element body() {
+        return Text("Page " + *open).WindowTabs(*tabs, open, {.close = [*this](const std::string& id) {
+            auto left = *tabs;
+            std::erase_if(left, [&](const WindowTab& tab) { return tab.id == id; });
+            if (*open == id && !left.empty()) open = left.front().id;
+            tabs = left;
+        }});
+    }
+};
+```

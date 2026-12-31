@@ -1,0 +1,63 @@
+---
+context: |
+  State<int> count = 0;
+  State<std::string> message = std::string();
+  std::function<void()> cancel, done, send;
+topics:
+  - title: Changing how a button looks
+    symbols: [Glass, Element]
+  - title: Other buttons
+    symbols: [PushButton, PlainButton, MenuButton]
+---
+
+## Overview
+
+Give the button a title and an action. The action runs when the pointer is released over the button, or when the
+reader presses Space while the button has the keyboard.
+
+```cpp
+ActionButton("Add", [*this] { count += 1; })
+```
+
+Name a symbol to draw it beside the title:
+
+```cpp
+ActionButton("Add", "plus", [*this] { count += 1; })
+```
+
+<Picture src="Buttons" width={308} height={64} alt="Two buttons side by side over blue and orange stripes: Glass, which takes the colours behind it, and Prominent, in solid blue." />
+
+A button with a symbol alone has the sides of one with a title. Make it round with `ButtonBorderShape`, and say to a screen reader what it does:
+
+```cpp picture="ActionButtonRound" size="320x100" alt="A round button of glass with a plus sign."
+ActionButton("", "plus", [*this] { count += 1; })
+    .ButtonStyle(GlassStyle)
+    .ButtonBorderShape(Circle)
+    .AccessibilityLabel("Add")
+```
+
+### Choose a style
+
+Use `ButtonStyle` to change the material. Set on a container, it reaches every button inside.
+
+- `GlassStyle` is glass that takes the colours behind it.
+- `GlassProminent` fills the glass with the accent colour. Keep it for the main action of a view.
+- `Plain` draws the label alone, as `PlainButton` does.
+
+```cpp
+HStack(Center, 12,
+       ActionButton("Cancel", cancel).ButtonStyle(GlassStyle),
+       ActionButton("Done", done).ButtonStyle(GlassProminent))
+```
+
+### Turn a button off
+
+`Disabled` stops the action and dims the button.
+
+```cpp
+ActionButton("Send", send).Disabled(message->empty())
+```
+
+<Aside kind="tip">
+For a dialog’s or a form’s ordinary buttons, without glass, use `PushButton`.
+</Aside>

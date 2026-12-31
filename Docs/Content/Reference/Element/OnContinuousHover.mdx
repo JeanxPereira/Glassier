@@ -1,0 +1,20 @@
+---
+context: |
+  State<std::string> told = std::string("Away");
+topics:
+  - title: The place
+    symbols: [Point]
+---
+
+## Overview
+
+The action is told each place the pointer goes to, from the view’s top left corner, and nothing once it has left:
+
+```cpp
+Text(*told)
+    .Frame(200, 80)
+    .ContentShape()
+    .OnContinuousHover([*this](std::optional<Point> at) {
+        told = at ? std::format("{:.0f}, {:.0f}", at->x, at->y) : std::string("Away");
+    })
+```

@@ -1,0 +1,33 @@
+---
+topics:
+  - title: What is dragged
+    symbols: [.Draggable, .DropsOf]
+---
+
+## Overview
+
+Name the type to take. The action is told the values and the place in the view where they were let go, and answers whether it took them:
+
+```cpp
+struct BasketView {
+    State<std::string> held = std::string("Drop a word here");
+    State<bool> over = false;
+
+    Element body() {
+        return Text(*held)
+            .Frame(200, 80)
+            .Background(Shape(ShapeKind::RoundedRectangle,
+                              Color{0.0f, 0.48f, 1.0f, *over ? 0.3f : 0.1f}, 12))
+            .DropDestination<std::string>(
+                [*this](const std::vector<std::string>& words, Point) {
+                    held = words.front();
+                    return true;
+                },
+                [*this](bool now) { over = now; });
+    }
+};
+```
+
+The last argument is told when a drag it would take comes over the view and when it goes. Show there that the view is ready.
+
+`std::string` takes a text and `std::filesystem::path` takes files, from other programs too.

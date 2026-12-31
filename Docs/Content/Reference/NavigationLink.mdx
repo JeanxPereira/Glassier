@@ -1,0 +1,39 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [NavigationStack, Destination, NavigationPath]
+---
+
+## Overview
+
+Inside a `NavigationStack`, a link opens a page over the one it is in. Give it a title and a value. The stack has the page for the type of that value,
+its `Destination`:
+
+```cpp
+struct FoldersView {
+    Element body() {
+        return NavigationStack{
+            .root = NavigationLink("Open folder 1", 1),
+            .destinations = {Destination<int>([](int number) {
+                return NavigationLink(std::format("Open folder {}", number + 1), number + 1);
+            })}};
+    }
+};
+```
+
+A page that needs no value can be written in the link itself:
+
+```cpp
+NavigationLink("About", Element(Text("Version 1.0")))
+```
+
+### Put it in a list or a form
+
+In a row of a `List` the link is its label alone, and the whole row opens the page. In a `FormCellRow` it has a small arrow at the end. Elsewhere it is a
+button. A view may take the place of the title:
+
+```cpp
+GroupedFormView({FormSection(std::nullopt,
+                             {FormCellRow(NavigationLink("Language", 1)),
+                              FormCellRow(NavigationLink("Storage", 2))})})
+```

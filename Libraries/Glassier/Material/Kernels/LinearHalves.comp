@@ -1,0 +1,30 @@
+// The present's conversion on the GPU (Platform::GpuLinearHalves, LinearHalves.glsl): premultiplied sRGB-encoded RGBA
+// floats made the linear premultiplied half texels ToHalfFloatLinearPremultiplied makes, bit for bit.
+//
+// Bindings (storage buffers): 0 the input words (four per pixel, the floats' bits), 1 the powf exceptions
+// (LinearHalves.glsl), 2 the output words (two per pixel).
+#version 450
+#extension GL_EXT_spirv_intrinsics : require
+
+#include "LinearHalves.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint first;   // the first pixel of this dispatch
+    uint count;   // the pixels
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Input { uint words[]; };
+layout(std430, binding = 2) writeonly buffer Output { uint results[]; };
+
+//@own: one pixel's half texel
+void main()
+{
+    const uint i = arguments.first + gl_GlobalInvocationID.x;
+    if (i >= arguments.count) return;
+    const uvec2 t = LinearHalfTexel(uvec4(words[4u * i], words[4u * i + 1u], words[4u * i + 2u], words[4u * i + 3u]));
+    results[2u * i] = t.x;
+    results[2u * i + 1u] = t.y;
+}

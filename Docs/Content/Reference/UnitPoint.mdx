@@ -1,0 +1,32 @@
+---
+topics:
+  - title: Where a point is used
+    symbols: [Element, ScrollViewProxy, Grid]
+---
+
+## Overview
+
+A `UnitPoint` is a place in a view told by parts of its size: `{0, 0}` is the top leading corner, `{1, 1}` the bottom trailing one and `{0.5, 0.5}` the
+middle. The corners, the sides and the middle have names.
+
+A view turns and grows about one of them. Here the same word is turned about its leading edge and about its middle:
+
+```cpp picture="UnitPoint" size="360x130" alt="Two words turned by twenty degrees: the first about its leading edge, the second about its middle."
+HStack(Center, 60,
+       Text("Leading", 20).RotationEffect(20, UnitPoint::Leading()),
+       Text("Center", 20).RotationEffect(20, UnitPoint::Center()))
+```
+
+### Use one
+
+- `ScaleEffect` and `RotationEffect` take the point that stays in its place.
+- `GridCellAnchor` takes where a cell stands in its room.
+- A `ScrollViewProxy` takes where the view it scrolls to is to stop: `UnitPoint::Top()` at the top edge, `UnitPoint::Center()` in the middle.
+
+### Write your own
+
+Any two numbers are a point, also outside the view:
+
+```cpp
+Text("Swing", 20).RotationEffect(12, {0.5, -1.0})
+```

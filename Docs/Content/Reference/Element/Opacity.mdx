@@ -1,0 +1,12 @@
+## Overview
+
+0 is not drawn at all and 1 is the view as it is. The view keeps its place either way.
+
+```cpp picture="ElementOpacity" size="320x90" alt="Three blue circles, each fainter than the one before."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Opacity(0.5),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Opacity(0.2))
+```
+
+One opacity in another multiplies it.

@@ -1,0 +1,25 @@
+---
+topics:
+  - title: Describing the rows
+    symbols: [GridItem]
+  - title: Making the cells
+    symbols: [ForEach]
+  - title: Other containers
+    symbols: [LazyVGrid, LazyHStack, ScrollContainer]
+---
+
+## Overview
+
+A `LazyHGrid` fills its rows from the top down, column after column, and goes sideways. In a scroll view that goes sideways it makes only the columns
+that show.
+
+```cpp picture="LazyHGrid" size="360x150" alt="Numbered boxes in two rows. The numbers go down each column."
+ScrollContainer{
+    {.margins = {16, 16, 16, 16}, .horizontal = true, .vertical = false},
+    LazyHGrid({.rows = {GridItem::Fixed(50), GridItem::Fixed(50)}, .spacing = 8},
+              {ForEach(200, [](std::size_t i) {
+                  return GroupBox({Text(std::to_string(i + 1), 17).Frame({.width = 60, .height = 34})});
+              })})}
+```
+
+`rows` tells the rows and `spacing` the distance between the columns. The distance between two rows is their `GridItem`’s.

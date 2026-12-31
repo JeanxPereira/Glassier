@@ -1,0 +1,29 @@
+---
+topics:
+  - title: Making one
+    symbols: [TapGesture, LongPressGesture, DragGesture]
+  - title: Giving it to a view
+    symbols: [.Gesture, .HighPriorityGesture, .SimultaneousGesture]
+---
+
+## Overview
+
+A `Gesture` is a way to press a view and what is done for it. Make one with the functions below and say what it does:
+
+- `OnChanged` runs while it goes on.
+- `OnEnded` runs when it is done.
+- `Updating` keeps a state for as long as it goes on.
+
+```cpp
+struct SwipeView {
+    State<std::string> way = std::string("Drag across");
+
+    Gesture Swipe() {
+        return DragGesture(20).OnEnded([*this](const DragValue& drag) {
+            way = drag.Translation().x < 0 ? "To the left" : "To the right";
+        });
+    }
+
+    Element body() { return Text(*way).Padding(20).ContentShape().Gesture(Swipe()); }
+};
+```

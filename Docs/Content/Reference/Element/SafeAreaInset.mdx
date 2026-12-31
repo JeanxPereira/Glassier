@@ -1,0 +1,24 @@
+---
+context: |
+  State<int> count = 0;
+topics:
+  - title: Edges
+    symbols: [Edge]
+---
+
+## Overview
+
+A scroll view goes on behind the view at its edge, and its content stops clear of it:
+
+```cpp picture="ElementSafeAreaInset" size="320x170" alt="A long list with a glass button over its bottom edge."
+Element(ScrollContainer{
+    {.margins = {12, 20, 12, 20}},
+    LazyVStack({.alignment = Leading, .spacing = 8}, {ForEach(60, [](std::size_t i) {
+        return Text(std::format("Item {}", i + 1));
+    })})})
+    .SafeAreaInset(Edge::Bottom, ActionButton("Add Item", [*this] { count += 1; }).Padding(12))
+```
+
+A view that does not scroll is made smaller instead, by the room the other takes.
+
+An alignment after the edge puts the view elsewhere along it, and a number at the end is the distance between the two.

@@ -1,0 +1,19 @@
+---
+context: |
+  State<DateValue> when = DateValue{2026, 12, 28, 9, 41, 0};
+topics:
+  - title: Where it is used
+    symbols: [DatePicker, DateValue]
+---
+
+## Overview
+
+- `YearMonthDay` is the date.
+- `HourMinute` is the time, to the minute.
+- `HourMinuteSecond` is the time with its seconds.
+
+Join a date and a time with `|`:
+
+```cpp picture="DatePickerElements" size="320x72" alt="A picker with a date and the hours and minutes, without seconds."
+DatePicker(when, YearMonthDay | HourMinute)
+```

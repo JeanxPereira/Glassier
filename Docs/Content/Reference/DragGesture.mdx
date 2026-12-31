@@ -1,0 +1,52 @@
+---
+topics:
+  - title: What it tells
+    symbols: [DragValue]
+  - title: Giving it to a view
+    symbols: [.Gesture, .HighPriorityGesture, .SimultaneousGesture]
+  - title: Carrying a value
+    symbols: [.Draggable]
+---
+
+## Overview
+
+A `DragGesture` follows the pointer while its button is down. `OnChanged` runs with each move and `OnEnded` when the button goes up:
+
+```cpp
+struct TileView {
+    State<Point> kept = Point{}, moved = Point{};
+
+    Element body() {
+        return Shape(ShapeKind::RoundedRectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}, 12)
+            .Frame(80, 80)
+            .Offset(kept->x + moved->x, kept->y + moved->y)
+            .Gesture(DragGesture()
+                         .OnChanged([*this](const DragValue& drag) { moved = drag.Translation(); })
+                         .OnEnded([*this](const DragValue& drag) {
+                             const Point by = drag.Translation();
+                             kept = Point{kept->x + by.x, kept->y + by.y};
+                             moved = Point{};
+                         }));
+    }
+};
+```
+
+It begins once the pointer has moved 10 points, so that a tap is still a tap. Give it another distance, or 0 to begin with the press.
+
+### Go back when it is over
+
+`Updating` writes a state while the drag goes on, and puts it back when the drag is over, however it ended:
+
+```cpp
+struct PullView {
+    State<Point> pulled = Point{};
+
+    Element body() {
+        return Shape(ShapeKind::Circle, Color{1.0f, 0.58f, 0.0f, 1.0f})
+            .Frame(60, 60)
+            .Offset(pulled->x, pulled->y)
+            .Gesture(DragGesture().Updating<Point>(
+                pulled, [](const DragValue& drag, Point& to) { to = drag.Translation(); }));
+    }
+};
+```

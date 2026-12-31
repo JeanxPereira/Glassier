@@ -1,0 +1,20 @@
+---
+topics:
+  - title: Shapes
+    symbols: [RoundedRectangle, Path]
+  - title: Other cuts
+    symbols: [.Clipped, .Mask]
+---
+
+## Overview
+
+```cpp picture="ElementClipShape" size="320x90" alt="A band of three colours with round ends."
+HStack(Center, 0,
+       Shape(ShapeKind::Rectangle, Color{1, 0.6f, 0.1f, 1}),
+       Shape(ShapeKind::Rectangle, Color{0.9f, 0.2f, 0.5f, 1}),
+       Shape(ShapeKind::Rectangle, Color{0.2f, 0.4f, 1, 1}))
+    .Frame(160, 48)
+    .ClipShape(RoundedRectangle(24))
+```
+
+For a shape of your own give a function that answers its outline for the size of the view, as a `Path`.

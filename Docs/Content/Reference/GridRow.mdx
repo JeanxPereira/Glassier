@@ -1,0 +1,32 @@
+---
+topics:
+  - title: The grid around it
+    symbols: [Grid]
+---
+
+## Overview
+
+Each child of a `GridRow` is a cell, in the column of the same number.
+
+```cpp picture="GridRow" size="320x110" alt="Two rows of three words, lined up in columns."
+Grid({.horizontalSpacing = 32, .verticalSpacing = 10},
+     GridRow(Text("Mon"), Text("Tue"), Text("Wed")),
+     GridRow(Text("18°"), Text("17°"), Text("21°")))
+```
+
+A row may have fewer cells than the others. What is missing stays empty.
+
+### Line up one row
+
+A row goes by the grid’s vertical alignment. Give it one of its own as its first argument:
+
+```cpp picture="GridRowAlignment" size="320x110" alt="A large number and two small words that stand on the same line, over a row of three words."
+Grid({.horizontalSpacing = 24, .verticalSpacing = 10},
+     GridRow({.alignment = FirstTextBaseline}, Text("18°", 30), Text("Kyoto"), Text("Now")),
+     GridRow(Text("21°"), Text("Kyoto"), Text("Later")))
+```
+
+### Modify the cells
+
+`GridCellColumns` and the other modifiers of a grid’s cell reach every cell when they are on the row. Put any other modifier on the cells
+themselves.

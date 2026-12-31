@@ -1,0 +1,43 @@
+---
+topics:
+  - title: What a modifier takes
+    symbols: [Alignment, EdgeSet, UnitPoint, Color]
+---
+
+## Overview
+
+Every view is an `Element` once it is put in another one: a text, a stack, a control, or a structure of your own with a `body`. You rarely name the
+type, but as what `body` answers.
+
+```cpp picture="Element" size="320x90" alt="A capsule of a pale blue with the word New in it."
+struct BadgeView {
+    std::string title = "New";
+
+    Element body() {
+        return Text(title)
+            .Padding(EdgeSet::Horizontal, 12)
+            .Padding(EdgeSet::Vertical, 4)
+            .Background(Shape(ShapeKind::Capsule, Color{0.0f, 0.48f, 1.0f, 0.25f}));
+    }
+};
+```
+
+### Change a view
+
+A modifier takes a view and answers another one around it. Write one after another, and read them from the inside out: here the background is
+behind the text and its padding, because the padding comes first.
+
+One that concerns what is in a view, such as `ControlSize`, `ButtonStyle` or `Disabled`, counts for everything below it.
+
+A structure of yours has no modifiers of its own. Make it an `Element` first:
+
+```cpp
+struct CityView {
+    std::string name;
+    Element body() { return Text(name); }
+};
+
+struct CitiesView {
+    Element body() { return VStack(Leading, 6, CityView{"Kyoto"}, Element(CityView{"Osaka"}).Opacity(0.5)); }
+};
+```

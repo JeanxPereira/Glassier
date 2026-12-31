@@ -1,0 +1,38 @@
+---
+context: |
+  State<double> volume = 0.6;
+  State<double> size = 17.0;
+topics:
+  - title: Other ways to set a number
+    symbols: [Stepper, ProgressBar]
+  - title: Data
+    symbols: [State, Binding]
+---
+
+## Overview
+
+A `Slider` picks a value from 0 to 1. Give it the `State` the value is in.
+
+```cpp picture="Slider" size="320x72" alt="A slider a little past its middle."
+Slider(volume).Frame({.width = 220})
+```
+
+It takes the width it is offered, so give it one with `Frame` where the room around it is large.
+
+With the keyboard, each arrow moves it by a twentieth. Page Up goes to the end and Page Down to the start.
+
+### Use another range
+
+A slider’s own value is always from 0 to 1. For another range give it a `Binding` that turns one into the other. This one goes from 10 to 30:
+
+```cpp picture="SliderRange" size="360x72" alt="A slider with the number of the size it stands for beside it."
+HStack(Center, 10,
+       Slider(Binding<double>([*this] { return (*size - 10) / 20; },
+                              [*this](double part) { size = 10 + part * 20; }))
+           .Frame({.width = 200}),
+       Text(std::format("{:.0f} pt", *size)))
+```
+
+<Aside kind="tip">
+A slider is for values the reader finds by eye or by ear. When the exact number matters, put a `Stepper` or a `TextField` beside it.
+</Aside>

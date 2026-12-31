@@ -1,0 +1,34 @@
+---
+topics:
+  - title: Stacks
+    symbols: [VStack, HStack]
+  - title: Other ways to group views
+    symbols: [GroupBox, GroupedFormView]
+---
+
+## Overview
+
+A `Divider` is a line one point thick, in the system’s separator colour. In a `VStack` it goes across:
+
+```cpp picture="Divider" size="320x120" alt="Two lines of text with a thin line between them."
+VStack(Leading, 10, Text("Kyoto"), Divider(), Text("Osaka")).Padding(28)
+```
+
+In an `HStack` it stands upright:
+
+```cpp picture="DividerUpright" size="320x72" alt="Three words with thin upright lines between them."
+HStack(Center, 12, Text("Day"), Divider(), Text("Week"), Divider(), Text("Month")).Frame({.height = 20})
+```
+
+A divider is as long as the room it is offered. Give the stack a height, as here, when an upright one is not to reach the edges of the window.
+
+### Choose a colour
+
+Pass a colour to use it in place of the separator’s.
+
+```cpp
+VStack(Leading, 10,
+       Text("Kyoto"),
+       Divider(Color{1.0f, 0.23f, 0.19f, 1.0f}),
+       Text("Osaka"))
+```

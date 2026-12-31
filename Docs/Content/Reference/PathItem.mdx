@@ -1,0 +1,13 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [PathControl]
+---
+
+## Overview
+
+A place has a title and, before it, a system symbol or a picture. A place with `enabled` off is dimmed and is not told of clicks:
+
+```cpp
+PathControl({{.title = "Server", .symbol = "externaldrive"_symbol, .enabled = false}, {.title = "Reports", .symbol = "folder"_symbol}})
+```

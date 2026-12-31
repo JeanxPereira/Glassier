@@ -1,0 +1,20 @@
+---
+topics:
+  - title: The phases
+    symbols: [ScrollMotion]
+---
+
+## Overview
+
+Use it to stop what costs much while the content moves, or to save the place when it rests:
+
+```cpp
+struct Reader {
+    State<bool> moving = false;
+
+    Element body() {
+        return Element(ScrollContainer{{}, Text("A long story").Frame({.height = 2000})})
+            .OnScrollPhaseChange([*this](ScrollMotion, ScrollMotion now) { moving = now != ScrollMotion::Idle; });
+    }
+};
+```

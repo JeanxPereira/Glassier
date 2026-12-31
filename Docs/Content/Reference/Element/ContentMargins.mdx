@@ -1,0 +1,15 @@
+---
+topics:
+  - title: What moves
+    symbols: [ContentMarginPlacement]
+  - title: Room elsewhere
+    symbols: [.Padding, .SafeAreaInset]
+---
+
+## Overview
+
+Padding around a scroll view makes it smaller, and its content is cut before the edge. Margins leave the room inside, and the content passes through it:
+
+```cpp
+Element(ScrollContainer{{}, Text("A long story")}).ContentMargins(EdgeSet::Horizontal, 24, ContentMarginPlacement::ScrollContent)
+```

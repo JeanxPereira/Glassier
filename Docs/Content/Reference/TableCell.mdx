@@ -1,0 +1,28 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [TableOptions, Table]
+---
+
+## Overview
+
+A cell is its row’s text unless `cell`, in the options, gives a view for it. The function is called with a `TableCell`: the `id` of the row and the number of
+the column, from 0. Return nothing to keep the text.
+
+```cpp picture="TableCell" size="360x140" alt="A table of two tasks. The second column has a bar that shows how much of each is done."
+struct TasksView {
+    Element body() {
+        return Table({{"Task", 140}, {"Done", 160}},
+                     std::vector<TableRow>{{.cells = {"Copy", ""}, .id = "copy"},
+                                           {.cells = {"Check", ""}, .id = "check"}},
+                     {.cell = [](const TableCell& cell) -> std::optional<Element> {
+                         if (cell.column != 1) return std::nullopt;
+                         return ProgressBar(cell.row == "copy" ? 0.8 : 0.3).Frame({.width = 130});
+                     }})
+            .Frame({.width = 320, .height = 110});
+    }
+};
+```
+
+`text` is the colour a text has in that cell, white over the blue of a selection. Use it for what you draw yourself. `selected` is whether the row is selected,
+and `emphasized` whether the table has the keyboard.

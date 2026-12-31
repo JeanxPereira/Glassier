@@ -1,0 +1,30 @@
+---
+topics:
+  - title: Reading a value
+    symbols: [Env]
+---
+
+## Overview
+
+Declare a key with the type of its value and the value it has where none was set. Give the value to a view, and any view below reads it with `Env`:
+
+```cpp
+struct UnitKey {
+    using Value = std::string;
+    static Value DefaultValue() { return "km"; }
+};
+
+struct DistanceView {
+    Element body() { return Text(std::format("12 {}", Env<UnitKey>())); }
+};
+
+struct TripView {
+    Element body() {
+        return VStack(Leading, 6, DistanceView{}, DistanceView{}).Environment<UnitKey>("mi");
+    }
+};
+```
+
+The nearest value counts, and a view that reads one is described again when it changes.
+
+`ControlSize`, `ButtonStyle` and `Disabled` are values of the environment with a modifier of their own.

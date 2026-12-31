@@ -1,0 +1,35 @@
+---
+context: |
+  State<bool> hidden = true;
+  State<bool> extensions = false;
+topics:
+  - title: Other ways to choose
+    symbols: [Switch, RadioButton, SegmentedControl]
+  - title: Data
+    symbols: [State, Binding]
+---
+
+## Overview
+
+A `Checkbox` turns one option on or off. Give it a title and the `State` it is about:
+
+```cpp picture="Checkbox" size="320x90" alt="Two checkboxes, the first one ticked."
+VStack(Leading, 8,
+       Checkbox("Show hidden files", hidden),
+       Checkbox("Show file extensions", extensions))
+```
+
+A press on the title counts as one on the box. So does Space while the checkbox has the keyboard.
+
+### Do something else on a change
+
+In place of a state, give the value it shows and an action. The action is told the value the reader asks for; the box changes once you give it that value.
+
+```cpp
+Checkbox("Show hidden files", *hidden, [*this](bool on) { hidden = on; })
+```
+
+### Checkbox or switch
+
+Use checkboxes for several options of the same matter, one under another. Use a `Switch` at the end of a form’s row, for something that takes
+effect at once.

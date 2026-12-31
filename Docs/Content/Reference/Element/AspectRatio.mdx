@@ -1,0 +1,19 @@
+---
+topics:
+  - title: How it uses its room
+    symbols: [ContentMode]
+---
+
+## Overview
+
+The ratio is the width divided by the height. With `ContentMode::Fit` the view is as large as it can be inside its room, and with
+`ContentMode::Fill` as small as it can be and still cover it:
+
+```cpp picture="ElementAspectRatio" size="360x120" alt="A wide green rectangle, twice as wide as high, in the middle of a taller pale box."
+Shape(ShapeKind::Rectangle, Color{0.2f, 0.78f, 0.35f, 1.0f})
+    .AspectRatio(2, ContentMode::Fit)
+    .Frame(140, 90)
+    .Background(Shape(ShapeKind::Rectangle, Color{0.5f, 0.5f, 0.5f, 0.2f}))
+```
+
+With `std::nullopt` in the ratio’s place the view keeps the proportions of its ideal size. `ScaledToFit` and `ScaledToFill` are short for that.

@@ -1,0 +1,19 @@
+---
+context: |
+  std::function<void()> byName, byDate;
+topics:
+  - title: Where it goes
+    symbols: [.WindowToolbar, NavigationSplitView]
+  - title: Other items
+    symbols: [ToolbarSymbolItem, ToolbarTitle]
+---
+
+## Overview
+
+```cpp
+Text("Notes").WindowToolbar({ToolbarMenuItem("arrow.up.arrow.down"_symbol,
+                                             {{.title = "By Name", .action = byName}, {.title = "By Date", .action = byDate}},
+                                             false, "Sort")})
+```
+
+The last argument is the name of the item. A screen reader says it, and it stands in the menu of the items that do not fit.

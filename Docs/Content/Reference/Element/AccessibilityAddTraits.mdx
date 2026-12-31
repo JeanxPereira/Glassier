@@ -1,0 +1,15 @@
+---
+topics:
+  - title: The traits
+    symbols: [AccessibilityTraits, .AccessibilityRemoveTraits]
+---
+
+## Overview
+
+A title over a part of the page is a text like any other until it is told to be a header. A person can then go from one header to the next:
+
+```cpp
+Text("Downloads", 17).AccessibilityAddTraits(AccessibilityTraits::IsHeader)
+```
+
+Join several with `|`.

@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Using it
+    symbols: [CustomLayout]
+  - title: What it is given and answers
+    symbols: [LayoutChild, ProposedSize, LayoutContext, Placement]
+---
+
+## Overview
+
+A rule has two functions to write:
+
+- `SizeThatFits` answers how large the container is in the room it is offered.
+- `Place` answers where each child goes in the bounds the container got. It has one `Placement` for each child, in their order.
+
+The other functions have an answer of their own. Write `GetSpacing` when the container asks its neighbours for another distance, and `ExplicitAlignment` when it has a baseline to tell.
+
+See `CustomLayout` for a whole one.
+
+<Aside kind="note">
+Both functions may be called many times for one layout. They must give the same answer to the same question, and change nothing.
+</Aside>

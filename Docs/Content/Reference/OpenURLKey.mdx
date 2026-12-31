@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Its value
+    symbols: [OpenURLAction]
+  - title: What opens addresses
+    symbols: [Link, HelpLink, AttributedString]
+---
+
+## Overview
+
+Read it in a body to open an address from an action of your own:
+
+```cpp
+struct SupportButton {
+    Element body() {
+        auto open = Env<OpenURLKey>();
+        return PushButton("Ask for help", [open] { open("https://example.com/support"); });
+    }
+};
+```
+
+Set it to take the addresses that the views below open. See `OpenURLAction`.

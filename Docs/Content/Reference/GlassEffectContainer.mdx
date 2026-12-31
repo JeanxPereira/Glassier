@@ -1,0 +1,26 @@
+---
+context: |
+  std::function<void()> cut, copy, paste;
+topics:
+  - title: The glass
+    symbols: [Glass, .GlassEffect, .ButtonStyle]
+  - title: Glasses that come and go
+    symbols: [.GlassEffectID, .GlassEffectUnion]
+  - title: A row that has one already
+    symbols: [Toolbar]
+---
+
+## Overview
+
+Glass does not see other glass. Two buttons of glass that stand close together are drawn as if the other were not there. Inside a `GlassEffectContainer` they are drawn
+as one, and those that are near enough join, as drops of water do.
+
+```cpp picture="GlassEffectContainer" size="360x90" alt="Three buttons of glass, Cut, Copy and Paste, close together in a row."
+GlassEffectContainer(12, HStack(Center, 4,
+                                ActionButton("Cut", cut),
+                                ActionButton("Copy", copy),
+                                ActionButton("Paste", paste))
+                             .ButtonStyle(GlassStyle))
+```
+
+The number is how near they have to be to join, in points. With `std::nullopt` it is the kit’s own.

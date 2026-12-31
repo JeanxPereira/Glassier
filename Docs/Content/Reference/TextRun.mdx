@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Text, HierarchicalLevel, Color]
+---
+
+## Overview
+
+A run is a part of a `Text` with a colour: how strong it is among the labels, or, after that, a colour of its own. What the text around it needs, a space or a
+comma, is written in the runs.
+
+```cpp
+Text({{"Rome"}, {" Italy", HierarchicalLevel::Secondary}})
+```
+
+The size is the text’s, the same for every run.

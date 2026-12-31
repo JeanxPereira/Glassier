@@ -1,0 +1,9 @@
+## Overview
+
+White becomes black and blue becomes orange. What is transparent stays so.
+
+```cpp picture="ElementColorInvert" size="320x90" alt="A blue circle beside an orange one."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).ColorInvert())
+```

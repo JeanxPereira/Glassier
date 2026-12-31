@@ -1,0 +1,53 @@
+---
+topics:
+  - title: Where it comes from
+    symbols: [Canvas]
+  - title: What it draws
+    symbols: [Path, StrokeStyle, Gradient, CanvasText, CanvasSymbol, Image]
+---
+
+## Overview
+
+A `Canvas` gives its function a `GraphicsContext`. Points are counted from the view’s top left corner, and each thing drawn is over the ones before it.
+
+```cpp picture="GraphicsContext" size="360x110" alt="A green capsule with a symbol and the word Charged on it."
+Canvas([](GraphicsContext& context, Size size) {
+    context.Fill(Path::Capsule({0, 0, size.width, size.height}), {0.2f, 0.78f, 0.35f, 1.0f});
+    const Color white{1, 1, 1, 1};
+    context.DrawSymbol("bolt.fill"_symbol, {24, size.height / 2}, {.pointSize = 17, .color = white});
+    context.Draw("Charged", {40, size.height / 2}, {.pointSize = 15, .color = white, .semibold = true, .anchor = UnitPoint::Leading()});
+}).Frame(130, 40)
+```
+
+A text or a symbol without a colour is in the colour of the labels, light or dark as the window is. `ColorScheme()` says which it is, for the colours that are
+yours to choose.
+
+### Change only a part of the drawing
+
+`opacity`, `Clip` and `TranslateBy` are for everything drawn after them. A copy of the context has its own, so use one for what is to be apart from the rest:
+
+```cpp picture="GraphicsContextCopy" size="360x120" alt="Three stripes cut by a rounded rectangle, and a red dot beside it that is not cut."
+Canvas([](GraphicsContext& context, Size size) {
+    GraphicsContext inside = context;
+    inside.Clip({0, 0, 120, size.height}, 16);
+    for (int i = 0; i < 3; ++i) {
+        inside.opacity = 1.0 - 0.3 * i;
+        inside.Fill(Path::Rectangle({0, i * size.height / 3, 120, size.height / 3}), {0.35f, 0.34f, 0.84f, 1.0f});
+    }
+    context.TranslateBy(140, size.height / 2);
+    context.Fill(Path::Ellipse({-10, -10, 20, 20}), {1.0f, 0.23f, 0.19f, 1.0f});
+}).Frame(160, 72)
+```
+
+### Fit a drawing to its text
+
+`Measure` says how large a line of text is before it is drawn, and `MeasureSymbol` does so for a symbol:
+
+```cpp picture="GraphicsContextMeasure" size="360x90" alt="The word Beta in an outline that fits it."
+Canvas([](GraphicsContext& context, Size size) {
+    const Color purple{0.69f, 0.32f, 0.87f, 1.0f};
+    const Size text = context.Measure("Beta", {.semibold = true});
+    context.Draw("Beta", {size.width / 2, size.height / 2}, {.color = purple, .semibold = true});
+    context.Stroke(Path::Capsule({(size.width - text.width) / 2 - 8, (size.height - text.height) / 2 - 3, text.width + 16, text.height + 6}), purple);
+})
+```

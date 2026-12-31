@@ -1,0 +1,31 @@
+---
+context: |
+  State<double> done = 0.4;
+topics:
+  - title: Without a measure
+    symbols: [Spinner]
+  - title: A value the reader sets
+    symbols: [Slider]
+---
+
+## Overview
+
+A `ProgressBar` shows how much of a task is done, from 0 to 1. A new value moves the bar to it smoothly.
+
+```cpp picture="ProgressBar" size="320x90" alt="The words Copying 12 files over a bar that is two fifths full."
+VStack(Leading, 6, Text("Copying 12 files"), ProgressBar(*done)).Frame({.width = 240})
+```
+
+The bar has no width of its own and takes the one it is offered. Give it, or the stack it is in, a `Frame`.
+
+### Show that something is running
+
+Without a value the bar sweeps from side to side, for a task whose length is not known. Change to the bar with a value as soon as you know it.
+
+```cpp picture="ProgressBarRunning" size="320x60" alt="A bar with a lit part that moves along it."
+ProgressBar().Frame({.width = 240})
+```
+
+<Aside kind="tip">
+For a short wait, or where there is no room for a bar, use a `Spinner`.
+</Aside>

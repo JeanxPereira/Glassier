@@ -1,0 +1,18 @@
+clang (LLVM 19 or newer) with C++26 support
+cmake 3.28 or newer
+ninja-build
+pkg-config
+Vulkan SDK or libvulkan-dev with vulkan-headers and glslc
+libwayland-dev with wayland-scanner
+wayland-protocols 1.35 or newer
+libxkbcommon-dev
+libpng-dev
+libjpeg-turbo with its headers
+libheif-dev
+libicu-dev
+libsystemd-dev
+libssl-dev, 3 or newer
+libcurl4-openssl-dev, 7.85 or newer
+fontconfig, whose fc-match names the desktop's font (the alert of the first opening, before Apple's is there)
+xdg-desktop-portal with a backend of the desktop's (the file dialogs, the dark appearance)
+at-spi2-core (the screen readers; a window without it works the same)

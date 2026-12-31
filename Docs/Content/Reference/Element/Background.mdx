@@ -1,0 +1,23 @@
+---
+topics:
+  - title: Where it stands
+    symbols: [Alignment]
+---
+
+## Overview
+
+The view behind is offered the size of the one in front and does not change it, so a shape there is as large as the content:
+
+```cpp picture="ElementBackground" size="320x90" alt="A sentence in a green box with round corners."
+Text("Saved to your library")
+    .Padding(12)
+    .Background(Shape(ShapeKind::RoundedRectangle, Color{0.2f, 0.78f, 0.35f, 0.3f}, 10))
+```
+
+### Put it on a material
+
+A `FillMaterial` lets what is behind the view through, blurred. Give it a shape, or have it over the whole frame:
+
+```cpp
+Text("Saved to your library").Padding(12).Background(FillMaterial::Regular, RoundedRectangle(10))
+```

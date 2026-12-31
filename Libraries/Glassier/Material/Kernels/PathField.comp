@@ -1,0 +1,178 @@
+// The field image of an SDF element in the contents mode (Glassier-Evidence Notes/QuartzCore/SdfPathElement26B131.md,
+// Notes/RenderBox/DistanceFilterField26B131.md): for each texel the signed distance to a path (negative inside, the non-zero winding
+// rule) as t = (d - zero) / (one - zero) in R, and the distance's unit gradient in G and B, alpha 1: what image function 46 decodes
+// from a float image. RenderBox makes its image by blur passes whose Metal functions are outside the corpus; this one is the exact
+// distance to the path's flattened segments, in the encoding read.
+//
+// Bindings (storage buffers): 0 the segments, (x0, y0, x1, y1) in points, and after them the paint's colours, premultiplied, each with its place; 1 the texels, two words each (four halves, R G B A), row
+// after row.
+//
+// A workgroup first finds which segments its texels can need, then each texel goes through those alone: for the distance, the ones no
+// farther from the group's middle than the nearest is, and twice the group's radius; for the winding, the ones at its heights. The
+// result is the one of going through all of them: a tie goes to the first segment either way.
+#version 450
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Arguments
+{
+    vec2 origin;   // the image's top-left in the path's points
+    float step;    // points per texel
+    float zero;    // the distance of t = 0
+    float one;     // the distance of t = 1
+    float side;    // 1 when the outside is on a segment's (dy, -dx) side, else -1
+    uint width;
+    uint height;
+    uint count;    // the segments
+    uint coverage; // 1: t in every channel (the shape's coverage, premultiplied white), for a mask; 2: the rim outside the shape
+                   // (sdf_rim over the distance, `one` its width, soft when `zero` is above a half); 3: a stroke of width `one`
+                   // inside the shape's edge; 4: a stroke about the open lines, `one` half its width, round at its ends and joins;
+                   // 5: the same, cut square where a run of lines begins and ends
+    uint paint;    // 0: white; 1: colours along the line from `from` to `to`; 2: about `from`, between the radii in `to`
+    uint stops;    // the colours
+    vec2 from;
+    vec2 to;
+} arguments;
+
+float saturate(float x) { return clamp(x, 0.0, 1.0); }
+
+layout(std430, binding = 0) readonly buffer Segments { vec4 segments[]; };
+layout(std430, binding = 1) writeonly buffer Texels { uint words[]; };
+
+const uint kListed = 1024u;   // a list that would be longer is every segment
+shared uint nearestBits;      // the squared distance from the middle, as bits, which order as the floats do
+shared uint closeCount, levelCount;
+shared uint closeList[kListed], levelList[kListed];
+
+//@own: the paint's colour at a point, premultiplied
+vec4 Paint(vec2 p)
+{
+    if (arguments.paint == 0u) return vec4(1.0);
+    float t;
+    if (arguments.paint == 1u) {
+        const vec2 along = arguments.to - arguments.from;
+        t = dot(p - arguments.from, along) / max(dot(along, along), 1.0e-20);
+    } else {
+        const float room = arguments.to.y - arguments.to.x;
+        t = (distance(p, arguments.from) - arguments.to.x) / (abs(room) > 1.0e-6 ? room : 1.0e-6);
+    }
+    vec4 color = segments[arguments.count];
+    for (uint k = 1u; k < arguments.stops; ++k) {
+        const uint next = arguments.count + 2u * k;
+        const float a = segments[next - 1u].x, b = segments[next + 1u].x;
+        if (t >= a) color = mix(segments[next - 2u], segments[next], b > a ? saturate((t - a) / (b - a)) : 1.0);
+    }
+    return color;
+}
+
+//@own: the squared distance of a point from a segment
+float SquaredDistance(vec2 p, vec2 a, vec2 b)
+{
+    const vec2 ab = b - a, ap = p - a;
+    const vec2 off = ap - ab * clamp(dot(ap, ab) / max(dot(ab, ab), 1.0e-20), 0.0, 1.0);
+    return dot(off, off);
+}
+
+//@own: the group's two lists
+void List()
+{
+    const uint each = gl_WorkGroupSize.x * gl_WorkGroupSize.y;
+    if (gl_LocalInvocationIndex == 0u) nearestBits = 0x7F7FFFFFu, closeCount = 0u, levelCount = 0u;
+    barrier();
+    const vec2 first = vec2(gl_WorkGroupID.xy * gl_WorkGroupSize.xy), last = first + vec2(gl_WorkGroupSize.xy) - 1.0;
+    const vec2 low = arguments.origin + (first + 0.5) * arguments.step, high = arguments.origin + (last + 0.5) * arguments.step;
+    const vec2 middle = 0.5 * (low + high);
+    for (uint i = gl_LocalInvocationIndex; i < arguments.count; i += each)
+        atomicMin(nearestBits, floatBitsToUint(SquaredDistance(middle, segments[i].xy, segments[i].zw)));
+    barrier();
+    // A little more than the bound, for the rounding of the distances.
+    const float reach = (sqrt(uintBitsToFloat(nearestBits)) + distance(low, high)) * 1.001 + 1.0e-3;
+    for (uint i = gl_LocalInvocationIndex; i < arguments.count; i += each) {
+        const vec4 s = segments[i];
+        if (SquaredDistance(middle, s.xy, s.zw) <= reach * reach) {
+            const uint k = atomicAdd(closeCount, 1u);
+            if (k < kListed) closeList[k] = i;
+        }
+        if (min(s.y, s.w) <= high.y && max(s.y, s.w) >= low.y) {
+            const uint k = atomicAdd(levelCount, 1u);
+            if (k < kListed) levelList[k] = i;
+        }
+    }
+    barrier();
+}
+
+//@own: the exact signed distance and its gradient, in the encoding sdf_rgba_image reads
+void main()
+{
+    List();
+    const uvec2 at = gl_GlobalInvocationID.xy;
+    if (at.x >= arguments.width || at.y >= arguments.height) return;
+    const vec2 p = arguments.origin + (vec2(at) + 0.5) * arguments.step;
+    float nearest = 3.0e38;
+    vec2 closest = p, along = vec2(1.0, 0.0);
+    int winding = 0;
+    uint best = 0xFFFFFFFFu;
+    const bool allClose = closeCount > kListed, allLevel = levelCount > kListed;
+    const uint close = allClose ? arguments.count : closeCount, level = allLevel ? arguments.count : levelCount;
+    for (uint k = 0u; k < close; ++k) {
+        const uint i = allClose ? k : closeList[k];
+        const vec2 a = segments[i].xy, b = segments[i].zw;
+        const vec2 ab = b - a, ap = p - a;
+        const float t = clamp(dot(ap, ab) / max(dot(ab, ab), 1.0e-20), 0.0, 1.0);
+        const vec2 c = a + ab * t;
+        const float d2 = dot(p - c, p - c);
+        if (d2 < nearest || (d2 == nearest && i < best)) nearest = d2, closest = c, along = ab, best = i;
+    }
+    for (uint k = 0u; k < level; ++k) {
+        const uint i = allLevel ? k : levelList[k];
+        const vec2 a = segments[i].xy, b = segments[i].zw;
+        const vec2 ab = b - a, ap = p - a;
+        const float cross = ab.x * ap.y - ab.y * ap.x;
+        if (a.y <= p.y) {
+            if (b.y > p.y && cross > 0.0) ++winding;
+        } else if (b.y <= p.y && cross < 0.0) {
+            --winding;
+        }
+    }
+    const float distance = sqrt(nearest);
+    const float sign = winding != 0 ? -1.0 : 1.0;
+    vec2 gradient;
+    if (distance > 1.0e-5) gradient = (p - closest) / distance * sign;
+    else gradient = normalize(vec2(along.y, -along.x)) * arguments.side;
+    const float t = clamp((distance * sign - arguments.zero) / (arguments.one - arguments.zero), 0.0, 1.0);
+    const uint i = at.y * arguments.width + at.x;
+    if (arguments.coverage != 0u) {
+        float c = t;
+        const float d = distance * sign;
+        // fwidth of a distance of unit gradient, one texel apart.
+        const float fw = max(arguments.step * (abs(gradient.x) + abs(gradient.y)), 1.0e-4);
+        if (arguments.coverage == 2u) {
+            // UberShader::sdf_rim (Material::RimCoverage).
+            const float W = arguments.one;
+            c = saturate((W - d) / fw + 0.5) * saturate(d / fw + 0.5);
+            if (arguments.zero > 0.5) {
+                const float s = saturate((d - fw / 4.0) / W);
+                const float x = 4.0 * saturate(s / 2.0 + 0.5) - 2.0;
+                const float x2 = x * x;
+                c = c * 2.0 * (0.5 + x * (-0.560546 + x2 * (0.168213 + x2 * (-0.0344543 + x2 * 0.00295448))));
+            }
+        } else if (arguments.coverage == 3u) {
+            c = saturate(0.5 - d / fw) - saturate(0.5 - (d + arguments.one) / fw);
+        } else if (arguments.coverage >= 4u) {
+            const vec2 off = distance > 1.0e-5 ? abs(p - closest) / distance : abs(gradient);
+            c = saturate((arguments.one - distance) / max(arguments.step * (off.x + off.y), 1.0e-4) + 0.5);
+            if (arguments.coverage == 5u) {
+                const vec4 s = segments[best];
+                const vec2 forward = normalize(s.zw - s.xy);
+                if (closest == s.xy && (best == 0u || segments[best - 1u].zw != s.xy)) c *= saturate(0.5 + dot(p - s.xy, forward) / arguments.step);
+                if (closest == s.zw && (best == arguments.count - 1u || segments[best + 1u].xy != s.zw)) c *= saturate(0.5 - dot(p - s.zw, forward) / arguments.step);
+            }
+        }
+        const vec4 painted = c > 0.0 ? Paint(p) * c : vec4(0.0);
+        words[2u * i] = packHalf2x16(painted.rg);
+        words[2u * i + 1u] = packHalf2x16(painted.ba);
+        return;
+    }
+    words[2u * i] = packHalf2x16(vec2(t, gradient.x));
+    words[2u * i + 1u] = packHalf2x16(vec2(gradient.y, 1.0));
+}

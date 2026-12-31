@@ -1,0 +1,25 @@
+---
+topics:
+  - title: Using one
+    symbols: [WithAnimation, Transition]
+---
+
+## Overview
+
+- `Default` is a spring that comes to rest without going past its end. Use it unless you have a reason not to.
+- `Spring` takes how quickly it answers, in seconds, and how much it is held back. At 1 it does not bounce, and the lower the number the more it does.
+- `EaseInOut` begins and ends slowly and takes the time you give it.
+- `None` is no motion.
+
+```cpp
+struct BounceView {
+    State<bool> away = false;
+
+    Element body() {
+        return PushButton("Bounce", [*this] {
+                   WithAnimation(Animation::Spring(0.4, 0.5), [&] { away = !*away; });
+               })
+            .Offset(*away ? 60 : 0, 0);
+    }
+};
+```

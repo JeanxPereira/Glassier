@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Where it is told
+    symbols: [GraphicsContext, Env]
+---
+
+## Overview
+
+The controls and the colours of the labels follow the window’s appearance by themselves. A colour of your own may need one for each:
+
+```cpp
+Canvas([](GraphicsContext& context, Size size) {
+    const bool dark = context.ColorScheme() == Appearance::Dark;
+    context.Fill(Path::Rectangle({0, 0, size.width, size.height}), dark ? Color{1, 1, 1, 0.1f} : Color{0, 0, 0, 0.06f});
+})
+```

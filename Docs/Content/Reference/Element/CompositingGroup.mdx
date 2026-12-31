@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Effects that ask for it
+    symbols: [.Shadow, .Opacity, .BlendMode]
+---
+
+## Overview
+
+An effect is for each part of a view. Where parts overlap this shows, as when both are half transparent. In a group they are one picture first:
+
+```cpp picture="ElementCompositingGroup" size="360x110" alt="Two pairs of overlapping circles, half transparent. In the first the overlap shows, in the second it does not."
+HStack(Center, 60,
+       ZStack(Center, Shape(ShapeKind::Circle, Color{0, 0.48f, 1, 1}).Frame(50, 50).Offset(-14, 0),
+              Shape(ShapeKind::Circle, Color{0, 0.48f, 1, 1}).Frame(50, 50).Offset(14, 0)).Opacity(0.5),
+       ZStack(Center, Shape(ShapeKind::Circle, Color{0, 0.48f, 1, 1}).Frame(50, 50).Offset(-14, 0),
+              Shape(ShapeKind::Circle, Color{0, 0.48f, 1, 1}).Frame(50, 50).Offset(14, 0)).CompositingGroup().Opacity(0.5))
+```

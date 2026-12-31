@@ -1,0 +1,31 @@
+---
+context: |
+  State<bool> advanced = true;
+topics:
+  - title: Other ways to group
+    symbols: [GroupBox, TableRow]
+  - title: Data
+    symbols: [Binding]
+---
+
+## Overview
+
+A `DisclosureGroup` hides what is not always needed behind a line with a triangle. A press on the triangle shows it.
+
+```cpp picture="DisclosureGroup" size="320x120" alt="The line Advanced with a triangle that points down, and two lines of text under it."
+DisclosureGroup("Advanced", advanced,
+                {VStack(Leading, 6, Text("Port: 8080"), Text("Timeout: 30 s"))
+                     .Frame({.minWidth = 0, .maxWidth = 2000, .alignment = Alignment::Leading()})
+                     .Padding(4)})
+    .Frame({.width = 200})
+```
+
+It is as wide as it is offered, and what is in it stands in the middle unless a frame says otherwise.
+
+The `State` says whether it is open. Without one the group keeps that itself, and is closed at first:
+
+```cpp
+DisclosureGroup("Details", {Text("Made in Porto")})
+```
+
+A group may have others inside it.

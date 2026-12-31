@@ -1,0 +1,27 @@
+---
+topics:
+  - title: The views it tells
+    symbols: [.ScrollTargetLayout, .Id]
+  - title: Going there once
+    symbols: [ScrollViewReader]
+---
+
+## Overview
+
+The value is the id of the view that is nearest to the edge, or to the anchor you give. It changes as a person scrolls, and writing it goes there:
+
+```cpp
+struct Months {
+    State<std::optional<std::string>> month = std::optional<std::string>("0");
+
+    Element body() {
+        return VStack(Leading, 8,
+                      PushButton("June", [*this] { WithAnimation(Animation::Default(), [&] { month = std::optional<std::string>("5"); }); }),
+                      Element(ScrollContainer{{}, LazyVStack({.spacing = 0}, {ForEach(12, [](std::size_t i) {
+                                              return Text("Month " + std::to_string(i + 1)).Frame({.height = 160}).Id(std::to_string(i));
+                                          })})
+                                              .ScrollTargetLayout()})
+                          .ScrollPosition(month));
+    }
+};
+```

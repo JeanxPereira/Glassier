@@ -1,0 +1,10 @@
+## Overview
+
+1 is the view as it is, 0 takes all its colour away and more than 1 makes the colours stronger:
+
+```cpp picture="ElementSaturation" size="320x90" alt="Three circles of the same orange, from grey to very strong."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.9f, 0.5f, 0.3f, 1.0f}).Frame(44, 44).Saturation(0),
+       Shape(ShapeKind::Circle, Color{0.9f, 0.5f, 0.3f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.9f, 0.5f, 0.3f, 1.0f}).Frame(44, 44).Saturation(2))
+```

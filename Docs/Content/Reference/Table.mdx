@@ -1,0 +1,37 @@
+---
+topics:
+  - title: Its parts
+    symbols: [TableColumn, TableRow, TableCell]
+  - title: What it answers to
+    symbols: [TableOptions, TableSort]
+  - title: Other lists
+    symbols: [List]
+---
+
+## Overview
+
+A `Table` shows rows with the same parts in columns. Give it the columns, with the width each opens with, and the rows, with a text for each column:
+
+```cpp picture="Table" size="460x160" alt="A table of three files with their names, sizes and kinds under a header."
+Table({{"Name", 160}, {"Size", 80}, {"Kind", 120}},
+      std::vector<TableRow>{{.cells = {"Budget", "96 KB", "Spreadsheet"}, .id = "budget"},
+                            {.cells = {"Letter", "48 KB", "Document"}, .id = "letter"},
+                            {.cells = {"Photo", "2.4 MB", "Image"}, .id = "photo"}})
+    .Frame({.width = 420, .height = 130})
+```
+
+The header stays while the rows scroll under it. The reader makes a column wider by dragging the edge of its header, and the last one takes the room
+that is left.
+
+<Aside kind="tip">
+For a table with very many rows, keep them in a `std::shared_ptr<const std::vector<TableRow>>` and give it that. The rows are then not copied each time
+the view is described.
+</Aside>
+
+### Select, open and sort
+
+The options have the selection, what happens when a row is pressed twice, and the order. See `TableOptions`.
+
+### Rows inside rows
+
+A row with `expandable` has a triangle, and those after it with a greater `level` are inside it. See `TableRow`.

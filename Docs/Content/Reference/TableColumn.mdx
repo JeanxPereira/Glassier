@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Table, TableSort]
+---
+
+## Overview
+
+Most columns are a title and the width they open with:
+
+```cpp
+Table({{"Name", 160}, {"Size", 80}}, std::vector<TableRow>{})
+```
+
+`minWidth` and `maxWidth` say how far the reader may drag its edge. A column with a `sort` can order the table: that is the name `TableSort` has for
+it, and a click on the header asks for it.

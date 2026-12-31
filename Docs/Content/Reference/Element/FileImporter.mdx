@@ -1,0 +1,26 @@
+---
+topics:
+  - title: The other way
+    symbols: [.FileExporter]
+  - title: Without a dialog
+    symbols: [.DropDestination, ImageWell]
+---
+
+## Overview
+
+Set the value to open the system’s dialog. It is false again once the dialog has closed:
+
+```cpp
+struct OpenButton {
+    State<bool> opening = false;
+    State<std::string> name = std::string("Nothing open");
+
+    Element body() {
+        return VStack(Leading, 8, Text(*name), PushButton("Open…", [*this] { opening = true; }))
+            .FileImporter(opening, {"Pictures", {"png", "jpg", "jpeg"}},
+                          [*this](std::vector<std::filesystem::path> files) { name = files.front().filename().string(); });
+    }
+};
+```
+
+The extensions have no dot. Pass `true` at the end to let more than one file be chosen. When the person cancels, the function is not called.

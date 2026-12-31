@@ -1,0 +1,21 @@
+---
+topics:
+  - title: What it takes
+    symbols: [KeyboardShortcut, Key, KeyModifiers]
+  - title: An action with no control
+    symbols: [.OnKeyboardShortcut]
+  - title: One the person may change
+    symbols: [.KeyCommand]
+---
+
+## Overview
+
+```cpp
+PushButton("Save", [] {}).KeyboardShortcut(Key::S)
+```
+
+The keys do what a press on the control does, whichever view has the focus. `Command` is held with them unless you name other modifiers.
+
+A shortcut with `Command`, `Option` or `System`, and a function key, comes before the view that has the focus. Return and Escape come after it, so a field keeps the Return it submits with.
+
+When several views have the same shortcut, the first one that is not disabled takes it. An item of a `MenuButton` has its own in `MenuItem::shortcut`, live while the menu is closed.

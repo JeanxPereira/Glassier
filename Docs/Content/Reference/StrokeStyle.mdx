@@ -1,0 +1,37 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [GraphicsContext, Path]
+---
+
+## Overview
+
+A stroke is a line along a path, half of its width on each side. Name what is not as it is by default: a line of one point with square ends along the whole path.
+
+```cpp picture="StrokeStyle" size="360x110" alt="Three thick lines: one with square ends, one with round ends, and one that stops at two thirds of its length."
+Canvas([](GraphicsContext& context, Size size) {
+    const Color blue{0.0f, 0.48f, 1.0f, 1.0f};
+    const auto line = [&](double y) { return Path().MoveTo({10, y}).LineTo({size.width - 10, y}); };
+    context.Stroke(line(10), blue, {.width = 10});
+    context.Stroke(line(36), blue, {.width = 10, .roundCap = true});
+    context.Stroke(line(62), blue, {.width = 10, .to = 2.0 / 3});
+}).Frame(220, 72)
+```
+
+`from` and `to` are parts of the path’s length, from `0` to `1`. Change `to` from one description to the next and the line is drawn as far as a value goes, as
+a gauge does.
+
+### Draw a dashed line
+
+`dash` is the lengths that are drawn and left out, in turn. With round ends a length of `0` is a dot. Change `dashPhase` from one frame to the next and the dash
+goes along the path.
+
+```cpp picture="StrokeStyleDash" size="360x120" alt="A dashed line, a dotted line and a dashed rounded rectangle."
+Canvas([](GraphicsContext& context, Size) {
+    const Color blue{0.0f, 0.48f, 1.0f, 1.0f};
+    const auto line = [&](double y) { return Path().MoveTo({6, y}).LineTo({110, y}); };
+    context.Stroke(line(24), blue, {.width = 3, .dash = {10, 6}});
+    context.Stroke(line(48), blue, {.width = 5, .roundCap = true, .dash = {0, 10}});
+    context.Stroke(Path::RoundedRectangle({134, 8, 92, 56}, 14), blue, {.width = 2, .dash = {6, 4}});
+}).Frame(240, 72)
+```

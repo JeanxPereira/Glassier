@@ -1,0 +1,49 @@
+---
+topics:
+  - title: Values in other places
+    symbols: [State, Binding]
+---
+
+## Overview
+
+A `State` belongs to one view. A `Shared` belongs to the program: every view that reads it runs again when it changes, in whatever window it is.
+
+```cpp
+struct Player {
+    Shared<bool> playing{false};
+    Shared<std::string> title{"Nothing"};
+};
+
+struct PlayerView {
+    Player player;
+
+    Element body() {
+        return HStack(Center, 12,
+                      Text(*player.title),
+                      PushButton(*player.playing ? "Pause" : "Play",
+                                 [*this] { player.playing = !*player.playing; }));
+    }
+};
+```
+
+A copy of a `Shared` is the same value, so give each view a copy.
+
+### Use it from any thread
+
+Any thread may read and write it. To change it from what it is now, use `Update`, which lets no other write come in between:
+
+```cpp
+struct ProgressView {
+    Shared<int> done;
+
+    Element body() {
+        return PushButton("Finish one", [*this] { done.Update([](int& n) { n += 1; }); });
+    }
+};
+```
+
+<Aside kind="warning">
+The function you give to `Update` must not read or write the same `Shared`.
+</Aside>
+
+A control takes a `Shared` where it takes a `Binding`.

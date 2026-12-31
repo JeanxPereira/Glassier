@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Grids
+    symbols: [Grid, Divider]
+---
+
+## Overview
+
+A view that fills its room, as a `Divider` does, would make the grid as wide as its place. On the axes that are `true` it is offered no more than
+the other cells take:
+
+```cpp picture="ElementGridCellUnsizedAxes" size="320x110" alt="A small table with a line under its first row, as wide as the table."
+Grid({.alignment = Alignment::Leading(), .horizontalSpacing = 30, .verticalSpacing = 8},
+     GridRow(Text("City"), Text("Country")),
+     Divider().GridCellUnsizedAxes(true, false),
+     GridRow(Text("Kyoto"), Text("Japan")))
+```

@@ -1,0 +1,28 @@
+---
+context: |
+  State<bool> asked = false;
+  std::function<void()> erase;
+topics:
+  - title: Buttons
+    symbols: [AlertButton, AlertButtonRole]
+  - title: Other ways to present
+    symbols: [.ConfirmationDialog, .Sheet, .Popover]
+---
+
+## Overview
+
+The title says what happens, the buttons what can be done and the message what comes of it:
+
+```cpp
+PushButton("Erase…", [*this] { asked = true; })
+    .Alert("Erase “Holiday”?", asked,
+           {{.title = "Erase", .action = erase, .role = AlertButtonRole::Destructive},
+            {.title = "Cancel", .role = AlertButtonRole::Cancel}},
+           "The photos in it cannot be brought back.")
+```
+
+Any of the buttons closes the alert after its action. Without buttons it has an OK. With one that destroys and none that cancels, a Cancel is added.
+
+<Aside kind="tip">
+Name a button after what it does. “Erase” tells more than “Yes”.
+</Aside>

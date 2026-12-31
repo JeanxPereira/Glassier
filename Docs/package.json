@@ -1,0 +1,31 @@
+{
+  "name": "glassier-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "symbols": "node Scripts/Symbols.mjs",
+    "examples": "node Scripts/Examples.mjs",
+    "dev": "next dev --hostname 127.0.0.1 --port 4310",
+    "build": "node Scripts/Symbols.mjs && next build && node Scripts/Flatten.mjs",
+    "types": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/jetbrains-mono": "^6.0.1",
+    "@mdx-js/mdx": "^3.1.1",
+    "fumadocs-core": "^17.0.7",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "remark-gfm": "^4.0.1",
+    "shiki": "^4.8.2",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/mdx": "^2.0.14",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^7.1.2"
+  }
+}

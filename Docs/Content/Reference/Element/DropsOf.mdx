@@ -1,0 +1,22 @@
+---
+context: |
+  State<std::string> told = std::string("Drop a text or files");
+topics:
+  - title: What is dragged
+    symbols: [Transfer, .Draggable]
+---
+
+## Overview
+
+`DropDestination` takes values of one type. This one is asked about each drag, and may take several kinds:
+
+```cpp
+Text(*told)
+    .Frame(240, 80)
+    .ContentShape()
+    .DropsOf([](const Transfer& drag) { return drag.text || !drag.files.empty(); },
+             [*this](const Transfer& drag, Point) {
+                 told = drag.text ? *drag.text : std::format("{} files", drag.files.size());
+                 return true;
+             })
+```

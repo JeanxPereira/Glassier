@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Path, GraphicsContext]
+  - title: What it is made of
+    symbols: [Point, Size]
+---
+
+## Overview
+
+A `Rect` is written as its left, its top, its width and its height, in points: `{10, 20, 100, 40}` begins 10 points from the left and 20 from the top.
+
+```cpp
+Canvas([](GraphicsContext& context, Size size) {
+    const Rect inside{8, 8, size.width - 16, size.height - 16};
+    context.Stroke(Path::RoundedRectangle(inside, 10), {0.0f, 0.48f, 1.0f, 1.0f}, {.width = 2});
+})
+```

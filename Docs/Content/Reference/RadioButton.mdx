@@ -1,0 +1,25 @@
+---
+context: |
+  State<int> size = 1;
+topics:
+  - title: Other ways to choose
+    symbols: [PopUpButton, SegmentedControl, Checkbox]
+---
+
+## Overview
+
+Radio buttons that share a `State` are a group: one of them is on, and picking another turns it off. The last argument is the number each one stands
+for.
+
+```cpp picture="RadioButton" size="320x110" alt="Three radio buttons, one under another, the second one chosen."
+VStack(Leading, 8,
+       RadioButton("Small", size, 0),
+       RadioButton("Medium", size, 1),
+       RadioButton("Large", size, 2))
+```
+
+The state holds the number of the button that is on. A number that no button has leaves them all off.
+
+### Choose another control
+
+Radio buttons show all of the choices at once and are right for two to five of them. For more, or where there is little room, use a `PopUpButton`.

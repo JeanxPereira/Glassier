@@ -1,0 +1,37 @@
+---
+context: |
+  State<std::string> password = std::string("correct horse");
+  void LogIn() const {}
+topics:
+  - title: Other fields
+    symbols: [TextField, PlainTextField]
+---
+
+## Overview
+
+A `SecureField` is a `TextField` that draws a bullet for each character of its text. Give it a name and a binding, as you give a
+text field:
+
+```cpp picture="SecureField" size="320x72" alt="A field with a row of thirteen bullets in it."
+SecureField("Password", password).Frame({.width = 220})
+```
+
+## What a person can do in it
+
+Typing, pasting, deleting and selecting work as in any field. What would show the text or give it away does not:
+
+- Copy and Cut do nothing.
+- Two clicks select the whole text, and the keys that move or delete by words go by one character, so nothing tells where a word ends.
+- A screen reader is told that the field has a password and how long it is.
+
+The program gets the text itself through the binding, or through the action of the form without one.
+
+## Acting on Return
+
+The options are those of `TextField`. Use `submit` to log in when the person presses Return:
+
+```cpp
+SecureField("Password", password, {.submit = [*this] { LogIn(); }})
+```
+
+For a field with no border, use `PlainTextField` with the `secure` option.

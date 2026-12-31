@@ -1,0 +1,34 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [NavigationStack, NavigationLink, Destination]
+---
+
+## Overview
+
+A `NavigationPath` has a value for each page that is open over the first one, the last on top. Keep it in a state and give it to the stack. The links write to it,
+and so can you:
+
+```cpp
+struct ShelfView {
+    State<NavigationPath> path = NavigationPath();
+
+    Element body() {
+        auto chapter = [*this](int number) {
+            return VStack(Center, 8,
+                          Text(std::format("Chapter {}", number)),
+                          NavigationLink("Next chapter", number + 1),
+                          PushButton("Back to the start", [*this] { path = NavigationPath(); }));
+        };
+        return NavigationStack{.root = NavigationLink("Begin", 1),
+                               .path = path,
+                               .destinations = {Destination<int>(chapter)}};
+    }
+};
+```
+
+- `Append` opens a page.
+- `RemoveLast` closes the last page, or as many as you say.
+- `Count` is how many are open.
+
+A page takes the place of another at once. Change the path inside `WithAnimation` to have it slide.

@@ -1,0 +1,10 @@
+## Overview
+
+1 is the view as it is. With less the colours go towards a middle grey, and with more they go away from it.
+
+```cpp picture="ElementContrast" size="320x90" alt="Three purple circles, from a greyish one to a strong one."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.6f, 0.35f, 0.75f, 1.0f}).Frame(44, 44).Contrast(0.4),
+       Shape(ShapeKind::Circle, Color{0.6f, 0.35f, 0.75f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.6f, 0.35f, 0.75f, 1.0f}).Frame(44, 44).Contrast(1.8))
+```

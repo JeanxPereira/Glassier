@@ -1,0 +1,52 @@
+---
+topics:
+  - title: Going to a place
+    symbols: [ScrollViewReader, ScrollViewProxy]
+  - title: Contents that are made as they show
+    symbols: [LazyVStack, LazyVGrid, LazyHStack, LazyHGrid]
+  - title: How it scrolls
+    symbols: [.ScrollPosition, .ScrollTargetBehavior, .ScrollIndicators, .ContentMargins, .ScrollTransition]
+  - title: Bars at its edges
+    symbols: [.SafeAreaInset, .SafeAreaBar]
+---
+
+## Overview
+
+A `ScrollContainer` shows a part of a content larger than its place. Give it the options and the content. It scrolls down unless you say otherwise:
+
+```cpp
+ScrollContainer{{}, LazyVStack({.alignment = Leading, .spacing = 8}, {ForEach(200, [](std::size_t i) {
+                        return Text(std::format("Line {}", i + 1));
+                    })})}
+```
+
+It fills the room it is offered. The bar at its edge shows while it scrolls.
+
+### Scroll across
+
+```cpp picture="ScrollContainer" size="360x90" alt="A row of coloured tiles that goes on past the right edge."
+ScrollContainer{{.horizontal = true, .vertical = false},
+                LazyHStack({.spacing = 8}, {ForEach(40, [](std::size_t i) {
+                    const float hue = static_cast<float>(i % 8) / 8.0f;
+                    return Shape(ShapeKind::RoundedRectangle, Color{0.3f + 0.6f * hue, 0.45f, 0.95f - 0.6f * hue, 1.0f}, 10)
+                        .Frame(80, 60);
+                })})}
+```
+
+With both true it scrolls either way.
+
+<Aside kind="tip">
+Use a lazy stack or grid for a long content. An ordinary stack makes all of its children, in sight or not.
+</Aside>
+
+### Scroll across with a wheel
+
+A mouse has a wheel that goes up and down. With `turns` in the options it moves a content that only scrolls across.
+
+### Change how it scrolls
+
+A `ScrollContainer` is a value of its own. Make an `Element` of it to give it modifiers such as `ScrollIndicators` or `ScrollPosition`:
+
+```cpp
+Element(ScrollContainer{{}, Text("A long story")}).ScrollIndicators(ScrollIndicatorVisibility::Hidden)
+```

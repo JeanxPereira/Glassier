@@ -1,0 +1,30 @@
+---
+topics:
+  - title: Giving and taking them
+    symbols: [.AccessibilityAddTraits, .AccessibilityRemoveTraits]
+---
+
+## Overview
+
+A trait tells a screen reader what a view is. The controls of the kit have theirs. Give one to a view you made of others, such as a picture that is pressed:
+
+```cpp
+struct SwatchView {
+    State<bool> chosen = false;
+
+    Element body() {
+        return Shape(ShapeKind::Circle, Color{1.0f, 0.58f, 0.0f, 1.0f})
+            .Frame(30, 30)
+            .OnTapGesture([*this] { chosen = !*chosen; })
+            .AccessibilityElement()
+            .AccessibilityLabel("Orange")
+            .AccessibilityAddTraits(*chosen ? AccessibilityTraits::IsButton | AccessibilityTraits::IsSelected
+                                            : AccessibilityTraits::IsButton);
+    }
+};
+```
+
+- `IsButton`, `IsLink`, `IsToggle` and `IsSearchField` say what it does.
+- `IsHeader`, `IsImage` and `IsStaticText` say what it shows.
+- `IsSelected` says that it is the one chosen.
+- `IsModal` says that nothing behind it can be used.

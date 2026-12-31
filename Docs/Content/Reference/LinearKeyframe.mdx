@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [KeyframeTrack, KeyframeAnimator]
+  - title: Other keyframes
+    symbols: [CubicKeyframe, SpringKeyframe, MoveKeyframe]
+---
+
+## Overview
+
+Goes from where the keyframe before ended to the value, at the same pace all the way:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({LinearKeyframe(100, 0.5), LinearKeyframe(0, 1.0)})})
+```
+
+It does not take over any speed, so two in a row turn sharply. `CubicKeyframe` rounds the corner.

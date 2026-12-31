@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.AspectRatio, .ScaledToFit, .ScaledToFill]
+---
+
+## Overview
+
+A view with proportions of its own rarely has those of its room. `Fit` makes it as large as it can be and still be all inside. `Fill` makes it as
+small as it can be and still leave nothing uncovered, so a part of it goes past the edges.
+
+```cpp picture="ContentMode" size="320x110" alt="Two grey squares with a blue rectangle in each. The first rectangle is inside its square, the second covers it and is cut at its edges."
+HStack(Center, 24,
+       Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 1.0f})
+           .AspectRatio(1.6, ContentMode::Fit)
+           .Frame(70, 70)
+           .Background(Shape(ShapeKind::Rectangle, Color{0.5f, 0.5f, 0.5f, 0.3f})),
+       Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 1.0f})
+           .AspectRatio(1.6, ContentMode::Fill)
+           .Frame(70, 70)
+           .Clipped())
+```

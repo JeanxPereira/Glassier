@@ -1,0 +1,21 @@
+---
+topics:
+  - title: How it searches
+    symbols: [FindOptions, FindMatching, FindMatches]
+  - title: The bar of an editor
+    symbols: [.FindNavigator]
+---
+
+## Overview
+
+This is the search of the find bar, for a list or a view of your own. It answers where each match begins and ends, in bytes:
+
+```cpp
+struct Counter {
+    State<std::string> text = std::string("One note, two notes");
+
+    Element body() { return Text(std::to_string(FindIn(*text, "note").size()) + " found"); }
+};
+```
+
+Unless the options say otherwise, capitals and the marks over letters make no difference.

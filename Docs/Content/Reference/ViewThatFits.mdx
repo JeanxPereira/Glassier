@@ -1,0 +1,32 @@
+---
+context: |
+  State<bool> on = true;
+topics:
+  - title: The axes
+    symbols: [ViewThatFitsOptions]
+  - title: Other ways to use the room
+    symbols: [HStack, VStack, LazyVGrid]
+---
+
+## Overview
+
+Give `ViewThatFits` the same content in several forms, the largest first. It shows the first one that fits in its room, and the last one when none
+does.
+
+```cpp picture="ViewThatFits" size="360x72" alt="Three buttons in a row, as there is room for them."
+ViewThatFits(HStack(Center, 10, PushButton("Reply", [] {}), PushButton("Forward", [] {}), PushButton("Archive", [] {})),
+             VStack(Center, 10, PushButton("Reply", [] {}), PushButton("Forward", [] {}), PushButton("Archive", [] {})))
+```
+
+With less width the same view is a column:
+
+```cpp picture="ViewThatFitsNarrow" size="200x130" alt="The same three buttons in a column."
+ViewThatFits(HStack(Center, 10, PushButton("Reply", [] {}), PushButton("Forward", [] {}), PushButton("Archive", [] {})),
+             VStack(Center, 10, PushButton("Reply", [] {}), PushButton("Forward", [] {}), PushButton("Archive", [] {})))
+```
+
+A child fits when the size it would take by itself is not larger than the room. A text on one line is a good case: put a shorter wording after it.
+
+```cpp
+ViewThatFits(Text("Last changed on Wednesday"), Text("Wednesday"))
+```

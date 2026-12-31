@@ -1,0 +1,44 @@
+---
+topics:
+  - title: Giving it to a text
+    symbols: [.Font, .FontWeight, .Bold, .Italic]
+  - title: Its parts
+    symbols: [TextStyle, FontWeight, FontDesign]
+  - title: Letting a person choose
+    symbols: [FontPicker, FontPanel]
+---
+
+## Overview
+
+A `Font` is best taken by what the text is for. The styles have the sizes and weights that go together:
+
+```cpp picture="FontStyles" size="360x210" alt="Six lines, each in the style it names, from Large Title to Caption."
+VStack(Leading, 6,
+       Text("Large Title").Font(Font::LargeTitle()),
+       Text("Title").Font(Font::Title()),
+       Text("Headline").Font(Font::Headline()),
+       Text("Body").Font(Font::Body()),
+       Text("Footnote").Font(Font::Footnote()),
+       Text("Caption").Font(Font::Caption()))
+```
+
+### Change a style
+
+Each function answers another font, so they follow each other:
+
+```cpp picture="FontChanged" size="360x110" alt="Three lines: one bold and slanted, one with round letters and one with letters of one width."
+VStack(Leading, 6,
+       Text("Bold and italic").Font(Font::Title3().Bold().Italic()),
+       Text("Rounded").Font(Font::Title3().Design(FontDesign::Rounded)),
+       Text("Monospaced").Font(Font::Title3().Monospaced()))
+```
+
+### Use a size or another family
+
+```cpp
+VStack(Leading, 6,
+       Text("20 points").Font(Font::System(20, FontWeight::Light)),
+       Text("Georgia").Font(Font::Custom("Georgia", 20)))
+```
+
+A family that is not on the machine gives the system’s font.

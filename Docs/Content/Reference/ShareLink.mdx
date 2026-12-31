@@ -1,0 +1,17 @@
+---
+topics:
+  - title: What is shared
+    symbols: [SharedItems]
+  - title: In a menu of your own
+    symbols: [ShareMenu]
+---
+
+## Overview
+
+A `ShareLink` is a button whose menu has the ways to share something: the clipboard, mail and what else the system offers.
+
+```cpp picture="ShareLink" size="320x72" alt="A button with a square and an arrow going up, and the word Share."
+ShareLink({.title = "Harbour at night", .address = "https://example.com/harbour"})
+```
+
+The services of your own program go in the last argument, and stand after the system’s.

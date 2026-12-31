@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Text
+    symbols: [Text, .MinimumScaleFactor, .FixedSize]
+---
+
+## Overview
+
+A `Text` takes as many lines as it needs and its place has the height for. With a limit it has at most that many, and the last one ends in an
+ellipsis if there is more:
+
+```cpp picture="ElementLineLimit" size="320x130" alt="The same sentence twice. The first is in one line and the second in two, and both end in an ellipsis."
+VStack(Leading, 14,
+       Text("Bring warm clothes, a lamp, water for two days and the map of the northern path.").LineLimit(1),
+       Text("Bring warm clothes, a lamp, water for two days and the map of the northern path.").LineLimit(2))
+    .Frame({.width = 220})
+```
+
+It counts for every `Text` in the view. The one nearest to the text is the one that holds, and `std::nullopt` takes the limit back.

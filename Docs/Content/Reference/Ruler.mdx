@@ -1,0 +1,25 @@
+---
+context: |
+  State<double> margin = 72.0;
+topics:
+  - title: What it shows
+    symbols: [RulerOptions, RulerUnit, RulerMarker]
+---
+
+## Overview
+
+A `Ruler` stands over or beside what it measures. Tell it where the document begins and how much it is enlarged:
+
+```cpp picture="Ruler" size="420x70" alt="A ruler in inches with small ticks and the numbers from 0 to 4."
+Ruler({.unit = RulerUnit::Inches, .origin = 20}).Frame({.width = 380})
+```
+
+How close the ticks are follows the unit and the zoom.
+
+### Put a marker on it
+
+A marker with `moved` can be dragged along the ruler:
+
+```cpp
+Ruler({.markers = {{.at = *margin, .symbol = "arrowtriangle.down.fill"_symbol, .label = "Left margin", .moved = [*this](double at) { margin = at; }}}})
+```

@@ -1,0 +1,15 @@
+---
+topics:
+  - title: What it names
+    symbols: [KeyCommand, UseKeyCommands]
+  - title: An action with no control
+    symbols: [.OnKeyCommand]
+---
+
+## Overview
+
+```cpp
+PushButton("New", [] {}).KeyCommand("note.new")
+```
+
+The control has the shortcut that the command has now. A command with no shortcut, or a name that is no command, gives it none.

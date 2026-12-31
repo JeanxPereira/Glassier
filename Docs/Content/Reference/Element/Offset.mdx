@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Moving for good
+    symbols: [.Position, .Padding]
+---
+
+## Overview
+
+The view is drawn that many points to the trailing side and down. Its place in its container stays as it was, so the views around do not move:
+
+```cpp picture="ElementOffset" size="320x90" alt="Three words in a row. The one in the middle is drawn lower than the others."
+HStack(Center, 12, Text("One"), Text("Two").Offset(0, 14), Text("Three"))
+```
+
+Negative numbers move it the other way. A drag moves a view in the same manner: keep the distance in a `State` and give it to `Offset`.

@@ -1,0 +1,21 @@
+---
+context: |
+  State<int> taps = 0, holds = 0;
+topics:
+  - title: Priority
+    symbols: [.Gesture, .HighPriorityGesture]
+  - title: Gestures
+    symbols: [TapGesture]
+---
+
+## Overview
+
+Usually one gesture has a press for itself. This one goes on along with whatever else recognizes it:
+
+```cpp
+Text("Press me")
+    .Padding(12)
+    .ContentShape()
+    .OnTapGesture([*this] { taps += 1; })
+    .SimultaneousGesture(TapGesture().OnEnded([*this](const DragValue&) { holds += 1; }))
+```

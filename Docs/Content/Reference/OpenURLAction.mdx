@@ -1,0 +1,29 @@
+---
+topics:
+  - title: Where it is kept
+    symbols: [OpenURLKey]
+  - title: What opens addresses
+    symbols: [Link, AttributedString]
+---
+
+## Overview
+
+Links open with the program the system has for them. `Handling` makes an action that sees each address first. Answer `true` when you have dealt with it, and `false` to leave it to the system:
+
+```cpp
+struct GuideView {
+    State<int> chapter = 1;
+
+    Element body() {
+        return VStack(Leading, 8,
+                      Text("Chapter " + std::to_string(*chapter)),
+                      Link("Go to chapter 2", "guide:2"),
+                      Link("The publisher", "https://example.com"))
+            .Environment<OpenURLKey>(OpenURLAction::Handling([*this](const std::string& address) {
+                if (address != "guide:2") return false;
+                chapter = 2;
+                return true;
+            }));
+    }
+};
+```

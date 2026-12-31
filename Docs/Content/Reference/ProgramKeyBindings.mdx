@@ -1,0 +1,15 @@
+---
+topics:
+  - title: What it has
+    symbols: [KeyBindings]
+  - title: Change it
+    symbols: [ChangeKeyBindings]
+---
+
+## Overview
+
+```cpp
+Text(ProgramKeyBindings().Get().Changed("note.new") ? "Changed" : "As it came")
+```
+
+A view that reads it is described again when a shortcut changes.

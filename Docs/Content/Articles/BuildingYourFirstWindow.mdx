@@ -1,0 +1,77 @@
+---
+title: Building your first window
+abstract: Write a view, give it a value of its own, and open it in a window.
+---
+
+## Overview
+
+A program is a view and one call that runs it. A view is a structure with a `body()`, which says what is on the screen for the values
+it has now. When one of those values changes, the body runs again and only what is different is drawn.
+
+This article builds a window with a count and a button that adds to it.
+
+### Describe the view
+
+Include `Glassier/UI.h` and use its namespace. It has the stacks, the controls and the short names a view is written with.
+
+```cpp title="CounterView.h"
+#include <Glassier/UI.h>
+
+#include <format>
+
+struct CounterView {
+    Glassier::UI::State<int> count = 0;
+
+    Glassier::UI::Element body() {
+        using namespace Glassier::UI;
+        return VStack(Center, 16,
+                      Text(std::format("Pressed {} times", *count)),
+                      ActionButton("Press", [*this] { count += 1; }).ButtonStyle(GlassProminent));
+    }
+};
+```
+
+`VStack` puts its children in a column, centred and 16 points apart. `Text` draws the count, and `ActionButton` calls its action when it
+is pressed.
+
+### Keep the value in a State
+
+`State` belongs to the place the view has on the screen, not to the structure, which is made again each time. Read it with `*count` and
+write it as you would a number.
+
+<Aside kind="important">
+Copy the view into the action with `[*this]`. A capture by reference points at a structure that is gone when the button is pressed.
+</Aside>
+
+### Run it
+
+`RunView` is the whole of `main`. It opens the window, runs until it is closed, and returns the program's exit code.
+
+```cpp title="Main.cpp"
+#include "CounterView.h"
+
+#include <GlassierApp/ViewWindow.h>
+
+int main(int argc, char** argv) {
+    return Glassier::App::RunView(argc, argv, {.body = {360, 240}, .program = "Counter"}, CounterView{});
+}
+```
+
+The window follows the system between light and dark. Pass `--dark` or `--light` on the command line to try each one.
+
+### Build the program
+
+Add the program to your CMake project and link `GlassierApp`, which brings the library with it.
+
+```cmake title="CMakeLists.txt"
+add_executable(Counter WIN32 Main.cpp)
+target_link_libraries(Counter PRIVATE GlassierApp)
+glassier_recipe(Counter)
+target_link_options(Counter PRIVATE -Wl,/ENTRY:mainCRTStartup)
+```
+
+`glassier_recipe` writes `Counter.shard` beside the program. It lists the system files the program needs, which are fetched the first time it opens.
+
+<Aside kind="note">
+The last line is for Windows: a program without a console keeps the portable `main`. The compiler is Clang, with C++26.
+</Aside>

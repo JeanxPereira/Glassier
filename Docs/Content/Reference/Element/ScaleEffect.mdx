@@ -1,0 +1,17 @@
+---
+topics:
+  - title: About a point
+    symbols: [UnitPoint]
+---
+
+## Overview
+
+1 is the view’s own size. Its place in its container stays as it was, and the pointer meets it where it is drawn:
+
+```cpp picture="ElementScaleEffect" size="320x90" alt="Three equal buttons in a row, the one in the middle drawn larger."
+HStack(Center, 24, PushButton("One"), PushButton("Two").ScaleEffect(1.4), PushButton("Three"))
+```
+
+Two numbers scale the width and the height apart. The point at the end is the one that stays in its place, the middle without it.
+
+A change made in `WithAnimation` moves the view to its new size.

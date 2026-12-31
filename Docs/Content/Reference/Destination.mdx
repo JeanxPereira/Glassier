@@ -1,0 +1,28 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [NavigationStack, NavigationLink]
+---
+
+## Overview
+
+A stack opens a page for a value. `Destination` says which page, for all the values of a type:
+
+```cpp
+struct SettingsView {
+    struct Language {
+        std::string name;
+    };
+
+    Element body() {
+        return NavigationStack{
+            .root = VStack(Leading, 8,
+                           NavigationLink("Portuguese", Language{"Portuguese"}),
+                           NavigationLink("Size 12", 12)),
+            .destinations = {Destination<Language>([](const Language& language) { return Text(language.name); }),
+                             Destination<int>([](int size) { return Text(std::format("{} points", size)); })}};
+    }
+};
+```
+
+Use a type of your own for each kind of page. Two kinds of page with a `std::string` for their value could not be told apart.

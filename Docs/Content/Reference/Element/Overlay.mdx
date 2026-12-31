@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it stands
+    symbols: [Alignment]
+---
+
+## Overview
+
+The view that is put over is offered the size of the one below and does not change it. An alignment holds it at a side or a corner:
+
+```cpp picture="ElementOverlay" size="320x110" alt="A grey box with a small red circle at its top right corner."
+Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.3f}, 12)
+    .Frame(60, 60)
+    .Overlay(Shape(ShapeKind::Circle, Color{1.0f, 0.23f, 0.19f, 1.0f}).Frame(16, 16).Offset(5, -5),
+             Alignment::TopTrailing())
+```
+
+For views that make a size together use a `ZStack`.

@@ -1,0 +1,46 @@
+---
+topics:
+  - title: Describing the columns
+    symbols: [GridItem]
+  - title: Making the cells
+    symbols: [ForEach]
+  - title: Other containers
+    symbols: [Grid, LazyHGrid, LazyVStack, ScrollContainer]
+---
+
+## Overview
+
+A `LazyVGrid` fills its columns from the leading edge on, row after row, and goes down. In a scroll view it makes only the rows that show.
+
+```cpp picture="LazyVGrid" size="360x150" alt="Numbered boxes in four columns, the last row cut at the bottom edge."
+ScrollContainer{
+    {.margins = {20, 20, 20, 20}},
+    LazyVGrid({.columns = {GridItem::Adaptive(64)}, .spacing = 8}, {ForEach(400, [](std::size_t i) {
+        return GroupBox({Text(std::to_string(i + 1), 17)
+                             .Frame({.minWidth = 0, .maxWidth = 1000, .minHeight = 36})});
+    })})}
+```
+
+`columns` tells the columns and `spacing` the distance between the rows. The distance between two columns is their `GridItem`’s.
+
+### Divide it in sections
+
+A section begins a row of its own, and its header takes the whole width:
+
+```cpp
+struct Months {
+    static Element Day(std::size_t i) { return Text(std::to_string(i + 1)); }
+
+    Element body() {
+        return ScrollContainer{{}, LazyVGrid({.columns = std::vector(7, GridItem::Flexible()),
+                                              .pinned = {.sectionHeaders = true}},
+                                             {ForEach(31, Day).Section(Text("July", 17)),
+                                              ForEach(31, Day).Section(Text("August", 17))})};
+    }
+};
+```
+
+### Choose between the two grids
+
+A lazy grid knows the widths of its columns before it makes a cell, from the `GridItem`s. A `Grid` measures all of its cells, so a column is as wide as
+what is in it. Use `Grid` for a form or a small table, and this one for a collection.

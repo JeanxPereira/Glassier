@@ -1,0 +1,35 @@
+---
+topics:
+  - title: What it is given
+    symbols: [DropDelegate, DropOperation, Transfer]
+  - title: Simpler ones
+    symbols: [.DropDestination, .DropsOf]
+---
+
+## Overview
+
+`OnDrop` tells a view of every move of a drag over it. This one takes a color on its left half only, and says so while the pointer moves:
+
+```cpp
+struct HalfWell {
+    State<Color> color = Color{0, 0.5f, 1, 1};
+    State<bool> over = false;
+
+    Element body() {
+        return Shape(ShapeKind::RoundedRectangle, *color, 12)
+            .Frame(200, 80)
+            .Opacity(*over ? 0.7 : 1)
+            .OnDrop({.accepts = [](const Transfer& drag) { return Carries<Color>(drag); },
+                     .dropped = [*this](const Transfer& drag, Point) {
+                         color = Carried<Color>(drag).front();
+                         return true;
+                     },
+                     .updated = [](const Transfer&, Point at) {
+                         return at.x < 100 ? DropOperation::Copy : DropOperation::None;
+                     },
+                     .targeted = [*this](bool now) { over = now; }});
+    }
+};
+```
+
+If the view only has to take what is dropped, use `DropDestination`.

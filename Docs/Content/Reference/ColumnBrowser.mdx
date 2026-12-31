@@ -1,0 +1,29 @@
+---
+context: |
+  State<std::vector<std::string>> path = std::vector<std::string>{"Pictures"};
+  std::vector<BrowserItem> disk = {
+      {.id = "Music", .title = "Music", .symbol = "folder"_symbol, .children = [] { return std::vector<BrowserItem>(); }},
+      {.id = "Pictures", .title = "Pictures", .symbol = "folder"_symbol,
+       .children = [] { return std::vector<BrowserItem>{{.id = "Bridge.jpg", .title = "Bridge.jpg"}, {.id = "River.jpg", .title = "River.jpg"}}; }}};
+topics:
+  - title: Its rows
+    symbols: [BrowserItem, ColumnBrowserOptions]
+  - title: Other ways
+    symbols: [List, PathControl]
+---
+
+## Overview
+
+A `ColumnBrowser` shows what is in what: choosing a row opens a column after it with what is inside. It suits folders and other things that lie many levels deep.
+
+```cpp picture="ColumnBrowser" size="420x220" alt="Two columns. In the first the row Pictures is chosen, and the second shows the two pictures in it."
+ColumnBrowser(disk, path, {.title = "Disk", .columnWidth = 180}).Frame({.width = 380, .height = 180})
+```
+
+The binding has the ids of the rows chosen, one for each column from the first on. Writing it opens the browser at a place.
+
+### Move with the keys
+
+Right goes into the row chosen and Left goes back out. Up and Down choose another row of the same column. The browser scrolls so that the last column shows.
+
+For few levels a `List` that opens in place takes less room.

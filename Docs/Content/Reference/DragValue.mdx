@@ -1,0 +1,34 @@
+---
+topics:
+  - title: Where it comes from
+    symbols: [DragGesture, Gesture]
+---
+
+## Overview
+
+The action of a gesture is told where the pointer is, in the points of the view that has the gesture.
+
+- `start` is where the press began.
+- `location` is where the pointer is now.
+- `Translation` is how far it is from the start.
+- `velocity` is how fast it goes, in points a second.
+- `PredictedEnd` is where it would come to rest if it were let go now.
+
+Use the prediction to answer to a quick flick, which ends before it has gone far:
+
+```cpp
+struct CardStack {
+    State<int> card = 1;
+
+    Element body() {
+        return Text(std::format("Card {}", *card), 22)
+            .Frame(200, 100)
+            .ContentShape()
+            .Gesture(DragGesture().OnEnded([*this](const DragValue& drag) {
+                if (drag.PredictedEndTranslation().x < -100) card += 1;
+            }));
+    }
+};
+```
+
+A tap and a long press tell the place of the press.

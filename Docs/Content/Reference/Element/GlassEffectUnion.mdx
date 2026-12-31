@@ -1,0 +1,22 @@
+---
+topics:
+  - title: What it needs
+    symbols: [Namespace, GlassEffectContainer]
+---
+
+## Overview
+
+Glasses of one union are a single glass around all of them, even when they stand too far apart to join on their own. They have to be in the same
+`GlassEffectContainer`, and to have the same shape:
+
+```cpp
+struct ZoomView {
+    Namespace glasses;
+
+    Element body() {
+        return GlassEffectContainer(20, HStack(Center, 24,
+            Text("Smaller").Padding(12).GlassEffect().GlassEffectUnion("zoom", glasses),
+            Text("Larger").Padding(12).GlassEffect().GlassEffectUnion("zoom", glasses)));
+    }
+};
+```

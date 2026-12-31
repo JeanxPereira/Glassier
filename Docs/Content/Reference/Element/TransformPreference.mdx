@@ -1,0 +1,29 @@
+---
+topics:
+  - title: Going up
+    symbols: [.Preference, .OnPreferenceChange]
+---
+
+## Overview
+
+`Preference` puts a value in the place of what comes from below. This one is given what comes, or the key’s default, and changes it:
+
+```cpp
+struct CountKey {
+    using Value = int;
+    static Value DefaultValue() { return 0; }
+    static void Reduce(Value& all, const Value& next) { all += next; }
+};
+
+struct TotalView {
+    State<int> total = 0;
+
+    Element body() {
+        return VStack(Leading, 6,
+                      Text("Two of these").Preference<CountKey>(2),
+                      Text("and one more").TransformPreference<CountKey>([](int& count) { count += 1; }),
+                      Text(std::format("Total: {}", *total)))
+            .OnPreferenceChange<CountKey>([*this](int all) { total = all; });
+    }
+};
+```

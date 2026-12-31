@@ -1,0 +1,10 @@
+#!/bin/sh
+# Runs ReLint on the source tree when it has been built.
+root=$(git rev-parse --show-toplevel)
+for exe in "$LOCALAPPDATA"/GlassierBuild/Tools/ReLint/Release/ReLint.exe "$LOCALAPPDATA"/GlassierBuild/Tools/ReLint/Debug/ReLint.exe "$HOME"/.cache/GlassierBuild/Tools/ReLint/Release/ReLint; do
+    if [ -x "$exe" ]; then
+        "$exe" "$root" || exit 1
+        exit 0
+    fi
+done
+echo "pre-commit: ReLint is not built, provenance lint skipped"

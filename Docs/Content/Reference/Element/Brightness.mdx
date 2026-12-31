@@ -1,0 +1,10 @@
+## Overview
+
+0 is the view as it is. The number is added to each colour, so 1 is all white and -1 all black:
+
+```cpp picture="ElementBrightness" size="320x90" alt="Three blue circles, from dark to light."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Brightness(-0.3),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Brightness(0.3))
+```

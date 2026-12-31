@@ -1,0 +1,17 @@
+---
+context: |
+  State<Font> font = Font::Custom("Georgia", 16);
+topics:
+  - title: The panel itself
+    symbols: [FontPanel]
+  - title: The value
+    symbols: [Font]
+---
+
+## Overview
+
+A `FontPicker` is a button with the name of the font. A press opens a `FontPanel` in a popover, and the binding changes with each choice:
+
+```cpp
+VStack(Leading, 10, FontPicker(font), Text("The quick brown fox").Font(*font))
+```

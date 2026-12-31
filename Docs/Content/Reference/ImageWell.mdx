@@ -1,0 +1,25 @@
+---
+context: |
+  State<std::shared_ptr<const Image>> picture = std::shared_ptr<const Image>();
+topics:
+  - title: Its options
+    symbols: [ImageWellOptions, ImageScaling]
+  - title: Showing a picture
+    symbols: [Picture, LoadImageFile]
+---
+
+## Overview
+
+An `ImageWell` holds a picture that a person can change. A picture or its file is dropped on it, or pasted while it has the focus:
+
+```cpp picture="ImageWell" size="320x130" alt="An empty square well with a grey border."
+ImageWell(picture).Frame(96, 96)
+```
+
+Delete takes the picture away. Control with C, X and V copies, cuts and pastes it.
+
+A photo from a camera is much larger than a well. `maxPixelSize` keeps a smaller one:
+
+```cpp
+ImageWell(picture, {.scaling = ImageScaling::ProportionallyUpOrDown, .maxPixelSize = 512}).Frame(96, 96)
+```

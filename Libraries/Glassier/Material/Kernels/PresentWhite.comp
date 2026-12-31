@@ -1,0 +1,27 @@
+// The half texels a present surface is about to take, their colour brought to the monitor's standard white: scRGB's 1 is 80 nits on a
+// monitor in HDR, and the system puts the white of everything else at `white` times that. The alpha is coverage and stays. In place;
+// not dispatched where the white is 1. Glassier's own.
+//
+// Bindings (storage buffers): 0 the half texels, two words a pixel.
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint first;    // the first pixel of this dispatch
+    uint count;    // the pixels
+    float white;
+} arguments;
+
+layout(std430, binding = 0) buffer Pixels { uvec2 pixels[]; };
+
+//@own: one pixel
+void main()
+{
+    const uint i = arguments.first + gl_GlobalInvocationID.x;
+    if (i >= arguments.count) return;
+    const vec2 rg = unpackHalf2x16(pixels[i].x) * arguments.white;
+    const vec2 ba = unpackHalf2x16(pixels[i].y) * vec2(arguments.white, 1.0);
+    pixels[i] = uvec2(packHalf2x16(rg), packHalf2x16(ba));
+}

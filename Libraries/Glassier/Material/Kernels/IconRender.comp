@@ -1,0 +1,310 @@
+// IconRendering's chiclet icon (renderedIconWithConfiguration: for a graphic icon configuration) drawn in one compute dispatch,
+// every pixel of the icon's square (BGRA8Unorm, premultiplied). Read on 26B131 in Glassier-Evidence
+// Notes/Settings/SettingsWindow26B131.md section 39: the draw order of sub_1CFD6CE14 / sub_1CFD6D430, the drop shadow
+// (sub_1CFD6D250), the fill (sub_1CFD72690), the glyph's content (sub_1CFD74EEC), the chiclet's highlights (sub_1CFD715E0 ->
+// sub_1CFD34FB0 with the mask of sub_1CFD3A0CC).
+//
+// The chiclet and the glyph arrive as their outlines flattened to line segments (pixels, y down) and are covered from them; the
+// highlights' depth is RenderBox's distance filter (apply_distance_filter) run over the chiclet's 8-bit coverage, its serial
+// sweeps included, so the whole icon is one workgroup walking the pixels.
+//
+// Bindings (storage buffers): 0 the uniforms, the segments, the distance table, then the filter's work space; 1 the texel words.
+#version 450
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint width;  // the icon's pixels across and down
+} arguments;
+
+layout(std430, binding = 0) coherent buffer Uniforms { float u[]; };
+layout(std430, binding = 1) writeonly buffer Texels { uint texels[]; };
+
+// The uniforms (floats): the counts, the fill, the shadow, the glyph, then kMaxEntries highlight entries of kEntryFloats,
+// then the chiclet's segments and the glyph's (x0, y0, x1, y1 each).
+const int kChicletSegments = 0, kGlyphLayers = 1, kEntryCount = 2;
+const int kChicletTop = 3, kChicletBottom = 4;                          // the chiclet's square, y in pixels
+const int kCentre = 5;                                                  // the chiclet's centre, x and y
+const int kFillTop = 7, kFillBottom = 11;                               // the automatic gradient's two stops, RGBA
+const int kShadowSigma = 15, kShadowOffset = 16, kShadowOpacity = 18;   // sigma in pixels, offset x and y
+const int kGlyphColor = 19;                                             // RGBA
+const int kTranslucency = 23;                                           // the mask's bottom value u, 1 - strength x translucency
+const int kOverdrawAlpha = 24, kOverdrawClip = 25;                     // the glyph's overdraw: its alpha, its clip
+const int kEntries = 26, kEntryFloats = 10, kMaxEntries = 8;
+// One entry: its grey, the opacity it is drawn at, the distance in pixels, the mask's gain, cos(spread), 1 / bias - 2, the
+// lobe's direction (x, y up), the blend (1 PlusLighter, 0 PlusDarker).
+const int eGrey = 0, eOpacity = 1, eDistance = 2, eGain = 3, eCosSpread = 4, eBias = 5, eDirection = 6, eLighter = 8;
+// The glyph's layers, in order: each its segment count, whether it clears what is under it, its opacity.
+const int kLayers = kEntries + kEntryFloats * kMaxEntries, kLayerFloats = 3, kMaxLayers = 8;
+const int kSegments = kLayers + kLayerFloats * kMaxLayers;
+
+//@re D DesignLibrary siriEffect
+uint TexelOf(vec4 h)
+{
+    const uvec4 c = uvec4(round(clamp(h, 0.0, 1.0) * 255.0));
+    return c.b | (c.g << 8) | (c.r << 16) | (c.a << 24);
+}
+
+//@own: the signed distance to a closed outline of segments, positive inside (non-zero winding)
+float SignedDistance(vec2 p, int first, int count)
+{
+    float nearest = 1e9;
+    int winding = 0;
+    for (int i = 0; i < count; ++i) {
+        const int at = first + 4 * i;
+        const vec2 a = vec2(u[at], u[at + 1]), b = vec2(u[at + 2], u[at + 3]);
+        const vec2 ab = b - a, ap = p - a;
+        const float t = clamp(dot(ap, ab) / max(dot(ab, ab), 1e-12), 0.0, 1.0);
+        nearest = min(nearest, length(ap - ab * t));
+        if (a.y <= p.y) {
+            if (b.y > p.y && ab.x * ap.y - ab.y * ap.x > 0.0) ++winding;
+        } else if (b.y <= p.y && ab.x * ap.y - ab.y * ap.x < 0.0) {
+            --winding;
+        }
+    }
+    return winding != 0 ? nearest : -nearest;
+}
+
+//@own: a pixel's coverage of an outline from its signed distance
+float Coverage(float signedDistance)
+{
+    return clamp(signedDistance + 0.5, 0.0, 1.0);
+}
+
+// The glyph's translucency (sub_1CFD37554): a black axial mask clipping the glyph's content from the top of its rect to the bottom,
+// 17 stops t = i / 16 of alpha u^2 (3 - 2u), u from 1 at the top to the bottom value (sub_1CFD348B0).
+//@re D IconRendering sub_1CFD348B0
+float TranslucencyMask(float y)
+{
+    const float top = u[kChicletTop], height = u[kChicletBottom] - top;
+    const float t = clamp((y - top) / height, 0.0, 1.0) * 16.0;
+    const float i = min(floor(t), 15.0);
+    const float u0 = mix(1.0, u[kTranslucency], i / 16.0), u1 = mix(1.0, u[kTranslucency], (i + 1.0) / 16.0);
+    return mix(u0 * u0 * (3.0 - 2.0 * u0), u1 * u1 * (3.0 - 2.0 * u1), t - i);
+}
+
+// The distance filter's work space after the segments: the table (256 floats), the chiclet's coverage bytes (width^2), the padded
+// field of half4 ((width + 2)^2 x 4 floats, each value rounded to half as RenderBox stores it).
+int gTable, gCoverage, gField;
+
+//@own: every segment's count, to find the work space after them
+int SegmentCount()
+{
+    int count = int(u[kChicletSegments]);
+    for (int l = 0; l < int(u[kGlyphLayers]); ++l) count += int(u[kLayers + kLayerFloats * l]);
+    return count;
+}
+
+//@own: a float rounded to half precision, as RenderBox's half4 field stores it
+float Half(float v)
+{
+    return unpackHalf2x16(packHalf2x16(vec2(v, 0.0))).x;
+}
+
+// The coverage at a pixel as the filter reads it: byte x 0.003921569, 0 outside the image.
+//@re D RenderBox apply_distance_filter
+float CoverageAt(int x, int y)
+{
+    const int w = int(arguments.width);
+    if (x < 0 || y < 0 || x >= w || y >= w) return 0.0;
+    return u[gCoverage + y * w + x] * 0.003921569;
+}
+
+//@own: the padded field's value at (x, y)
+vec4 FieldAt(int x, int y)
+{
+    const int at = gField + 4 * (y * (int(arguments.width) + 2) + x);
+    return vec4(u[at], u[at + 1], u[at + 2], u[at + 3]);
+}
+
+//@own: a value stored into the padded field, rounded to half
+void SetField(int x, int y, vec4 v)
+{
+    const int at = gField + 4 * (y * (int(arguments.width) + 2) + x);
+    u[at] = Half(v.x), u[at + 1] = Half(v.y), u[at + 2] = Half(v.z), u[at + 3] = Half(v.w);
+}
+
+// The seed of a padded pixel (0x196b3b3f4): the Sobel gradient of the coverage about its source pixel; an edge pixel (m > 15, or
+// m > 0.5 with the coverage strictly inside (0.0026, 0.9974)) gets the vector to the edge, the normalised gradient times the table's
+// offset looked up by coverage and aspect; any other pixel the infinite vector.
+//@re D RenderBox apply_distance_filter
+vec4 Seed(int px, int py)
+{
+    const int cx = px - 1, cy = py - 1;
+    const float a = CoverageAt(cx, cy);
+    const float gx = (CoverageAt(cx + 1, cy - 1) + CoverageAt(cx + 1, cy + 1) - CoverageAt(cx - 1, cy - 1) - CoverageAt(cx - 1, cy + 1)) +
+                     2.0 * (CoverageAt(cx + 1, cy) - CoverageAt(cx - 1, cy));
+    const float gy = (CoverageAt(cx - 1, cy + 1) - CoverageAt(cx - 1, cy - 1)) + 2.0 * (CoverageAt(cx, cy + 1) - CoverageAt(cx, cy - 1)) +
+                     CoverageAt(cx + 1, cy + 1) - CoverageAt(cx + 1, cy - 1);
+    const float m = gx * gx + gy * gy;
+    if (!(m > 15.0 || (m > 0.5 && a > 0.0026041667 && a < 0.9973958))) return vec4(uintBitsToFloat(0x7F800000u), uintBitsToFloat(0x7F800000u), 0.0, 0.0);
+    const vec2 g = vec2(gx, gy) * inversesqrt(m);
+    const float ax = abs(g.x), ay = abs(g.y);
+    const float fa = a * 16.0 - 0.5, fb = min(ax, ay) * 16.0 / max(ax, ay) - 0.5;
+    const int i0 = clamp(int(fa), 0, 15), i1 = clamp(int(fa) + 1, 0, 15);
+    const int j0 = clamp(int(fb), 0, 15), j1 = clamp(int(fb) + 1, 0, 15);
+    const float A = u[gTable + i0 + 16 * j0], B = u[gTable + i1 + 16 * j0];
+    const float C = u[gTable + i0 + 16 * j1], D = u[gTable + i1 + 16 * j1];
+    const float ta = min(fa - floor(fa), 0.99999994), tb = min(fb - floor(fb), 0.99999994);
+    const float near = A + (B - A) * ta;
+    const float scale = near + ((C - near) + (D - C) * ta) * tb;
+    return vec4(g * scale, -g.y, g.x);
+}
+
+// One neighbour tried (apply_distance_filter): its vector moved by the step, kept when strictly shorter than the pixel's own.
+//@re D RenderBox apply_distance_filter
+void Try(int x, int y, ivec2 step)
+{
+    const vec4 q = FieldAt(x + step.x, y + step.y);
+    const vec2 c = q.xy + vec2(step);
+    const vec2 own = FieldAt(x, y).xy;
+    if (dot(c, c) < dot(own, own)) SetField(x, y, vec4(c, q.zw));
+}
+
+// The two raster sweeps over the padded field's inner pixels: rows down (left, upper-left, up, upper-right, then right going back),
+// then rows up (right, lower-left, down, lower-right, then left going forward).
+//@re D RenderBox apply_distance_filter
+void Sweep()
+{
+    const int W = int(arguments.width) + 2, H = W;
+    if (W < 3) return;
+    for (int y = 1; y <= H - 2; ++y) {
+        for (int x = 1; x <= W - 2; ++x) {
+            Try(x, y, ivec2(-1, 0)); Try(x, y, ivec2(-1, -1)); Try(x, y, ivec2(0, -1)); Try(x, y, ivec2(1, -1));
+        }
+        for (int x = W - 2; x >= 1; --x) Try(x, y, ivec2(1, 0));
+    }
+    for (int y = H - 2; y >= 1; --y) {
+        for (int x = W - 2; x >= 1; --x) {
+            Try(x, y, ivec2(1, 0)); Try(x, y, ivec2(-1, 1)); Try(x, y, ivec2(0, 1)); Try(x, y, ivec2(1, 1));
+        }
+        for (int x = 1; x <= W - 2; ++x) Try(x, y, ivec2(-1, 0));
+    }
+}
+
+// A pixel's signed distance to the coverage's half-way edge (0x196b3b828): its vector, the tangent part taken out when small
+// (|e| < 0.8), its length, negative where the coverage byte is under 128.
+//@re D RenderBox apply_distance_filter
+float FilteredDistance(int x, int y)
+{
+    const vec4 f = FieldAt(x + 1, y + 1);
+    vec2 v = f.xy;
+    const float e = -(f.z * v.x + f.w * v.y);
+    if (abs(e) < 0.8) v += f.zw * e;
+    const float d = length(v);
+    return u[gCoverage + y * int(arguments.width) + x] < 128.0 ? -d : d;
+}
+
+// The drop shadow: the chiclet filled black under a gaussian of sigma = the radius (RB::Filter::GaussianBlur, variance radius
+// squared), moved by the offset, at the class's opacity.
+//@re D IconRendering sub_1CFD6D250
+float ShadowAlpha(vec2 p)
+{
+    const float sigma = u[kShadowSigma];
+    if (u[kShadowOpacity] <= 0.0 || sigma <= 0.0) return 0.0;
+    const vec2 at = p - vec2(u[kShadowOffset], u[kShadowOffset + 1]);
+    const int reach = int(ceil(3.0 * sigma));
+    float sum = 0.0, weights = 0.0;
+    for (int y = -reach; y <= reach; ++y) {
+        for (int x = -reach; x <= reach; ++x) {
+            const float w = exp(-float(x * x + y * y) / (2.0 * sigma * sigma));
+            sum += w * Coverage(SignedDistance(at + vec2(x, y), kSegments, int(u[kChicletSegments])));
+            weights += w;
+        }
+    }
+    return u[kShadowOpacity] * sum / weights;
+}
+
+// The fill: an axial gradient from 0.1 to 0.9 of the chiclet's height, the first stop at the top.
+//@re D IconRendering sub_1CFD72690
+vec4 Fill(vec2 p)
+{
+    const float top = u[kChicletTop], height = u[kChicletBottom] - top;
+    const float t = clamp((p.y - (top + 0.1 * height)) / (0.8 * height), 0.0, 1.0);
+    const vec4 a = vec4(u[kFillTop], u[kFillTop + 1], u[kFillTop + 2], u[kFillTop + 3]);
+    const vec4 b = vec4(u[kFillBottom], u[kFillBottom + 1], u[kFillBottom + 2], u[kFillBottom + 3]);
+    const vec4 c = mix(a, b, t);
+    return vec4(c.rgb * c.a, c.a);
+}
+
+// One highlight entry: a conic lobe about the chiclet's centre, w = max(0, (cos(theta - lobe) - cos spread) / (1 - cos spread)),
+// clipped by the inverse of the distance mask (1 at the edge, 1 - gain at the entry's distance and deeper), its alpha through the
+// gradient map's bias ramp t / (bias' (1 - t) + 1). What is filled is the chiclet's contour stroked twice the distance wide: nothing deeper.
+//@re D IconRendering sub_1CFD34FB0
+float EntryAlpha(int at, vec2 p, float depth)
+{
+    const vec2 toward = vec2(p.x - u[kCentre], u[kCentre + 1] - p.y);
+    const float len = length(toward);
+    const float cosine = len > 0.0 ? dot(toward / len, vec2(u[at + eDirection], u[at + eDirection + 1])) : 1.0;
+    const float cosSpread = u[at + eCosSpread];
+    const float lobe = max(0.0, (cosine - cosSpread) / max(1.0 - cosSpread, 1e-6));
+    const float mask = 1.0 - u[at + eGain] * clamp(depth / max(u[at + eDistance], 1e-6), 0.0, 1.0);
+    const float t = lobe * mask;
+    return Coverage(u[at + eDistance] - depth) * t / max(1e-6, u[at + eBias] * (1.0 - t) + 1.0);
+}
+
+// PlusLighter and PlusDarker (RB's table dword_1CFDC2790, entries 8 and 4) of a grey source of alpha `a` over premultiplied `d`.
+//@re D IconRendering sub_1CFD7603C
+vec4 BlendEntry(vec4 d, float grey, float a, bool lighter)
+{
+    const vec3 dc = d.a > 0.0 ? d.rgb / d.a : vec3(0.0);
+    const vec3 blended = lighter ? min(vec3(1.0), dc + vec3(grey)) : max(vec3(0.0), dc + vec3(grey) - 1.0);
+    return vec4(mix(dc, blended, a) * d.a, d.a);
+}
+
+// sub_1CFD6CE14's order: the drop shadow; then, clipped to the chiclet in one layer, the fill, the glyph, the chiclet's highlights.
+// One workgroup walks the icon: the chiclet's coverage, the distance filter's seeds, its sweeps (one invocation, as RenderBox
+// runs them in order), then every pixel drawn.
+//@re D IconRendering sub_1CFD6CE14
+void main()
+{
+    const int w = int(arguments.width), lane = int(gl_LocalInvocationIndex), lanes = 256;
+    gTable = kSegments + 4 * SegmentCount();
+    gCoverage = gTable + 256;
+    gField = gCoverage + w * w;
+    for (int i = lane; i < w * w; i += lanes) {
+        const vec2 p = vec2(i % w, i / w) + 0.5;
+        u[gCoverage + i] = round(Coverage(SignedDistance(p, kSegments, int(u[kChicletSegments]))) * 255.0);
+    }
+    memoryBarrierBuffer();
+    barrier();
+    for (int i = lane; i < (w + 2) * (w + 2); i += lanes) SetField(i % (w + 2), i / (w + 2), Seed(i % (w + 2), i / (w + 2)));
+    memoryBarrierBuffer();
+    barrier();
+    if (lane == 0) Sweep();
+    memoryBarrierBuffer();
+    barrier();
+    for (int i = lane; i < w * w; i += lanes) {
+        const int x = i % w, y = i / w;
+        const vec2 p = vec2(x, y) + 0.5;
+        const float chiclet = u[gCoverage + i] / 255.0;
+        vec4 layer = Fill(p);
+        // The symbol's layers as CoreUI fills them: a clear-behind layer erases what lies under its coverage, then draws at its opacity.
+        float glyph = 0.0;
+        int first = kSegments + 4 * int(u[kChicletSegments]);
+        for (int l = 0; l < int(u[kGlyphLayers]); ++l) {
+            const int at = kLayers + kLayerFloats * l, count = int(u[at]);
+            const float c = Coverage(SignedDistance(p, first, count));
+            if (u[at + 1] > 0.5) glyph *= 1.0 - c;
+            glyph = c * u[at + 2] + glyph * (1.0 - c * u[at + 2]);
+            first += 4 * count;
+        }
+        if (glyph > 0.0) {
+            const float a = u[kGlyphColor + 3] * glyph * TranslucencyMask(p.y);
+            layer = vec4(vec3(u[kGlyphColor], u[kGlyphColor + 1], u[kGlyphColor + 2]) * a, a) + layer * (1.0 - a);
+            // The overdraw: the glyph tinted black, Multiply (black source: the destination times 1 - alpha), inside the glyph's
+            // clip at its alpha.
+            layer.rgb *= 1.0 - u[kOverdrawAlpha] * glyph * u[kOverdrawClip] * glyph;
+        }
+        const float depth = max(FilteredDistance(x, y), 0.0);
+        for (int e = 0; e < int(u[kEntryCount]); ++e) {
+            const int at = kEntries + kEntryFloats * e;
+            const float a = u[at + eOpacity] * EntryAlpha(at, p, depth);
+            layer = BlendEntry(layer, u[at + eGrey], a, u[at + eLighter] > 0.5);
+        }
+        layer *= chiclet;
+        const float shadow = ShadowAlpha(p);
+        texels[y * w + x] = TexelOf(layer + vec4(0.0, 0.0, 0.0, shadow) * (1.0 - layer.a));
+    }
+}

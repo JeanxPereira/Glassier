@@ -1,0 +1,24 @@
+---
+context: |
+  std::function<void()> rename, duplicate, remove;
+topics:
+  - title: Its items
+    symbols: [MenuItem]
+  - title: Choosing one of several
+    symbols: [PopUpButton]
+  - title: A menu for the other button
+    symbols: [.ContextMenu]
+---
+
+## Overview
+
+A `MenuButton` opens a menu of things to do. Give it a title and the items:
+
+```cpp picture="MenuButton" size="320x72" alt="A button with the title Actions and a small arrow that points down."
+MenuButton("Actions", {{.title = "Rename…", .action = rename},
+                       {.title = "Duplicate", .action = duplicate},
+                       MenuItem::Separator(),
+                       {.title = "Move to Trash", .action = remove}})
+```
+
+Its title stays the same, whatever is chosen. To show the choice, use a `PopUpButton`.

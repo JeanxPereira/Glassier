@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Other sizes
+    symbols: [.Frame, .MinimumScaleFactor]
+---
+
+## Overview
+
+A view that fills its room is as large as what it is offered. At its ideal size it is only as large as it needs:
+
+```cpp picture="ElementFixedSize" size="360x110" alt="Two boxes with the word Kyoto. The first is as wide as its room, the second as wide as the word."
+VStack(Leading, 10,
+       GroupBox({Text("Kyoto").Frame({.minWidth = 0, .maxWidth = 2000})}),
+       GroupBox({Text("Kyoto").Frame({.minWidth = 0, .maxWidth = 2000})}).FixedSize(true, false))
+    .Frame({.width = 240})
+```
+
+The two arguments are the width and the height: `FixedSize(true, false)` keeps the width alone.
+
+<Aside kind="note">
+A view at its ideal size does not give way. Where that is larger than its room, it goes past the edges.
+</Aside>

@@ -1,0 +1,38 @@
+// The sum of a backdrop capture's texels for its average luma (QuartzCore's compute_average_luma and compute_sum_luma, Glassier-Evidence
+// Notes/QuartzCore/BackdropLuma26B131.md 1.1): every texel read as it is stored and added, R, G, B and A, with no weighting. Apple adds
+// eight texels a thread and reduces the threads in a tree; here a thread adds a row and the caller adds the rows, which shapes only the
+// order of the sum.
+//
+// Bindings (storage buffers): 0 the texels, row after row (a word each for BGRA8, two for the 16-bit formats); 1 a row's sum, four floats.
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint width;    // the texels of a row
+    uint rows;
+    uint format;   // 0 BGRA8, 1 RGBA half floats, 2 RGBA 16-bit unorm
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Texels { uint words[]; };
+layout(std430, binding = 1) writeonly buffer Sums { vec4 sums[]; };
+
+//@re D QuartzCore compute_average_luma
+void main()
+{
+    const uint row = gl_GlobalInvocationID.x;
+    if (row >= arguments.rows) return;
+    vec4 sum = vec4(0.0);
+    for (uint x = 0u; x < arguments.width; ++x) {
+        const uint i = row * arguments.width + x;
+        if (arguments.format == 0u) {
+            sum += unpackUnorm4x8(words[i]).bgra;
+        } else if (arguments.format == 1u) {
+            sum += vec4(unpackHalf2x16(words[2u * i]), unpackHalf2x16(words[2u * i + 1u]));
+        } else {
+            sum += vec4(unpackUnorm2x16(words[2u * i]), unpackUnorm2x16(words[2u * i + 1u]));
+        }
+    }
+    sums[row] = sum;
+}

@@ -1,0 +1,28 @@
+---
+context: |
+  State<std::string> place = std::string();
+  std::vector<PathItem> places = {{.title = "Home", .symbol = "house"_symbol}, {.title = "Pictures", .symbol = "folder"_symbol}, {.title = "Italy", .symbol = "folder"_symbol}};
+topics:
+  - title: Its places
+    symbols: [PathItem, PathControlOptions, PathStyle]
+  - title: Other ways
+    symbols: [Link, NavigationStack]
+---
+
+## Overview
+
+A `PathControl` shows the places that lead to a file, a folder or a page, from the first to the last. It is usually at the foot of a window.
+
+```cpp picture="PathControl" size="360x50" alt="Home, Pictures and Italy side by side, each with its icon and an arrow between them."
+PathControl(places, [*this](std::size_t i) { place = places[i].title; })
+```
+
+The function is told the number of the place that is clicked.
+
+### When there is no room
+
+The places in the middle give way first, down to their icons, then the first, then the last but one. The last place is never shortened. The one the pointer is over opens so that its title can be read.
+
+### Show only the last place
+
+In little room use the `PopUp` style, a button whose menu has the way back. See `PathStyle`. The options also let files be dropped on a place.

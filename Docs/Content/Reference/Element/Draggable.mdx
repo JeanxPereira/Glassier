@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [.DropDestination, Transfer]
+---
+
+## Overview
+
+A press on the view that moves takes the value along, with a copy of the view under the pointer:
+
+```cpp
+Text("Kyoto").Padding(8).Draggable(std::string("Kyoto"))
+```
+
+- A `std::string` is a text, which other programs take too.
+- A `std::filesystem::path` is a file, for other programs as well.
+- A value of any other type stays inside the program.
+
+A function that answers a `Transfer` is asked as the drag begins, and may carry a text, files and a value at once.

@@ -1,0 +1,29 @@
+---
+context: |
+  State<std::string> query = std::string();
+topics:
+  - title: Other fields
+    symbols: [TextField, ComboBox]
+  - title: Search in a sidebar
+    symbols: [SidebarList]
+---
+
+## Overview
+
+An `EditedSearchField` is a field with a magnifying glass, and with a button that empties it once it has a text. The state changes with each key, so what is
+found can show while the reader types:
+
+```cpp
+struct FruitView {
+    State<std::string> query = std::string();
+
+    Element body() {
+        std::vector<Element> found = {EditedSearchField("Search", query, false)};
+        for (const char* fruit : {"Apple", "Fig", "Pear"})
+            if (std::string_view(fruit).contains(*query)) found.push_back(Text(fruit));
+        return VStack({.alignment = Leading, .spacing = 8}, std::move(found)).Frame({.width = 200});
+    }
+};
+```
+
+The last argument says whether it stands in a toolbar, where it is larger. It is true unless you say otherwise.

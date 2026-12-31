@@ -1,0 +1,15 @@
+---
+topics:
+  - title: One shadow for all
+    symbols: [.CompositingGroup]
+---
+
+## Overview
+
+After the colour come how soft the shadow is and how far it goes to the right and down:
+
+```cpp picture="ElementShadow" size="320x110" alt="A white card with a soft shadow under it."
+Shape(ShapeKind::RoundedRectangle, Color{1, 1, 1, 1}, 12).Frame(120, 60).Shadow(Color{0, 0, 0, 0.3f}, 8, 0, 4)
+```
+
+Every part of a view has a shadow of its own. Put `CompositingGroup` before it for one shadow of the whole.

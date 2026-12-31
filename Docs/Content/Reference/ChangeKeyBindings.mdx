@@ -1,0 +1,15 @@
+---
+topics:
+  - title: What is changed
+    symbols: [KeyBindings, ProgramKeyBindings]
+---
+
+## Overview
+
+```cpp
+PushButton("Use T", [] {
+    ChangeKeyBindings([](KeyBindings& keys) { keys.Set("note.new", KeyboardShortcut{Key::T}); });
+})
+```
+
+The change is written to the program’s preferences. Every view, menu and action that uses the command follows it.

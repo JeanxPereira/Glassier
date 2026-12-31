@@ -1,0 +1,25 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Table, TableOptions, TableColumn]
+---
+
+## Overview
+
+Give the options of a `Table` a state with a `TableCustomization`, and a person can drag the headers to another order and hide columns from the menu over them:
+
+```cpp
+struct FilesView {
+    State<TableCustomization> columns = TableCustomization{.hidden = {"kind"}};
+
+    Element body() {
+        return Table({{.title = "Name", .width = 160, .id = "name", .hides = false},
+                      {.title = "Size", .width = 80, .id = "size"},
+                      {.title = "Kind", .width = 120, .id = "kind"}},
+                     std::vector<TableRow>{{.cells = {"Letter", "48 KB", "Document"}, .id = "letter"}},
+                     {.customization = columns});
+    }
+};
+```
+
+Keep the value with the program’s preferences to have the table the same the next time. A column with `hides` or `reorders` false stays as it is.

@@ -1,0 +1,17 @@
+---
+context: |
+  std::function<void()> add;
+topics:
+  - title: Buttons
+    symbols: [ActionButton]
+---
+
+## Overview
+
+The shapes are `Capsule`, for a title, and `Circle`, for a symbol alone:
+
+```cpp
+HStack(Center, 12,
+       ActionButton("Add", add).ButtonBorderShape(Capsule),
+       ActionButton("", "plus"_symbol, add).ButtonBorderShape(Circle))
+```

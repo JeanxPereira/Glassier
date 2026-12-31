@@ -1,0 +1,146 @@
+// The hand-off of a window's destination (Platform::WindowRenderer::HandOff): premultiplied, sRGB-encoded BGRA8 texels made the
+// linear premultiplied half texels the compositor shows, as LinearHalves makes them from floats (R10: the last becomes the
+// destination's hand-off). Each texel byte k is the float k / 255 (an SSE quotient), and, where the window's corner applies
+// (the four squares the corner mask covers), the four channels are multiplied by the mask's coverage, as the window server
+// applies the corner mask image (AppKit WindowFrame.md; own, GPU): the same rows and columns Material::BodyMaskRow reads.
+//
+// Bindings (storage buffers): 0 the BGRA8 texels (one word each, blue in the low byte), 1 the powf exceptions (LinearHalves.glsl),
+// 2 the output words (two per texel), 3 the coverage (side * side floats, row-major) of the corner mask image, 4 the half each byte of an
+// opaque texel becomes (256 halves, two a word), which the conversion below would give: most of a window is opaque, 5 the shadow
+// layer at its smallest (four floats a pixel, R, G, B, A).
+//
+// With a shadow the rectangle is of the shadow layer, and the window is composed over it as a full-screen transition's snapshot
+// holds the two (WindowRenderer::HandOffShadowed), in the CPU's arithmetic and order: Window::ComposeNinePatch, then CompositeOver
+// (d = s + d * (1 - s.a)), then the conversion. The shadow is a nine-part image, its corners at their size, each edge and the
+// centre one pixel thick and stretched, so the layer at its smallest, (left + 1 + right) x (top + 1 + bottom), holds every value a
+// layer of any size has. One kernel for both, so the first toggle of a window compiles nothing.
+//
+// The window's inner rim is the Shadow layer's border, which QuartzCore draws after the layer's sublayers, so over the window
+// (SkyLight\WindowShadowRendering.md "The border"): its coverage follows the corner's in the mask range (from borderAt, the same
+// rows and columns), its premultiplied colour is drawn over the window, and over the shadow when there is one (blend 3).
+#version 450
+#extension GL_EXT_spirv_intrinsics : require
+
+#include "LinearHalves.glsl"
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    ivec2 origin;       // the rectangle's place in the layer (without a shadow the layer is the window)
+    ivec2 layer;        // the layer's size
+    ivec2 windowAt;     // the window's place in the layer
+    ivec2 window;       // the window's size
+    ivec4 part;         // the window's rectangle the texels are of: x, y, width, height, in the window
+    ivec4 caps;         // the shadow's corner sizes: left, top, right, bottom
+    uint count;         // the texels of the rectangle
+    uint width;         // the rectangle's width
+    int cap;            // the corner mask's inset in pixels
+    int side;           // the corner mask image's side, 2 * cap + 1, 0 for no corner (full screen)
+    uint shadowed;      // 0: no shadow
+    int borderAt;       // the first float of the rim's coverage in the mask range, -1 for none
+    uint borderR, borderG, borderB, borderA;   // the rim's premultiplied colour, the floats' bits (four words: a uvec4 would be aligned to 16)
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Input { uint words[]; };
+layout(std430, binding = 3) readonly buffer Mask { uint coverage[]; };
+layout(std430, binding = 4) readonly buffer Opaque { uint opaqueHalves[]; };
+layout(std430, binding = 5) readonly buffer Shadow { uint shadow[]; };
+layout(std430, binding = 2) writeonly buffer Output { uint results[]; };
+
+const uint k255 = 0x437F0000u;   // 255.0f
+const uint kOne = 0x3F800000u;   // 1.0f
+
+//@own: a texel byte as the float k / 255 the CPU's conversion divides it to
+uint ByteFloat(uint k)
+{
+    return DivideWords(floatBitsToUint(float(k)), k255);
+}
+
+//@own: the row or column of the corner mask image a body coordinate reads (Material::BodyMaskRow's rule)
+int MaskIndex(int i, int extent, int cap, int side)
+{
+    if (i < cap) return min(i, side - 1);
+    if (i >= extent - cap) return max(0, side - (extent - i));
+    return cap;
+}
+
+//@own: the half of an opaque texel's byte, from the table
+uint OpaqueHalf(uint k)
+{
+    return (opaqueHalves[k >> 1] >> (16u * (k & 1u))) & 0xFFFFu;
+}
+
+//@own: the column or row of the smallest shadow layer a layer coordinate shows (Window::LayoutNinePatch's tiles)
+int PatchIndex(int i, int extent, int low, int high)
+{
+    if (i < low) return i;
+    if (i >= extent - high) return low + 1 + (i - (extent - high));
+    return low;
+}
+
+//@own: the shadow layer's pixel at a place, the floats' bits
+uvec4 ShadowAt(ivec2 at)
+{
+    const int x = PatchIndex(at.x, arguments.layer.x, arguments.caps.x, arguments.caps.z);
+    const int y = PatchIndex(at.y, arguments.layer.y, arguments.caps.y, arguments.caps.w);
+    const uint i = 4u * uint(y * (arguments.caps.x + 1 + arguments.caps.z) + x);
+    return uvec4(shadow[i], shadow[i + 1u], shadow[i + 2u], shadow[i + 3u]);
+}
+
+//@own: one texel of the rectangle: its half texel, the corner's coverage applied first, over the shadow when there is one
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= arguments.count) return;
+    uint from = i;         // the window's texel in the part; without a shadow the part is the rectangle
+    bool covered = true;   // the window is at this texel
+    ivec2 at = ivec2(0);   // the place in the layer, where the corner or the shadow reads it
+    if (arguments.side != 0 || arguments.shadowed != 0u)
+        at = arguments.origin + ivec2(int(i % arguments.width), int(i / arguments.width));
+    if (arguments.shadowed != 0u) {
+        const ivec2 inPart = at - arguments.windowAt - arguments.part.xy;
+        covered = all(greaterThanEqual(inPart, ivec2(0))) && all(lessThan(inPart, arguments.part.zw));
+        from = uint(inPart.y * arguments.part.z + inPart.x);
+    }
+    uvec4 s = uvec4(0u);
+    uint b = 0u;   // the rim's coverage, 0.0f where there is none
+    if (covered) {
+        const uint texel = words[from];
+        uint c = kOne;   // the corner's coverage, 1.0f where there is none
+        if (arguments.side != 0) {
+            const ivec2 inWindow = at - arguments.windowAt;
+            const uint m = uint(MaskIndex(inWindow.y, arguments.window.y, arguments.cap, arguments.side) * arguments.side +
+                                MaskIndex(inWindow.x, arguments.window.x, arguments.cap, arguments.side));
+            c = coverage[m];
+            if (arguments.borderAt >= 0) b = coverage[uint(arguments.borderAt) + m];
+        }
+        if ((texel >> 24) == 255u && c == kOne && b == 0u) {
+            results[2u * i] = OpaqueHalf((texel >> 16) & 255u) | (OpaqueHalf((texel >> 8) & 255u) << 16);
+            results[2u * i + 1u] = OpaqueHalf(texel & 255u) | (0x3C00u << 16);
+            return;
+        }
+        s = uvec4(ByteFloat((texel >> 16) & 255u), ByteFloat((texel >> 8) & 255u), ByteFloat(texel & 255u), ByteFloat(texel >> 24));
+        if (c != kOne)
+            for (int k = 0; k < 4; ++k) s[k] = MultiplyWords(s[k], c);
+    }
+    if (arguments.shadowed != 0u) {
+        const uvec4 d = ShadowAt(at);
+        if (covered) {
+            const uint inverse = AddWords(kOne, s.w ^ 0x80000000u);
+            for (int k = 0; k < 4; ++k) s[k] = AddWords(s[k], MultiplyWords(d[k], inverse));
+        } else {
+            s = d;
+        }
+    }
+    if (b != 0u) {
+        uvec4 r;
+        const uvec4 color = uvec4(arguments.borderR, arguments.borderG, arguments.borderB, arguments.borderA);
+        for (int k = 0; k < 4; ++k) r[k] = MultiplyWords(color[k], b);
+        const uint inverse = AddWords(kOne, r.w ^ 0x80000000u);
+        for (int k = 0; k < 4; ++k) s[k] = AddWords(r[k], MultiplyWords(s[k], inverse));
+    }
+    const uvec2 t = LinearHalfTexel(s);
+    results[2u * i] = t.x;
+    results[2u * i + 1u] = t.y;
+}

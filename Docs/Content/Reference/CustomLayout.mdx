@@ -1,0 +1,44 @@
+---
+topics:
+  - title: The rule
+    symbols: [LayoutSpec, LayoutChild, Placement, ProposedSize, LayoutContext]
+  - title: Ready containers
+    symbols: [HStack, VStack, Grid, ZStack]
+---
+
+## Overview
+
+When stacks and grids do not say what you want, write a rule of your own and give it to `CustomLayout` with its children:
+
+```cpp picture="CustomLayout" size="320x120" alt="Three buttons that go down like stairs, each a little to the right of the one before."
+struct Stairs : LayoutSpec {
+    double step = 24;
+
+    Size SizeThatFits(const ProposedSize&, std::span<LayoutChild* const> children, const LayoutContext&) const override {
+        Size all;
+        for (std::size_t i = 0; i < children.size(); ++i) {
+            const Size size = children[i]->SizeThatFits({});
+            all.width = std::max(all.width, step * i + size.width);
+            all.height += size.height;
+        }
+        return all;
+    }
+
+    std::vector<Placement> Place(const Rect& bounds, const ProposedSize&, std::span<LayoutChild* const> children, const LayoutContext&) const override {
+        std::vector<Placement> places;
+        double y = bounds.y;
+        for (std::size_t i = 0; i < children.size(); ++i) {
+            const Size size = children[i]->SizeThatFits({});
+            places.push_back({{bounds.x + step * i, y, size.width, size.height}, {size.width, size.height}});
+            y += size.height;
+        }
+        return places;
+    }
+};
+
+struct StairsView {
+    Element body() { return CustomLayout(Stairs{}, PushButton("One"), PushButton("Two"), PushButton("Three")); }
+};
+```
+
+The children move with the change’s animation, as in any other container.

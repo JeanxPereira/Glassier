@@ -1,0 +1,17 @@
+---
+topics:
+  - title: What it takes
+    symbols: [KeyboardShortcut]
+  - title: For a control
+    symbols: [.KeyboardShortcut]
+  - title: One the person may change
+    symbols: [.OnKeyCommand]
+---
+
+## Overview
+
+```cpp
+Text("Notes").OnKeyboardShortcut({Key::F}, [] {})
+```
+
+The action is called while the view is in the window, whichever view has the focus.

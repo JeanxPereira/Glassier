@@ -1,0 +1,25 @@
+---
+context: |
+  std::function<void()> back, forward, share, edit;
+topics:
+  - title: Its groups
+    symbols: [ToolbarGroup]
+  - title: The toolbar of a window
+    symbols: [.WindowToolbar, ToolbarSymbolItem]
+---
+
+## Overview
+
+A `Toolbar` is a row of glass buttons over a content, such as the tools over a drawing. The buttons that belong together go in a `ToolbarGroup`, which has one
+piece of glass for them all:
+
+```cpp picture="Toolbar" size="360x90" alt="Two capsules of glass side by side. The first has the words Back and Forward, the second Share and Edit."
+Toolbar(ToolbarGroup(ActionButton("Back", back), ActionButton("Forward", forward)),
+        ToolbarGroup(ActionButton("Share", share), ActionButton("Edit", edit)))
+```
+
+Buttons with a symbol alone take less room. Give the button an empty title and a symbol, and say what it does with `Help`.
+
+<Aside kind="note">
+This is a view, and goes where you put it. The buttons in the title bar of a window are given with `WindowToolbar`.
+</Aside>

@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Use it in
+    symbols: [KeyboardShortcut, .KeyboardShortcut]
+  - title: Held with it
+    symbols: [Shift, Option, System]
+---
+
+## Overview
+
+The key of the commands. On a PC’s keyboard it is Ctrl; in the Mac’s marks it is written as Command is.
+
+```cpp
+PushButton("Go", [] {}).KeyboardShortcut(Key::G, Command)
+```
+
+Join it to the others with `|`. It is what a shortcut has when you name only its key.

@@ -1,0 +1,23 @@
+---
+topics:
+  - title: What it gives
+    symbols: [ScrollViewProxy]
+  - title: What it is around
+    symbols: [ScrollContainer, List, .Id]
+---
+
+## Overview
+
+A button outside a scroll view cannot move it by itself. Put both in a `ScrollViewReader`, which gives its content a `ScrollViewProxy`:
+
+```cpp
+ScrollViewReader([](const ScrollViewProxy& proxy) {
+    return VStack(Leading, 8,
+                  PushButton("Go to line 150", [proxy] { proxy.ScrollTo("149"); }),
+                  ScrollContainer{{}, LazyVStack({.alignment = Leading}, {ForEach(200, [](std::size_t i) {
+                                      return Text(std::format("Line {}", i + 1));
+                                  })})});
+})
+```
+
+A view is found by its `Id`, and an element of a `ForEach` by the name it has there. Counted with a number, as here, the first is `"0"`.

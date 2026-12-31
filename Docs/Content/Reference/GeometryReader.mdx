@@ -1,0 +1,23 @@
+---
+topics:
+  - title: What it tells
+    symbols: [GeometryProxy]
+  - title: Without a reader
+    symbols: [.OnGeometryChange, .VisualEffect, .ContainerRelativeFrame, ViewThatFits]
+---
+
+## Overview
+
+A `GeometryReader` takes all the room it is offered and asks for its content with the size it got:
+
+```cpp picture="GeometryReader" size="320x90" alt="A blue bar that takes a third of the width of a pale one."
+GeometryReader([](const GeometryProxy& proxy) {
+    return Shape(ShapeKind::Capsule, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(proxy.GetSize().width / 3, 12);
+}).Frame({.width = 240, .height = 12}).Background(Shape(ShapeKind::Capsule, Color{0.0f, 0.48f, 1.0f, 0.2f}))
+```
+
+The content stands at the top leading corner.
+
+<Aside kind="tip">
+Most views do not need one. A frame with `maxWidth`, a `Grid` or `ViewThatFits` says the same without asking for a size.
+</Aside>

@@ -1,0 +1,34 @@
+---
+context: |
+  State<DateValue> when = DateValue{2026, 12, 28, 9, 41, 0};
+topics:
+  - title: The date itself
+    symbols: [DateValue, DatePickerElements]
+  - title: Other ways to set a number
+    symbols: [Stepper]
+---
+
+## Overview
+
+A `DatePicker` edits a date and a time in a field with a stepper. Give it the `State` that has the `DateValue`.
+
+```cpp picture="DatePicker" size="320x72" alt="A field with a date and a time, and two small arrows beside it."
+DatePicker(when)
+```
+
+The order of the day, the month and the year, and the clock of 12 or 24 hours, are those of the reader’s language and region.
+
+### Choose what it edits
+
+The second argument tells the parts: `YearMonthDay`, `HourMinute`, `HourMinuteSecond`, or a date and a time joined with `|`.
+
+```cpp picture="DatePickerParts" size="360x72" alt="Two pickers: one with a date alone and one with hours and minutes."
+HStack(Center, 16,
+       DatePicker(when, YearMonthDay),
+       DatePicker(when, HourMinute))
+```
+
+### Use the keyboard
+
+A press chooses a part of the date. The up and down arrows and the stepper change that part, the left and right ones and Tab go to the next, and
+digits are typed over it. Return and leaving the field keep what was typed.

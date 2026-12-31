@@ -1,0 +1,20 @@
+---
+context: |
+  State<std::string> name = std::string();
+  std::function<void()> create, cancel;
+topics:
+  - title: The buttons
+    symbols: [SheetToolbarItems, PushButton]
+  - title: The sheet
+    symbols: [.Sheet, DismissKey]
+---
+
+## Overview
+
+Put it on the content of a sheet. The buttons get their places, their widths and their keys: Return presses the one that confirms and Escape the one that cancels.
+
+```cpp picture="ElementSheetToolbar" size="380x170" alt="A field for a name with a line under it, and the buttons Cancel and Create at the right."
+TextField("Name", name)
+    .Padding(20)
+    .SheetToolbar({.confirmation = PushButton("Create", create), .cancellation = PushButton("Cancel", cancel)})
+```

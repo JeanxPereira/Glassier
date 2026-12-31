@@ -1,0 +1,20 @@
+---
+context: |
+  State<bool> shown = false;
+topics:
+  - title: Other ways to present
+    symbols: [.Sheet, .Alert]
+  - title: Edges
+    symbols: [Edge]
+---
+
+## Overview
+
+The popover shows while the binding is `true`. A press outside it or Escape closes it and writes `false`:
+
+```cpp
+PushButton("Details", [*this] { shown = true; })
+    .Popover(shown, VStack(Leading, 6, Text("Report.pdf"), Text("2.4 MB")).Padding(16))
+```
+
+The edge says on which side of the view the arrow is, the top without one. Where there is no room there the popover goes to another side.

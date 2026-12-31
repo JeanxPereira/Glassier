@@ -1,0 +1,22 @@
+---
+context: |
+  State<std::string> query = std::string();
+topics:
+  - title: Scrolling
+    symbols: [ScrollContainer]
+---
+
+## Overview
+
+The bar is at the top with `true` and at the bottom with `false`. The view takes the room the bar leaves, so a list scrolls beside the bar and not
+behind it:
+
+```cpp picture="ElementSafeAreaBar" size="320x170" alt="A search field with a long list under it."
+Element(ScrollContainer{
+    {.margins = {0, 20, 0, 20}}, LazyVStack({.alignment = Leading, .spacing = 8}, {ForEach(60, [](std::size_t i) {
+        return Text(std::format("Item {}", i + 1));
+    })})})
+    .SafeAreaBar(true, EditedSearchField("Search", query).Padding(12))
+```
+
+For a view that floats over the content, use `SafeAreaInset`.

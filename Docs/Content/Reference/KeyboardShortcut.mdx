@@ -1,0 +1,25 @@
+---
+topics:
+  - title: Give it to a view
+    symbols: [.KeyboardShortcut, .OnKeyboardShortcut]
+  - title: What it is made of
+    symbols: [Key, KeyModifiers, Command, Shift, Option, System]
+  - title: Let the person change it
+    symbols: [KeyCommand, ShortcutField]
+---
+
+## Overview
+
+A shortcut is a key and what is held with it. `Command` is held unless you say otherwise:
+
+```cpp
+PushButton("Save", [] {}).KeyboardShortcut({Key::S, Command | Shift})
+```
+
+On a PC’s keyboard `Command` is the Ctrl key. The person may make it Alt or the Windows key, for every program over Glassier, and your shortcuts follow.
+
+`KeyboardShortcut::DefaultAction()` is Return and `KeyboardShortcut::CancelAction()` is Escape:
+
+```cpp
+PushButton("Done", [] {}, true).KeyboardShortcut(KeyboardShortcut::DefaultAction())
+```

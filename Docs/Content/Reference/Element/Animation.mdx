@@ -1,0 +1,36 @@
+---
+topics:
+  - title: Animations
+    symbols: [Animation, WithAnimation]
+  - title: Coming and going
+    symbols: [.Transition]
+---
+
+## Overview
+
+Give the animation and the value to follow. When the value is another than it was, everything the view changes in that update moves with the animation, whoever made the change:
+
+```cpp
+struct DetailView {
+    State<bool> open = false;
+
+    Element body() {
+        return VStack(Leading, 8,
+                      PushButton("Show More", [*this] { open = !*open; }),
+                      Text("Twelve pages, two pictures").Frame({.height = *open ? 60.0 : 20.0}))
+            .Animation(Animation::EaseInOut(0.25), *open);
+    }
+};
+```
+
+A change of anything else in the view shows at once.
+
+## One view apart from the others
+
+The animation is the one of the views below it, over the one of a `WithAnimation` around the change. `Animation::None()` keeps a view still while the others move:
+
+```cpp
+Text("Always in place").Animation(Animation::None(), true)
+```
+
+The first value of a view that comes in is not a change. `Transition` says how it comes.

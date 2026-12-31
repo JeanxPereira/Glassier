@@ -1,0 +1,20 @@
+---
+context: |
+  State<bool> naming = false;
+  State<std::string> name = std::string("Notes");
+topics:
+  - title: The focus
+    symbols: [.Focusable, .OnKeyPress]
+  - title: Text
+    symbols: [TextField]
+---
+
+## Overview
+
+```cpp
+VStack(Leading, 8,
+    TextField("Name", name).Focused(naming),
+    ActionButton("Rename", [*this] { naming = true; }))
+```
+
+The value is `true` while the view, or a view in it, has the focus. Write `true` to move the focus there: the first view in it that takes the focus gets it. Write `false` to take the focus away.

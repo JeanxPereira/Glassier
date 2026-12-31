@@ -1,0 +1,21 @@
+---
+topics:
+  - title: Alignment
+    symbols: [Alignment]
+---
+
+## Overview
+
+The point is measured from the top leading corner of the room the view is offered, and the view’s middle goes there:
+
+```cpp picture="ElementPosition" size="320x110" alt="A small red circle near the top left corner of a grey box."
+Shape(ShapeKind::Circle, Color{1.0f, 0.23f, 0.19f, 1.0f})
+    .Frame(20, 20)
+    .Position(30, 25)
+    .Frame(200, 80)
+    .Background(Shape(ShapeKind::Rectangle, Color{0.5f, 0.5f, 0.5f, 0.2f}))
+```
+
+<Aside kind="important">
+A view with a position takes all the room it is offered. Put it in a frame, or in a `ZStack` with the views it goes with.
+</Aside>

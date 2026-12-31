@@ -1,0 +1,60 @@
+---
+topics:
+  - title: Containers it works in
+    symbols: [VStack, HStack, Grid, LazyVStack, LazyHStack, LazyVGrid, LazyHGrid]
+---
+
+## Overview
+
+`ForEach` makes a view for each element of a collection. Give it the collection, what tells an element from the others, and the view.
+
+```cpp picture="ForEach" size="320x130" alt="Three rows, each with the name of a city at one edge and its temperature at the other."
+struct Forecast {
+    struct City {
+        std::string name;
+        int degrees;
+    };
+    std::vector<City> cities = {{"Kyoto", 18}, {"Lisbon", 21}, {"Oslo", 2}};
+
+    Element body() {
+        return VStack(Leading, 10,
+                      ForEach(cities,
+                              [](const City& city) { return city.name; },
+                              [](const City& city) {
+                                  return HStack(Center, 8, Text(city.name), Spacer(),
+                                                Text(std::format("{}°", city.degrees)));
+                              }))
+            .Padding(28);
+    }
+};
+```
+
+Among the children of a stack its views stand as if each had been written there.
+
+### Choose what tells the elements apart
+
+The second argument answers a text or a whole number that no other element has. A view keeps its state while its element has the same one, wherever
+the element goes in the collection.
+
+<Aside kind="important">
+Do not use the element’s place in the collection. When a row is taken out, every row after it would take the state of the one before.
+</Aside>
+
+### Count
+
+For a fixed number of views give the number alone. The view is told which one it is, from 0:
+
+```cpp picture="ForEachCount" size="320x72" alt="The numbers 1 to 5 in a row."
+HStack(Center, 20,
+       ForEach(5, [](std::size_t i) { return Text(std::to_string(i + 1), 17); }))
+```
+
+### Use it in a lazy container
+
+A lazy stack or grid takes a `ForEach` as a section and asks for a row’s view only when the row shows. `Section` adds a header or a footer.
+
+```cpp
+ScrollContainer{{}, LazyVStack({.alignment = Leading}, {ForEach(1000, [](std::size_t i) {
+    return Text(std::format("Row {}", i + 1));
+}).Section(Text("Rows"))})}
+```

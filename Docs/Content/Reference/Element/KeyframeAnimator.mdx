@@ -1,0 +1,25 @@
+---
+topics:
+  - title: The view of its own
+    symbols: [KeyframeAnimator, KeyframeTrack]
+  - title: Other motion
+    symbols: [.PhaseAnimator, .Animation]
+---
+
+## Overview
+
+The same as `KeyframeAnimator` around a view that is already there. The content is given the view, then the value. This field shakes when an answer is wrong:
+
+```cpp
+struct AnswerView {
+    State<std::string> answer = std::string();
+    State<int> wrong = 0;
+
+    Element body() {
+        return TextField("Answer", answer, {.submit = [*this] { if (*answer != "42") wrong += 1; }})
+            .KeyframeAnimator(
+                0.0, *wrong, [](const Element& field, double x) { return Element(field).Offset(x, 0); },
+                {KeyframeTrack<double>({CubicKeyframe(-8, 0.07), CubicKeyframe(8, 0.14), CubicKeyframe(0, 0.07)})});
+    }
+};
+```

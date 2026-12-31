@@ -1,0 +1,20 @@
+---
+context: |
+  State<bool> chosen = false;
+topics:
+  - title: Gestures
+    symbols: [TapGesture]
+---
+
+## Overview
+
+A view takes the pointer where it draws something. In a row with a `Spacer` the middle is empty, and a tap there would do nothing:
+
+```cpp
+HStack(Center, 8, Text("Kyoto"), Spacer(), Text("18°"))
+    .Padding(8)
+    .ContentShape()
+    .OnTapGesture([*this] { chosen = true; })
+```
+
+Put it after the modifiers that make the view larger and before the gesture.

@@ -1,0 +1,308 @@
+# The reference's groups, in the navigator's order, and the sentence under each name. A name of Glassier/UI.h that is not here stops the build.
+- title: Program
+  symbols:
+    RunView: Opens a view in a window and runs the program until it closes.
+    RunApp: Runs a program of several windows until the last one closes.
+    Scene: A window of a program, by its id, and what is in it.
+    ProgramOptions: The name, the accent, the commands and the menu bar items of a program.
+    MenuBarExtra: A picture in the system's bar that opens a menu or a small window.
+    Terminate: Ends the program.
+    Element: A view, ready to be put in another one or changed by a modifier.
+    OpenWindowKey: The action that opens another window of the program.
+    OpenWindowAction: What opens a window, by its id.
+    OpenURLKey: The action that opens an address.
+    OpenURLAction: What opens an address, which a program may take for itself.
+    DismissKey: The action that closes the window or what is presented over it.
+- title: State and data
+  symbols:
+    State: A value a view owns; writing it describes the view again.
+    Binding: A way to read and write a value that another view owns.
+    Shared: A value several views and threads read and write.
+    Env: Reads a value the views around this one have set.
+    ReduceMotionKey: Whether the person asked for less movement.
+- title: Layout
+  symbols:
+    VStack: Puts its children in a column.
+    HStack: Puts its children in a row.
+    ZStack: Puts its children one over another.
+    Spacer: Takes the room the other children of a stack leave.
+    Divider: A line between two views.
+    ForEach: Makes a view for each element of a collection.
+    Move: Takes elements of a collection to another place in it.
+    Grid: Puts its rows' cells in columns that share a width.
+    GridRow: A row of a grid.
+    GridItem: How wide a column, or how tall a row, of a lazy grid is.
+    LazyVStack: A column that makes only the rows in sight.
+    LazyHStack: A row that makes only the children in sight.
+    LazyVGrid: A grid that grows down and makes only the rows in sight.
+    LazyHGrid: A grid that grows sideways and makes only the columns in sight.
+    ViewThatFits: Shows the first of its children that fits.
+    ViewThatFitsOptions: The axes on which a child has to fit.
+    GeometryReader: Makes a view by the room it has.
+    GeometryProxy: How large a view is and where it stands.
+    CustomLayout: Places its children by a rule of your own.
+    LayoutSpec: "A rule of your own: how large a container is, and where its children go."
+    LayoutChild: "A child of such a container: it is asked its size, and placed."
+    Placement: Where a child of a container goes.
+    ProposedSize: The room a view is offered, of which a side may be left open.
+    LayoutContext: What a container is told of the place it is in.
+    ContentMode: Whether a view fits in its room or covers it.
+    UnitPoint: A point of a view, told as a part of its size.
+    ViewDimensions: A view's size and its alignment guides.
+    Edge: A side of a view.
+    EdgeSet: Some of a view's sides, joined with `|`.
+    HorizontalEdge: The leading or the trailing side of a view.
+    Alignment: Where a view stands in a place larger than it.
+- title: Text
+  symbols:
+    Text: Draws a text the reader does not edit.
+    TextRun: A part of a text and its colour.
+    AttributedString: A text whose parts have looks of their own.
+    TextAttributes: The looks of a part of a text.
+    AttributedTextSelection: "What is selected in a text with looks, and how what is typed next looks."
+    TextTrait: Bold, italic, underlined or struck through.
+    HasTrait: Tells whether a look has a trait.
+    SetTrait: Turns a trait of a look on or off.
+    Font: The font of a text, by its style or by its size.
+    TextStyle: What a text is for, from a large title to a small caption.
+    FontWeight: How heavy the letters are.
+    FontDesign: The design of the system's letters.
+    TextCase: All in capitals, or all in small letters.
+    FontPicker: A button that opens the font panel.
+    FontPanel: "The machine's fonts, to choose one with its size."
+    TextAlignment: Where the lines of a text stand beside each other.
+    TextField: A field for one line of text, with its border.
+    PlainTextField: A field for one line of text, without a border.
+    SecureField: A field for a password, which it draws as bullets.
+    TokenField: A field for a list of words, each in a box of its own.
+    TextEditor: An editor for text of many lines.
+    FindIn: Finds a text in another.
+    FindOptions: "How a text is searched for: by its case, from the start of a word, or whole."
+    FindMatching: Whether what is searched for may be a part of a word.
+    FindMatches: "The places where a text was found, in bytes."
+- title: Shapes, symbols and pictures
+  symbols:
+    Shape: A rectangle, a rounded rectangle, a capsule or a circle of one colour.
+    ShapeKind: Which shape is drawn.
+    SymbolImage: A system symbol, by its name.
+    Label: A symbol and the title it stands for.
+    LabelStyle: Whether a label shows its title, its symbol or both.
+    ContentTransition: How a symbol becomes another.
+    Picture: An image, stretched over its place.
+    Image: The pixels of a picture.
+    LoadImageFile: Reads an image from a file.
+    ImageWell: A place for a picture that a person drops or pastes.
+    ImageWellOptions: How a picture stands in its well, and how large it may be.
+    ImageScaling: How a picture is made to fit.
+    Color: A colour, in sRGB.
+    HierarchicalLevel: How strong a text or a symbol is, from primary to quinary.
+    FillMaterial: How much of what is behind a material shows through it.
+    BlendMode: How what is drawn meets the colours under it.
+    Rotation3DOptions: The axis, the point and the depth of a turn in space.
+- title: Drawing of your own
+  symbols:
+    Canvas: A view drawn by a function.
+    GraphicsContext: What a canvas's function draws on.
+    Path: The outline of a shape, of lines and curves.
+    StrokeStyle: The width, the ends, the part and the dash of a line along a path.
+    Gradient: Colours that go from one to the next, to fill a path or draw its line with.
+    CanvasText: The size, the weight and the place of a text on a canvas.
+    CanvasSymbol: The size, the colour and the place of a symbol on a canvas.
+    CanvasOptions: Whether a canvas moves, how often, and what takes its input.
+    Rect: A rectangle, by its top left corner and its size.
+    Size: How wide and how high something is, in points.
+    Appearance: Light or dark.
+- title: Controls
+  symbols:
+    ActionButton: A button with a title that does something when it is pressed.
+    PushButton: The ordinary button of a dialog or a form.
+    ToggleButton: A button that stays pressed while a value is on.
+    ComboButton: A button with a menu of what else it can do.
+    ComboButtonStyle: Whether the menu has an arrow of its own.
+    ControlGroup: Buttons, toggles and menus that belong together, in one control.
+    ControlGroupItem: One part of a control group.
+    PlainButton: A button that looks as its label does.
+    Checkbox: A box to turn an option on or off.
+    RadioButton: One of several choices that exclude each other.
+    Switch: A switch between on and off.
+    Slider: Picks a value along a track.
+    Stepper: Two arrows that raise and lower a value.
+    SegmentedControl: A row of choices, one of them chosen.
+    SegmentedControlMorphology: Whether a segmented control is of the content or of glass.
+    PopUpButton: Shows the chosen item and opens a menu with the others.
+    ComboBox: A text field with a list of values to choose from.
+    ColorPicker: Chooses a colour in the system's colour panel.
+    ColorPickerOptions: Whether a colour picker takes an opacity, and its style.
+    ColorWellStyle: What a colour picker looks like and what a press on it opens.
+    DatePicker: Edits a date, a time, or both.
+    DatePickerElements: The parts of a date and a time that a picker edits.
+    DateValue: A date and a time of day.
+    ProgressBar: Shows how much of a task is done, or that one is running.
+    Spinner: Shows that a task is running.
+    LevelIndicator: Shows or changes a level, as a bar, segments or stars.
+    LevelIndicatorStyle: A bar, a segment for each unit, or a star for each.
+    LevelIndicatorOptions: The range of a level, and the values its colour changes at.
+    Gauge: Shows where a value is between two others, as a bar, a line or a ring.
+    GaugeStyle: A bar, a line with a dot, or a ring.
+    GaugeOptions: The range, the labels and the colours of a gauge.
+- title: Ways to other places
+  symbols:
+    Link: A text that opens an address.
+    HelpLink: A round button with a question mark that opens the help.
+    PathControl: The places that lead to a file or a page, side by side.
+    PathItem: One place of a path.
+    PathStyle: The places side by side, or in the menu of a button.
+    PathControlOptions: What a path does with a click and a drop.
+    ColumnBrowser: What is in what, a column for each level.
+    BrowserItem: One row of a column browser, and what is in it.
+    ColumnBrowserOptions: The titles and the widths of the columns.
+    ShareLink: A button with the ways to share something.
+    SharedItems: What is shared.
+    ShareMenu: The items of a menu that shares something.
+- title: Lists and tables
+  symbols:
+    List: A column of rows that may be selected.
+    ListStyle: How a list looks.
+    OutlineItems: The rows of a list that opens in levels.
+    OutlineItem: A row that has others in it.
+    Table: Rows in columns, with a header that sorts them.
+    TableColumn: A column of a table.
+    TableRow: A row of a table.
+    TableCell: What a table tells a cell it asks a view for.
+    TableOptions: The selection, the sorting and the actions of a table.
+    TableSort: The column a table is sorted by, and which way.
+    TableCustomization: The order of a table's columns, and those that are hidden.
+    CollectionGrid: Items in lines, to be selected, opened and dragged.
+    CollectionSection: Items of a grid under a header and over a footer.
+    CollectionItemState: What a grid tells an item of itself.
+    CollectionHighlight: What letting go of the pointer will do to an item.
+    CollectionGridOptions: The size, the selection and the actions of a grid.
+    SwipeAction: What two fingers across a row bring out.
+- title: Scrolling
+  symbols:
+    ScrollContainer: Scrolls a content larger than its place.
+    ScrollViewReader: Gives its content the means to scroll to a view.
+    ScrollViewProxy: Scrolls the views around it to one of their children.
+    ScrollGeometry: How far a scroll view is scrolled, and how large it and its content are.
+    ScrollMotion: Whether a scroll view is still, held, moving on or being moved.
+    ScrollTargetBehavior: Where a scroll comes to rest.
+    ScrollBounceBehavior: Whether a scroll view stretches past its ends.
+    ScrollIndicatorVisibility: Whether the scroll bars show.
+    ContentMarginPlacement: Whether a margin is the content's, the scroll bars' or both's.
+    ScrollTransitionPhase: Whether a view comes in, is in sight or goes out.
+    ScrollTransitionOptions: How a view changes at each end of a scroll view.
+    ScrollTransitionConfiguration: Whether a view changes with the scroll, or at once with an animation.
+    ScrollThreshold: How much of a view shows before it is whole.
+    VisualEffect: How a view is drawn, without another layout.
+- title: Forms and groups
+  symbols:
+    GroupedFormView: A form in boxes, as in System Settings.
+    FormSection: A box of a form, with a title over it.
+    FormRow: A row of a form, with a label and a control.
+    FormCellRow: A row of a form that one view fills.
+    GroupBox: A titled box around views that belong together.
+    DisclosureGroup: Content that a triangle shows and hides.
+    ContentUnavailableView: Says why there is nothing to show.
+    SheetToolbarItems: The buttons at the foot of a sheet.
+    Ruler: A rule with its ticks and numbers in a unit.
+    RulerOptions: The unit, the zoom and the markers of a ruler.
+    RulerMarker: A mark on a ruler that may be dragged.
+    RulerUnit: Inches, centimetres, points or picas.
+- title: Navigation
+  symbols:
+    NavigationSplitView: A window of a sidebar, a list and a detail.
+    NavigationStack: Pages that open one over another.
+    NavigationLink: Opens a page of the stack it is in.
+    Destination: Says which page a value opens.
+    NavigationPath: The values of the pages that are open.
+    NavigationKey: The navigation of the stack around a view.
+    SidebarList: The list of a window's sidebar.
+    SidebarSection: A titled part of a sidebar's list.
+    SidebarItem: A row of a sidebar's list.
+    TabView: Shows one of several pages, chosen by tabs.
+    WindowTab: "One of a window's tabs."
+    WindowTabOptions: What a person may do with the tabs of a window.
+    HSplitView: Views side by side with dividers the reader drags.
+    VSplitView: Views one under another with dividers the reader drags.
+- title: Toolbars and menus
+  symbols:
+    Toolbar: A row of buttons, in groups of glass.
+    ToolbarGroup: Items of a toolbar that share their glass.
+    WindowToolbarItem: An item of the toolbar a page gives its window.
+    ToolbarTitle: The window’s title, in its toolbar.
+    ToolbarFlexibleSpace: The room between two parts of a toolbar.
+    ToolbarSymbolItem: A toolbar's button with a symbol.
+    ToolbarMenuItem: A toolbar's button that opens a menu.
+    ToolbarCustomization: "The items a person may put in a window's toolbar."
+    EditedSearchField: A field that searches while the reader types.
+    SearchSuggestion: A row a search field offers under itself.
+    SearchScopeActivation: When the scopes of a search show.
+    MenuButton: A button that opens a menu.
+    MenuItem: An item of a menu.
+    AlertButton: A button of an alert.
+    AlertButtonRole: What a button of an alert is for.
+    PrintDocument: "The pages of what is printed, each a view."
+- title: Keyboard shortcuts
+  symbols:
+    KeyboardShortcut: A key and what is held with it.
+    Command: "The key of the commands: Ctrl, unless the person chose another."
+    Shift: The Shift key, held with another.
+    Option: The Alt key, held with another.
+    System: The Windows key, held with another.
+    KeyCommand: A command of the program, with a shortcut the person may change.
+    UseKeyCommands: Tells the program its commands.
+    KeyBindings: The shortcut of each command.
+    ProgramKeyBindings: The program's commands and what the person chose for them.
+    ChangeKeyBindings: Changes the program's shortcuts and keeps them.
+    ShortcutField: A field that records a shortcut.
+    ShortcutFieldOptions: What a shortcut's field is of, and its width.
+    KeyBindingsForm: A form where the person changes the program's shortcuts.
+    KeyBindingsOptions: What the form of shortcuts has beside them.
+    KeyboardSettings: Which key is Command, and how shortcuts are written.
+    SetKeyboardSettings: Changes the keyboard's settings for every program.
+    ModifierKey: A key of the keyboard that modifies the others.
+    ShortcutStyle: Whether a shortcut is written with marks or with words.
+- title: Gestures and motion
+  symbols:
+    TapGesture: Recognizes one or more taps.
+    LongPressGesture: Recognizes a press that is held.
+    DragGesture: Recognizes a pointer that moves while it is down.
+    DragValue: Where a drag is and how far it has gone.
+    Gesture: A gesture and what it does.
+    Point: A place, in points from the top left corner.
+    Transfer: What a drag carries.
+    Carries: Tells whether a drag has values of a type.
+    Carried: The values of a type that a drag has.
+    DropDelegate: Follows a drag while it is over a view.
+    DropOperation: What letting go of a drag would do.
+    WithAnimation: Animates the changes that are made in it.
+    Animation: How a change goes from one value to the other.
+    Transition: How a view comes and goes.
+    PhaseAnimator: Takes a view from one state to the next, each with its own animation.
+    KeyframeAnimator: Takes the numbers of a view through keyframes.
+    KeyframeTrack: The keyframes of one property of a value.
+    KeyframeTimeline: Tracks of keyframes that can be read at any time.
+    MatchedGeometryOptions: What a view takes of the frame it shares.
+    MatchedGeometryProperties: The place, the size, or both.
+    LinearKeyframe: Goes to a value at an even pace.
+    CubicKeyframe: Goes to a value along a smooth curve.
+    SpringKeyframe: Goes to a value with a spring.
+    MoveKeyframe: Goes to a value at once.
+- title: Keys
+  symbols:
+    KeyPress: A key that was pressed, and what was held along with it.
+    Key: A key of the keyboard.
+    KeyModifiers: The keys held along with another, or with a press.
+    KeyPhase: Whether a key was pressed, is held or was let go.
+- title: Accessibility
+  symbols:
+    AccessibilityTraits: What a view is, to a screen reader.
+    AccessibilityChildren: What becomes of the views in one that is made a single element.
+    AccessibilityAdjustment: Whether a value is to be raised or lowered.
+- title: Liquid Glass
+  symbols:
+    GlassEffectContainer: Draws the glasses in it together, so that they meet and join.
+    Glass: A variant of the glass and its tint.
+    GlassEffectTransition: How a glass appears and goes away.
+    Namespace: Where the names a view gives its glasses and its shared frames belong.
+    RoundedRectangle: The shape with round corners of a radius.

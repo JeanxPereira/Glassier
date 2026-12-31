@@ -1,0 +1,27 @@
+---
+context: |
+  std::function<void()> cancel, done;
+topics:
+  - title: Buttons
+    symbols: [ActionButton, PushButton, PlainButton]
+  - title: Glass
+    symbols: [Glass]
+---
+
+## Overview
+
+It counts for each `ActionButton` in the view, so one is enough for a whole row:
+
+```cpp picture="ElementButtonStyle" size="360x90" alt="A button of clear glass, one of blue glass and one that is only its title."
+HStack(Center, 12,
+       ActionButton("Cancel", cancel).ButtonStyle(GlassStyle),
+       ActionButton("Done", done).ButtonStyle(GlassProminent),
+       ActionButton("More", done).ButtonStyle(Plain))
+```
+
+- `GlassStyle` is a button of glass. `GlassStyle(glass)` takes the variant and the tint of a `Glass`.
+- `GlassProminent` is of the accent’s colour, for the one thing most people came to do.
+- `Plain` is the title alone.
+- `Bordered` is the look of a `PushButton`, and `BorderedProminent` that of its main one.
+- `AccessoryBar` is for the filters in a bar under the toolbar. The border shows only under the pointer and while the button is on.
+- `AccessoryBarAction` is for the buttons in such a bar that do something.

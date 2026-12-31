@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Texts
+    symbols: [Text, TextField]
+---
+
+## Overview
+
+The words of a `Text` are part of the window, as a drawing is. With `TextSelection` the reader can select them, and copy them to another program. Use
+it for what a person may want elsewhere: an address, an order's number, the words of an error.
+
+```cpp
+VStack(Leading, 6,
+       Text("The file could not be saved."),
+       Text("Error 5: access denied", 11, HierarchicalLevel::Secondary).TextSelection())
+```
+
+Dragging selects characters, two clicks a word and three a paragraph. Shift with a click or an arrow makes the selection longer. The menu of the other
+button has Copy.
+
+On a container it is for all the texts in it, each selected by itself. `TextSelection(false)` leaves one of them out:
+
+```cpp
+VStack(Leading, 6,
+       Text("Rua Augusta 24, Lisbon"),
+       Text("Copied 3 times").TextSelection(false)).TextSelection()
+```

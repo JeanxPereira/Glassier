@@ -1,0 +1,24 @@
+---
+topics:
+  - title: Where it is
+    symbols: [NavigationStack, NavigationPath]
+  - title: Reading it
+    symbols: [Env]
+---
+
+## Overview
+
+A page can close itself without having the stack’s path. Read the navigation in the body:
+
+```cpp
+struct NotePage {
+    Element body() {
+        auto navigation = Env<NavigationKey>();
+        return PushButton("Done", [navigation] {
+            if (navigation) navigation->pop();
+        });
+    }
+};
+```
+
+Outside a stack there is none, so look before you use it.

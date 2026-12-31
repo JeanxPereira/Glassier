@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Text
+    symbols: [Text, .LineLimit]
+---
+
+## Overview
+
+A `Text` that does not fit is broken into lines, or cut. With a least factor it shrinks first, down to that part of its size:
+
+```cpp picture="ElementMinimumScaleFactor" size="320x100" alt="The same words twice. The first are at their size, the second are smaller and fit a narrower place."
+VStack(Leading, 10,
+       Text("Total for December", 17),
+       Text("Total for December", 17).LineLimit(1).MinimumScaleFactor(0.5).Frame({.width = 110}))
+```
+
+A text that is still too long at its smallest ends in an ellipsis. Without a limit of lines it only shrinks for its height, or for a word that is wider than its place.
+
+It counts for every `Text` in the view.

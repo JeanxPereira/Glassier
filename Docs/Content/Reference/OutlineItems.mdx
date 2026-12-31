@@ -1,0 +1,33 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [List]
+  - title: One of them
+    symbols: [OutlineItem]
+---
+
+## Overview
+
+Makes the rows of a list that opens in levels, from values that hold others of their own type. Say how to know each value, where its children are, and how to draw it:
+
+```cpp picture="OutlineItems" size="360x190" alt="A list with a folder that is open, and two rows under it, one level in."
+struct FoldersView {
+    struct Folder {
+        std::string name;
+        std::vector<Folder> inside;
+    };
+    std::vector<Folder> folders = {{"Recipes", {{"Bread", {}}, {"Soup", {}}}}, {"Letters", {{"To Ana", {}}}}, {"Notes", {}}};
+    State<std::optional<std::string>> chosen = std::optional<std::string>("Soup");
+    State<std::set<std::string>> open = std::set<std::string>{"Recipes"};
+
+    Element body() {
+        auto name = [](const Folder& folder) { return folder.name; };
+        auto inside = [](const Folder& folder) { return folder.inside.empty() ? nullptr : &folder.inside; };
+        auto row = [](const Folder& folder) { return Text(folder.name); };
+        return List(OutlineItems(folders, name, inside, row), Binding(chosen), {.expanded = open})
+            .Frame({.width = 300, .height = 160});
+    }
+};
+```
+
+A value whose children are null has no triangle. An empty vector has one, and shows nothing when it opens.

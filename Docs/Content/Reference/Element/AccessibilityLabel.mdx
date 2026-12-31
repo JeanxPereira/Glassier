@@ -1,0 +1,17 @@
+---
+context: |
+  std::function<void()> remove;
+topics:
+  - title: What else is told
+    symbols: [.AccessibilityValue, .AccessibilityHint]
+---
+
+## Overview
+
+A control is called by its title and a symbol by the words of its name. Say it better where those are not enough:
+
+```cpp
+ActionButton("", "trash"_symbol, remove).AccessibilityLabel("Move to Trash")
+```
+
+Leave out what the view is. A screen reader says “button” by itself.

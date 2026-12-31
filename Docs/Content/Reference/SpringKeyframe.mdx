@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [KeyframeTrack, KeyframeAnimator]
+  - title: Other keyframes
+    symbols: [LinearKeyframe, CubicKeyframe, MoveKeyframe]
+---
+
+## Overview
+
+Goes to the value with a spring, with the speed the keyframe before ended with, and lasts until it rests:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({LinearKeyframe(80, 0.2), SpringKeyframe(0)})})
+```
+
+## A shorter one
+
+With a duration the next keyframe begins then, from where the spring is and not from the value it was going to:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({SpringKeyframe(60, {.duration = 0.15}), SpringKeyframe(0)})})
+```

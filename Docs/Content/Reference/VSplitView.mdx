@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Side by side
+    symbols: [HSplitView]
+---
+
+## Overview
+
+A `VSplitView` puts views one over another with a line between them that the reader drags. The frame of each view says how far:
+
+```cpp picture="VSplitView" size="400x170" alt="Two parts of a grey plate, Text over Messages, with a thin line between them."
+VSplitView({Text("Text").Frame({.minWidth = 0, .maxWidth = 2000, .minHeight = 60, .maxHeight = 2000}),
+            Text("Messages").Frame({.minWidth = 0, .maxWidth = 2000, .minHeight = 30, .idealHeight = 40, .maxHeight = 90})})
+    .Frame({.width = 360, .height = 140})
+    .Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.15f}, 10))
+```
+
+Put one inside a view of an `HSplitView` to divide a window both ways.

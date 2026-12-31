@@ -1,0 +1,22 @@
+---
+topics:
+  - title: The toolbar
+    symbols: [.WindowToolbar]
+  - title: Bars that are ready
+    symbols: [.WindowTabs, .SearchScopes]
+---
+
+## Overview
+
+The bar stands under the toolbar as a part of it, and the content scrolls behind both. When the second argument changes, the bar slides in or out:
+
+```cpp
+struct Messages {
+    State<bool> filtering = false;
+
+    Element body() {
+        return Text("No messages")
+            .TitlebarAccessory(HStack(Center, 8, PushButton("Unread"), PushButton("Flagged")).ButtonStyle(AccessoryBar), *filtering);
+    }
+};
+```

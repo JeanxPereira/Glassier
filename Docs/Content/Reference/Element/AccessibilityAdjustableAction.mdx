@@ -1,0 +1,25 @@
+---
+context: |
+  State<int> stars = 3;
+topics:
+  - title: The way
+    symbols: [AccessibilityAdjustment]
+  - title: What it is at
+    symbols: [.AccessibilityValue]
+---
+
+## Overview
+
+The action is told whether to raise or to lower the value. Say the value too, so that the change is heard:
+
+```cpp
+Text(std::format("{} of 5 stars", *stars))
+    .AccessibilityLabel("Rating")
+    .AccessibilityValue(std::to_string(*stars))
+    .AccessibilityAdjustableAction([*this](AccessibilityAdjustment way) {
+        const int step = way == AccessibilityAdjustment::Increment ? 1 : -1;
+        stars = std::clamp(*stars + step, 0, 5);
+    })
+```
+
+A `Slider` and a `Stepper` have this already.

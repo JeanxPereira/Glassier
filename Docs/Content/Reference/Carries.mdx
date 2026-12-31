@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Transfer, Carried, .DropsOf, .OnDrop]
+---
+
+## Overview
+
+`Carries<T>` answers whether a drag has something of a type in it: `std::string` for a text, `std::filesystem::path` for files, or a type of your own.
+Use it where a view says which drags it takes:
+
+```cpp
+Text("Drop files here")
+    .Padding(30)
+    .ContentShape()
+    .DropsOf([](const Transfer& drag) { return Carries<std::filesystem::path>(drag); },
+             [](const Transfer& drag, Point) { return !drag.files.empty(); })
+```

@@ -1,0 +1,26 @@
+---
+topics:
+  - title: The rules
+    symbols: [ScrollTargetBehavior]
+  - title: The views to rest at
+    symbols: [.ScrollTargetLayout, .ScrollPosition]
+---
+
+## Overview
+
+A row of cards looks better when it stops at a card and not in the middle of one:
+
+```cpp
+struct Cards {
+    Element body() {
+        return Element(ScrollContainer{{.horizontal = true, .vertical = false},
+                               LazyHStack({.spacing = 12}, {ForEach(12, [](std::size_t) {
+                                              return Shape(ShapeKind::RoundedRectangle, Color{0, 0.48f, 1, 1}, 12).Frame(220, 120);
+                                          })})
+                                   .ScrollTargetLayout()})
+            .ScrollTargetBehavior(ScrollTargetBehavior::ViewAligned());
+    }
+};
+```
+
+It is for scrolling with two fingers. A wheel goes by its own steps.

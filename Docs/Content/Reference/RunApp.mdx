@@ -1,0 +1,40 @@
+---
+topics:
+  - title: Its parts
+    symbols: [Scene, ProgramOptions, MenuBarExtra]
+  - title: Windows
+    symbols: [OpenWindowKey, DismissKey, Terminate]
+  - title: A program of one window
+    symbols: [RunView]
+---
+
+## Overview
+
+`RunApp` is the whole of a program with several windows. Each is a `Scene` with an id. The first one opens with the program, and the others when a view asks for them:
+
+```cpp
+#include <GlassierApp/Application.h>
+
+using namespace Glassier::UI;
+
+struct NotesView {
+    Element body() {
+        auto open = Env<OpenWindowKey>();
+        return PushButton("About Notes", [open] { open("about"); });
+    }
+};
+
+struct AboutView {
+    Element body() { return Text("Notes 1.0"); }
+};
+
+int main(int argc, char** argv) {
+    return Glassier::App::RunApp(argc, argv, {.program = "Notes"},
+                       {{.id = "notes", .window = {.body = {720, 440}}, .content = [] { return Element(NotesView{}); }, .many = true},
+                        {.id = "about", .window = {.body = {280, 200}, .resizable = false}, .content = [] { return Element(AboutView{}); }}});
+}
+```
+
+The windows run on one thread and share what the program keeps in a `Shared`.
+
+The program ends when its last window closes, unless its options say otherwise or it has a picture in the menu bar.

@@ -1,0 +1,26 @@
+---
+topics:
+  - title: What it answers
+    symbols: [VisualEffect]
+  - title: What it is told
+    symbols: [GeometryProxy]
+  - title: Simpler
+    symbols: [.ScrollTransition]
+---
+
+## Overview
+
+The function is asked again as the view is scrolled, and nothing is laid out for it. This cover moves at half the speed of the page:
+
+```cpp
+struct Cover {
+    Element body() {
+        return ScrollContainer{{}, VStack(Leading, 0,
+                                          Shape(ShapeKind::Rectangle, Color{0, 0.48f, 1, 1}).Frame({.height = 200}).VisualEffect([](const GeometryProxy& proxy) {
+                                              const auto shown = proxy.ScrollBounds();
+                                              return VisualEffect{.offsetY = shown ? shown->y * 0.5 : 0.0};
+                                          }),
+                                          Text("Chapter one").Frame({.height = 900}))};
+    }
+};
+```

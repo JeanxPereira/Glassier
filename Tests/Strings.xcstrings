@@ -1,0 +1,17 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%lld files" : {
+      "localizations" : {
+        "en" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld file" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld files" } } } } },
+        "pt-BR" : { "variations" : { "plural" : {
+          "one" : { "stringUnit" : { "state" : "translated", "value" : "%lld arquivo" } },
+          "other" : { "stringUnit" : { "state" : "translated", "value" : "%lld arquivos" } } } } }
+      }
+    },
+    "Save" : { "localizations" : { "pt-BR" : { "stringUnit" : { "state" : "translated", "value" : "Salvar" } } } }
+  },
+  "version" : "1.0"
+}

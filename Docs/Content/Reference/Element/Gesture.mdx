@@ -1,0 +1,29 @@
+---
+topics:
+  - title: Gestures
+    symbols: [TapGesture, LongPressGesture, DragGesture]
+  - title: Priority
+    symbols: [.HighPriorityGesture, .SimultaneousGesture]
+---
+
+## Overview
+
+Make the gesture, say what it does, and give it to the view:
+
+```cpp
+struct CardView {
+    State<Point> moved = Point{};
+
+    Element body() {
+        return GroupBox({Text("Drag me").Padding(12)})
+            .Offset(moved->x, moved->y)
+            .Gesture(DragGesture()
+                         .OnChanged([*this](const DragValue& drag) { moved = drag.Translation(); })
+                         .OnEnded([*this](const DragValue&) { moved = Point{}; }));
+    }
+};
+```
+
+The gestures of the views inside come first. A press that one of them recognizes is not this one’s.
+
+A view takes the pointer where it draws something. `ContentShape` has it take the pointer over its whole frame.

@@ -1,0 +1,19 @@
+---
+context: |
+  State<std::optional<KeyboardShortcut>> keys = std::optional(KeyboardShortcut{Key::S, Command | Shift});
+topics:
+  - title: What it takes
+    symbols: [ShortcutFieldOptions, KeyboardShortcut]
+  - title: Every command at once
+    symbols: [KeyBindingsForm]
+---
+
+## Overview
+
+```cpp picture="ShortcutField" size="320x72" alt="A field with the shortcut Shift, Command, S in its middle."
+ShortcutField(keys)
+```
+
+A press on the field waits for the keys, and the next ones that can be a shortcut are written to the state. Escape leaves the shortcut as it was. Backspace takes it away.
+
+While the field waits, the window’s own shortcuts are recorded and not done.

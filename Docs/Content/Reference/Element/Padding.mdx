@@ -1,0 +1,33 @@
+---
+topics:
+  - title: Which sides
+    symbols: [EdgeSet]
+---
+
+## Overview
+
+A view with padding is larger than it was by the room around it. With one length the room is the same on every side:
+
+```cpp picture="ElementPadding" size="320x110" alt="A word in the middle of a pale blue box that is 20 points larger on every side."
+Text("Kyoto").Padding(20).Background(Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 0.2f}))
+```
+
+### Choose the sides
+
+Name the sides before the length to leave room only there. Without a length the room is the system’s own, 16 points:
+
+```cpp
+VStack(Leading, 0,
+       Text("Kyoto").Padding(EdgeSet::Horizontal, 20),
+       Text("Osaka").Padding(EdgeSet::Horizontal))
+```
+
+For a different length on each side give the four, from the top and in the direction of reading:
+
+```cpp
+Text("Kyoto").Padding({.top = 4, .leading = 12, .bottom = 8, .trailing = 12})
+```
+
+<Aside kind="tip">
+The order of the modifiers counts. A background after the padding is behind the room too; one before it is behind the view alone.
+</Aside>

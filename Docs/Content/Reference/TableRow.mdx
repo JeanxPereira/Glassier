@@ -1,0 +1,34 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Table, TableOptions]
+---
+
+## Overview
+
+A row has a text for each column. Give it an `id` too, a name that does not change: the selection and the actions know the row by it, even when the rows
+change places. A row without one is known by its number, from `"0"`.
+
+### Rows inside rows
+
+`expandable` gives a row a triangle, and `expanded` says whether it is open. The rows after it with a greater `level` are its own. When the triangle is
+pressed the table tells you, and you give it the rows that show now:
+
+```cpp picture="TableRow" size="380x170" alt="A table where the row Documents is open and has two rows inside it, further to the right."
+struct FoldersView {
+    State<bool> open = true;
+
+    Element body() {
+        std::vector<TableRow> rows = {
+            {.cells = {"Documents", "--"}, .expandable = true, .expanded = *open, .id = "documents"}};
+        if (*open) {
+            rows.push_back({.cells = {"Letter", "48 KB"}, .level = 1, .id = "letter"});
+            rows.push_back({.cells = {"Notes", "4 KB"}, .level = 1, .id = "notes"});
+        }
+        rows.push_back({.cells = {"Photo", "2.4 MB"}, .id = "photo"});
+        return Table({{"Name", 220}, {"Size", 80}}, std::move(rows),
+                     {.expand = [*this](const std::string&, bool now) { open = now; }})
+            .Frame({.width = 340, .height = 150});
+    }
+};
+```

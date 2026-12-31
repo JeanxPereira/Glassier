@@ -1,0 +1,31 @@
+---
+title: Making a project of your own
+abstract: Install the kit as a package and build a program over it with four lines of CMake.
+---
+
+## Overview
+
+The kit installs as a package, with `Apps/Starter` in it to copy (`share/Glassier/Starter`):
+
+```
+cmake --preset windows-package
+cmake --build --preset windows-package
+cmake --install %LOCALAPPDATA%\GlassierBuild --config Release --prefix <folder>
+```
+
+A project over it is four lines, configured with `-DCMAKE_PREFIX_PATH=<folder>`:
+
+```cmake
+cmake_minimum_required(VERSION 3.28)
+project(Counter LANGUAGES CXX)
+find_package(Glassier 0.1 REQUIRED)
+glassier_add_program(Counter Main.cpp)
+```
+
+`glassier_add_program` takes the program's strings too (`STRINGS Strings.xcstrings`) and other libraries (`LIBRARIES`), and `glassier_kernels` compiles
+shaders of its own. It needs Clang and the Vulkan SDK; on Linux, the packages of `Dist/Linux/Dependencies.txt`. On Windows the package has the
+configurations that were installed, and a program links only with its own. The tree itself is taken in with `add_subdirectory` in the place of
+`find_package`, and the rest is the same.
+
+The package has nothing of Apple's. Where there are none of Apple's files yet, CMake says the command that brings them from Apple's server; with them, the
+names of symbols are checked and a program has its recipe beside it, by which it fetches what it needs at its first opening on another computer.

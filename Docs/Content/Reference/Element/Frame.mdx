@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Where the view stands
+    symbols: [Alignment]
+---
+
+## Overview
+
+A frame is a place of a given size with the view in it. A view that does not fill its room, as a text, keeps its own size in it:
+
+```cpp picture="ElementFrame" size="320x110" alt="A word at the left edge of a pale blue box, half way down."
+Text("Kyoto")
+    .Frame({.width = 160, .height = 60, .alignment = Alignment::Leading()})
+    .Background(Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 0.2f}))
+```
+
+Leave out the width or the height and that side stays the view’s own.
+
+### Let the size change
+
+With a least and a greatest length the frame takes the room it is offered between the two. To fill all the room, give a greatest length that is
+never reached:
+
+```cpp picture="ElementFrameFlexible" size="360x90" alt="Two boxes side by side that share the whole width, one for Day and one for Night."
+HStack(Center, 12,
+       GroupBox({Text("Day").Frame({.minWidth = 0, .maxWidth = 2000})}),
+       GroupBox({Text("Night").Frame({.minWidth = 0, .maxWidth = 2000})}))
+    .Padding(EdgeSet::Horizontal, 20)
+```
+
+`idealWidth` and `idealHeight` are for a place that offers no length of its own, as the content of a scroll view along the way it scrolls.

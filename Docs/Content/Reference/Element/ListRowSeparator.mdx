@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Lists
+    symbols: [List]
+---
+
+## Overview
+
+```cpp picture="ElementListRowSeparator" size="320x130" alt="A list of four names with a line under each but the second."
+List({ForEach(4, [](std::size_t i) {
+    return Text(std::format("Item {}", i + 1)).ListRowSeparator(i != 1);
+})})
+```
+
+Give it to the view of the row, inside the `List`.

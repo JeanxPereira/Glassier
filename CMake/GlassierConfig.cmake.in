@@ -1,0 +1,56 @@
+# find_package(Glassier): Glassier::App, the kit and a program's window, Glassier::Glassier, the kit alone, and what a program is built with
+# (glassier_add_program, glassier_strings, glassier_kernels).
+@PACKAGE_INIT@
+set(GLASSIER_MAP "${PACKAGE_PREFIX_DIR}/share/Glassier/Map.shard" CACHE INTERNAL "The release of macOS the programs take their files from")
+
+if(NOT CMAKE_CXX_COMPILER_ID STREQUAL "Clang" OR CMAKE_CXX_COMPILER_FRONTEND_VARIANT STREQUAL "MSVC")
+    set(Glassier_FOUND FALSE)
+    set(Glassier_NOT_FOUND_MESSAGE "Glassier is built with Clang and its clang++ command: set CMAKE_CXX_COMPILER to clang++.")
+    return()
+endif()
+
+include(CMakeFindDependencyMacro)
+find_dependency(Vulkan)
+if(NOT WIN32)
+    find_dependency(Threads)
+    find_dependency(PkgConfig)
+    pkg_check_modules(WaylandClient REQUIRED IMPORTED_TARGET wayland-client)
+    pkg_check_modules(GlassierSystem REQUIRED IMPORTED_TARGET @GLASSIER_SYSTEM_MODULES@)
+    pkg_check_modules(ShardSystem REQUIRED IMPORTED_TARGET @SHARD_SYSTEM_MODULES@)
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierTools.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierTargets.cmake")
+foreach(library Glassier::Glassier Glassier::App Glassier::Shard Glassier::volk Glassier::freetype Glassier::harfbuzz Glassier::lzfse)
+    set_target_properties(${library} PROPERTIES MAP_IMPORTED_CONFIG_RELWITHDEBINFO Release MAP_IMPORTED_CONFIG_MINSIZEREL Release)
+endforeach()
+
+# On Windows an object of one runtime does not link with the other's.
+if(WIN32 AND CMAKE_BUILD_TYPE STREQUAL "Debug" AND NOT EXISTS "${CMAKE_CURRENT_LIST_DIR}/GlassierTargets-debug.cmake")
+    set(Glassier_FOUND FALSE)
+    set(Glassier_NOT_FOUND_MESSAGE "This package has no Debug libraries: install that configuration too, or build with CMAKE_BUILD_TYPE=Release.")
+    return()
+endif()
+
+# The names of the system's symbols are Apple's, so the package has none: they are read from an assets root, once for each time this runs.
+set(GLASSIER_ASSETS "" CACHE PATH "The assets root that has Apple's files; empty, the environment's GLASSIER_ASSETS, then the one the programs share")
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierAssets.cmake")
+glassier_find_assets("${GLASSIER_ASSETS}" "$ENV{GLASSIER_ASSETS}")
+get_target_property(_glassier_names Glassier::SymbolNames LOCATION)
+set(_glassier_include "${CMAKE_BINARY_DIR}/Glassier/Include")
+execute_process(COMMAND "${_glassier_names}" "${GLASSIER_KIT}" "${_glassier_include}/Glassier/Symbol" RESULT_VARIABLE _glassier_failed)
+if(_glassier_failed)
+    set(Glassier_FOUND FALSE)
+    set(Glassier_NOT_FOUND_MESSAGE "The names of the system's symbols could not be read from ${GLASSIER_KIT}.")
+    return()
+endif()
+target_include_directories(Glassier::Glassier INTERFACE "${_glassier_include}")
+if(GLASSIER_KIT STREQUAL "none" AND NOT Glassier_FIND_QUIETLY)
+    get_target_property(_glassier_shard Glassier::ShardTool LOCATION)
+    message(WARNING "Glassier: no assets root was found. Programs build, but the names of symbols are not checked and no program has its recipe. "
+        "To bring Apple's files from Apple's server:\n  \"${_glassier_shard}\" Fetch \"${GLASSIER_MAP}\" \"${GLASSIER_SHARED_ASSETS}\"")
+endif()
+
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierKernels.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierProgram.cmake")
+include("${CMAKE_CURRENT_LIST_DIR}/GlassierStrings.cmake")

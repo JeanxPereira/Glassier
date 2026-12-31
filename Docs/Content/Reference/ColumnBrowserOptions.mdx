@@ -1,0 +1,22 @@
+---
+context: |
+  State<std::vector<std::string>> path = std::vector<std::string>();
+  std::vector<BrowserItem> disk;
+topics:
+  - title: Where they are used
+    symbols: [ColumnBrowser]
+---
+
+## Overview
+
+`title` stands over the first column, and each column after it has the title of the row it opened from. Turn `titled` off for no titles at all:
+
+```cpp
+ColumnBrowser(disk, path, {.titled = false, .columnWidth = 200, .minimumColumnWidth = 120})
+```
+
+The person drags the line between two columns to change a width, never under `minimumColumnWidth`. `activate` is told the path of a row that is clicked twice.
+
+### Choose several rows
+
+With a `selection` a person can choose several rows of the last column, with Shift or Command and a click. The binding has their ids. While there is more than one, no further column opens and the path ends before them.

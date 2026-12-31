@@ -1,0 +1,38 @@
+---
+topics:
+  - title: How it looks
+    symbols: [HierarchicalLevel, Color]
+  - title: Other things to draw
+    symbols: [Shape, Picture]
+---
+
+## Overview
+
+A `SymbolImage` draws a system symbol in the colour of the text around it. Write the name with `_symbol` after it.
+
+```cpp
+HStack(Center, 6, SymbolImage("folder"_symbol), Text("Projects"))
+```
+
+A name that does not exist does not compile, and the error tells the nearest one that does.
+
+### Choose the size and the colour
+
+The size is that of the text the symbol goes with, 13 points unless you say another. After it comes how strong the symbol is, or a colour:
+
+```cpp
+HStack(Center, 12,
+       SymbolImage("star.fill"_symbol, 20),
+       SymbolImage("star.fill"_symbol, 20, HierarchicalLevel::Secondary),
+       SymbolImage("star.fill"_symbol, 20, Color{1.0f, 0.8f, 0.0f, 1.0f}))
+```
+
+`ImageScale` makes the symbols of a view larger beside their text:
+
+```cpp
+HStack(Center, 6, SymbolImage("folder"_symbol), Text("Projects")).ImageScale(Large)
+```
+
+<Aside kind="note">
+A name that is only known while the program runs is an ordinary string. It is not checked, and a symbol that does not exist draws nothing.
+</Aside>

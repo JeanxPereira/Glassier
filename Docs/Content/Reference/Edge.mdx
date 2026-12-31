@@ -1,0 +1,24 @@
+---
+context: |
+  State<int> count = 0;
+topics:
+  - title: Where it is used
+    symbols: [Element, ScrollContainer, Transition]
+---
+
+## Overview
+
+An `Edge` names one side of a view: `Top`, `Leading`, `Bottom` or `Trailing`. The leading edge is the left one in a program that reads from left to
+right, and the right one in the others.
+
+`SafeAreaInset` takes the edge a view is to be held at. The rest of the content goes on behind it as it scrolls:
+
+```cpp picture="Edge" size="320x170" alt="A long list with a button of glass over it, at its bottom edge."
+Element(ScrollContainer{
+    {.margins = {12, 20, 12, 20}},
+    LazyVStack({.alignment = Leading, .spacing = 8}, {ForEach(60, [](std::size_t i) {
+        return Text(std::format("Item {}", i + 1));
+    })})})
+    .SafeAreaInset(Edge::Bottom,
+                   ActionButton("Add Item", [*this] { count += 1; }).Padding(12))
+```

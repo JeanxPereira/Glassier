@@ -1,0 +1,17 @@
+---
+context: |
+  State<bool> loaded = false;
+topics:
+  - title: Lists that come and go
+    symbols: [LazyVStack]
+---
+
+## Overview
+
+The action runs once, after the view was placed for the first time:
+
+```cpp
+Text(*loaded ? "Ready" : "Loading…").OnAppear([*this] { loaded = true; })
+```
+
+A row of a lazy stack or a list comes in when it is scrolled into sight, and again if it had gone.

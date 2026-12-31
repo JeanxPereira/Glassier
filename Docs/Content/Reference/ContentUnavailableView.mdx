@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Where it helps
+    symbols: [List, EditedSearchField]
+---
+
+## Overview
+
+An empty list looks as if something were wrong. Say why it is empty in its place:
+
+```cpp picture="ContentUnavailableView" size="360x200" alt="A grey tray over the words No Messages and a line that says new ones will show here."
+ContentUnavailableView{.title = "No Messages", .symbol = "tray"_symbol, .description = "New messages will show here."}
+```
+
+`Search` makes the one for a search that found nothing:
+
+```cpp
+ContentUnavailableView::Search("harbour")
+```

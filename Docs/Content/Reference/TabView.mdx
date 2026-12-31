@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Tabs alone
+    symbols: [SegmentedControl]
+  - title: Other ways to go around
+    symbols: [NavigationSplitView, NavigationStack]
+---
+
+## Overview
+
+A `TabView` is a box with a row of tabs over it. Give it the titles, the state with the number of the one that is chosen, from 0, and the content for it:
+
+```cpp picture="TabView" size="420x190" alt="A box with three tabs over it, General, Advanced and Sharing. General is chosen, and the box has a switch in it."
+struct OptionsView {
+    State<int> tab = 0;
+    State<bool> updates = true;
+
+    Element body() {
+        Element page = Text("Nothing to set here");
+        if (*tab == 0) page = HStack(Center, 12, Text("Update automatically"), Switch(updates));
+        return TabView({"General", "Advanced", "Sharing"}, tab, std::move(page).Padding(16))
+            .Frame({.width = 380, .height = 160});
+    }
+};
+```
+
+It fills the room it is offered, and the content begins at its top left corner. The left and right arrows change the tab while the tabs have the keyboard.
+
+<Aside kind="tip">
+Tabs are for a few pages of the same kind, such as those of a settings window. For the places of a whole program use a `NavigationSplitView`.
+</Aside>

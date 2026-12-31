@@ -1,0 +1,19 @@
+---
+context: |
+  std::function<void()> save;
+topics:
+  - title: Controls
+    symbols: [PushButton, Switch, ProgressBar]
+---
+
+## Overview
+
+The sizes are `Mini`, `Small`, `Regular`, `Large` and `ExtraLarge`. Without one a control is `Regular`.
+
+```cpp picture="ElementControlSize" size="460x90" alt="Four buttons named Save, each larger than the one before."
+HStack(Center, 12,
+       PushButton("Save", save).ControlSize(Mini), PushButton("Save", save).ControlSize(Small),
+       PushButton("Save", save), PushButton("Save", save).ControlSize(Large))
+```
+
+It counts for every control in the view, so a panel of small controls needs it once.

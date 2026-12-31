@@ -1,0 +1,22 @@
+---
+topics:
+  - title: What it is asked with
+    symbols: [ViewDimensions]
+---
+
+## Overview
+
+A stack lines its children up by a guide: their leading edges, their middles, the baselines of their texts. `AlignmentGuide` answers another place
+for one of the children, from its size and its other guides:
+
+```cpp picture="ElementAlignmentGuide" size="320x110" alt="Three lines of text. The second begins 20 points to the right of the others."
+VStack(Leading, 6,
+       Text("Fruit"),
+       Text("Apples").AlignmentGuide(Leading, [](const ViewDimensions&) { return -20.0; }),
+       Text("Vegetables"))
+```
+
+The number is a distance from the view’s own leading or top edge. Here the guide is 20 points before the edge, so the view stands 20 points after
+the others.
+
+The guide counts only where a container aligns by it. One for `Leading` changes nothing in a stack aligned by `Center`.

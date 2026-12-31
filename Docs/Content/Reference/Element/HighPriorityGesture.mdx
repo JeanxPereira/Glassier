@@ -1,0 +1,18 @@
+---
+context: |
+  State<int> count = 0;
+topics:
+  - title: Priority
+    symbols: [.Gesture, .SimultaneousGesture]
+  - title: Gestures
+    symbols: [DragGesture, TapGesture]
+---
+
+## Overview
+
+The view’s gesture is tried before those of the views inside, which have the press only if this one does not recognize it:
+
+```cpp
+VStack(Center, 8, Text("Total"), PushButton("Add", [*this] { count += 1; }))
+    .HighPriorityGesture(DragGesture().OnEnded([*this](const DragValue&) { count = 0; }))
+```

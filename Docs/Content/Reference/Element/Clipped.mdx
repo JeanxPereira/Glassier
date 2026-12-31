@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Shapes
+    symbols: [Shape]
+---
+
+## Overview
+
+What a view draws may go past its frame, as what is over it does here. `Clipped` cuts it at the frame, and a radius rounds the corners:
+
+```cpp picture="ElementClipped" size="320x110" alt="A square that is half grey and half blue, with round corners."
+Shape(ShapeKind::Rectangle, Color{0.5f, 0.5f, 0.5f, 0.4f})
+    .Frame(70, 70)
+    .Overlay(Shape(ShapeKind::Rectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Offset(35, 0))
+    .Clipped(16)
+```
+
+It changes what is seen, not the size of the view.

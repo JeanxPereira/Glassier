@@ -1,0 +1,41 @@
+---
+topics:
+  - title: Keyframes
+    symbols: [LinearKeyframe, CubicKeyframe, SpringKeyframe, MoveKeyframe]
+  - title: What runs it
+    symbols: [KeyframeAnimator, KeyframeTimeline]
+---
+
+## Overview
+
+A track is a member of a struct and its keyframes, one after the other. The member is a number, a `Point` or a `Size`:
+
+```cpp
+struct Card {
+    Point at;
+    double opacity = 0.0;
+};
+
+struct CardView {
+    State<int> dealt = 0;
+
+    Element body() {
+        return Text("Ace of spades").KeyframeAnimator(
+            Card{}, *dealt, [](const Element& view, const Card& card) { return Element(view).Offset(card.at.x, card.at.y).Opacity(card.opacity); },
+            {KeyframeTrack(&Card::at, {CubicKeyframe(Point{40, 0}, 0.3), CubicKeyframe(Point{40, 60}, 0.3)}),
+             KeyframeTrack(&Card::opacity, {LinearKeyframe(1, 0.2)})});
+    }
+};
+```
+
+A track that ends before the others stays at its last value.
+
+## A value that is a number
+
+It needs no member, only its type:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double turn) { return SymbolImage("gearshape"_symbol, 32).RotationEffect(turn); },
+    {KeyframeTrack<double>({LinearKeyframe(90, 0.5), SpringKeyframe(0)})})
+```

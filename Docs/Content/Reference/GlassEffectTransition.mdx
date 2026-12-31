@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.GlassEffectTransition, .GlassEffectID]
+---
+
+## Overview
+
+- `MatchedGeometry` brings a glass out of the one nearest to it. It is what a glass in a `GlassEffectContainer` does unless another is said.
+- `Materialize` forms the glass in its own place.
+- `Identity` shows and hides it at once.
+
+```cpp
+Text("Saved")
+    .Padding(12)
+    .GlassEffect()
+    .GlassEffectTransition(GlassEffectTransition::Materialize())
+```

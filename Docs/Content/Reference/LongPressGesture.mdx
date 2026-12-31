@@ -1,0 +1,23 @@
+---
+context: |
+  State<bool> open = false;
+topics:
+  - title: Without making one
+    symbols: [.OnLongPressGesture]
+  - title: Other gestures
+    symbols: [TapGesture, DragGesture]
+---
+
+## Overview
+
+A `LongPressGesture` is a press that stays where it is for a while: half a second, unless you say another time.
+
+```cpp
+Text(*open ? "Open" : "Hold to open")
+    .Padding(12)
+    .ContentShape()
+    .Gesture(LongPressGesture({.minimumDuration = 1})
+                 .OnEnded([*this](const DragValue&) { open = true; }))
+```
+
+It ends while the button is still down, as soon as the time has gone by. A press that moves more than `maximumDistance`, 10 points, is no long press.

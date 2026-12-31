@@ -1,0 +1,26 @@
+---
+topics:
+  - title: The rows
+    symbols: [SearchSuggestion]
+  - title: The field
+    symbols: [EditedSearchField]
+---
+
+## Overview
+
+Say what to offer for the text there is now. The list opens under the field while it is typed in:
+
+```cpp
+struct CitySearch {
+    State<std::string> query = std::string();
+
+    Element body() {
+        std::vector<SearchSuggestion> cities;
+        for (const char* city : {"Lisbon", "Lima", "Porto"})
+            if (!query->empty() && std::string_view(city).starts_with(*query)) cities.push_back({.completion = city, .symbol = "mappin"_symbol});
+        return EditedSearchField("Search", query, false).SearchSuggestions(cities);
+    }
+};
+```
+
+The arrows go through the rows, Return takes one and Escape closes the list.

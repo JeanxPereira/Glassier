@@ -1,0 +1,55 @@
+---
+context: |
+  State<double> size = 17.0;
+topics:
+  - title: Where the value is
+    symbols: [State, Shared]
+---
+
+## Overview
+
+A control does not keep the value it changes. It takes a `Binding`, a way to read and write a value that is somewhere else. A `State` becomes one by
+itself, so most of the time you only pass the state:
+
+```cpp
+struct SoundView {
+    State<bool> muted = false;
+
+    Element body() { return Checkbox("Mute", muted); }
+};
+```
+
+### Give one to a view of yours
+
+A view that edits a value of another declares a `Binding`:
+
+```cpp picture="Binding" size="320x72" alt="The words 3 of 5 beside two buttons, Less and More."
+struct RatingField {
+    Binding<int> rating;
+
+    Element body() {
+        return HStack(Center, 8,
+                      Text(std::format("{} of 5", *rating)),
+                      PushButton("Less", [*this] { rating = std::max(*rating - 1, 0); }),
+                      PushButton("More", [*this] { rating = std::min(*rating + 1, 5); }));
+    }
+};
+
+struct ReviewView {
+    State<int> rating = 3;
+
+    Element body() { return RatingField{rating}; }
+};
+```
+
+### Change what goes through
+
+Give it your own reading and writing where the control and the value do not speak the same. Here a slider, which goes from 0 to 1, sets a size from 10
+to 30:
+
+```cpp
+Slider(Binding<double>([*this] { return (*size - 10) / 20; },
+                       [*this](double part) { size = 10 + part * 20; }))
+```
+
+`Binding<bool>::Constant(true)` always reads the same and ignores what is written.

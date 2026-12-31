@@ -1,0 +1,26 @@
+---
+context: |
+  std::function<void()> add, share;
+topics:
+  - title: Items
+    symbols: [ToolbarSymbolItem, ToolbarTitle, ToolbarFlexibleSpace, WindowToolbarItem]
+  - title: Pages
+    symbols: [NavigationStack]
+---
+
+## Overview
+
+A page says its items, and the window shows those of the page on top:
+
+```cpp
+Text("No projects yet.")
+    .NavigationTitle("Projects")
+    .WindowToolbar({ToolbarSymbolItem("plus"_symbol, add, false),
+                    ToolbarSymbolItem("square.and.arrow.up"_symbol, share, false)})
+```
+
+For a row of glass buttons inside a view use `Toolbar`.
+
+### Let the person choose the items
+
+Give a `ToolbarCustomization` in place of the list.

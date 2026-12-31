@@ -1,0 +1,23 @@
+---
+context: |
+  std::function<void()> back, add;
+topics:
+  - title: Where it goes
+    symbols: [.WindowToolbar, NavigationSplitView]
+  - title: Other items
+    symbols: [ToolbarTitle, ToolbarFlexibleSpace]
+---
+
+## Overview
+
+A `ToolbarSymbolItem` is a button of a window’s toolbar. Give it the name of a symbol and what it does:
+
+```cpp
+Text("Notes").WindowToolbar({ToolbarSymbolItem("chevron.backward"_symbol, back),
+                             ToolbarSymbolItem("plus"_symbol, add, false)})
+```
+
+The last argument says whether it is for going around. Those stand before the title, and it is what you get when you leave the argument out. Pass `false` for a button
+that does something.
+
+Without an action the button is dimmed.

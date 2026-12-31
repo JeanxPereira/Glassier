@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Stacks
+    symbols: [HStack, VStack]
+---
+
+## Overview
+
+A `Spacer` draws nothing. In an `HStack` it grows sideways and in a `VStack` it grows down, into all the room the other children leave.
+
+```cpp picture="Spacer" size="360x72" alt="A row with a name at its left edge and a size at its right edge."
+HStack(Center, 8, Text("Report.pdf"), Spacer(), Text("2.4 MB")).Padding(24)
+```
+
+Two of them share the room. One on each side of a view keeps it in the middle of what is left:
+
+```cpp picture="SpacerCentre" size="360x72" alt="A row with Back at its left edge and a title in the middle of what is left."
+HStack(Center, 0, PushButton("Back"), Spacer(), Text("Chapter 2"), Spacer()).Padding(20)
+```
+
+### Keep a least length
+
+A spacer is never shorter than 8 points. Give it another least length, or 0 to let its neighbours meet:
+
+```cpp
+HStack(Center, 0, Text("Report.pdf"), Spacer(40), Text("2.4 MB"))
+```
+
+<Aside kind="note">
+A spacer makes its stack take all the room it is offered. For a fixed distance use the stack’s spacing or `Padding`.
+</Aside>

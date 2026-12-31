@@ -1,0 +1,20 @@
+---
+topics:
+  - title: One over the other
+    symbols: [VSplitView]
+  - title: The columns of a window
+    symbols: [NavigationSplitView]
+---
+
+## Overview
+
+An `HSplitView` puts views side by side with a line between them that the reader drags. The frame of each view says how far:
+
+```cpp picture="HSplitView" size="400x130" alt="Two parts of a grey plate, Files and Preview, with a thin line between them."
+HSplitView({Text("Files").Frame({.minWidth = 90, .idealWidth = 120, .maxWidth = 220, .minHeight = 0, .maxHeight = 2000}),
+            Text("Preview").Frame({.minWidth = 120, .maxWidth = 2000, .minHeight = 0, .maxHeight = 2000})})
+    .Frame({.width = 360, .height = 100})
+    .Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.15f}, 10))
+```
+
+When the whole changes its width, each view takes a part of the change. Give one a greater `LayoutPriority` to have it take all it can first.

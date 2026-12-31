@@ -1,0 +1,17 @@
+---
+context: |
+  std::function<void()> save;
+topics:
+  - title: What people are told
+    symbols: [.AccessibilityLabel]
+---
+
+## Overview
+
+A test that drives the program through the system’s accessibility finds the view by this name, whatever language its title is in:
+
+```cpp
+PushButton("Save", save).AccessibilityIdentifier("editor.save")
+```
+
+It is not read to people.

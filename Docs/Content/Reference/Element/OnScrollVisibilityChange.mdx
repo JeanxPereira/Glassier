@@ -1,0 +1,15 @@
+---
+context: |
+  State<bool> playing = false;
+topics:
+  - title: Coming and going
+    symbols: [.OnAppear, .OnDisappear]
+---
+
+## Overview
+
+`OnAppear` tells when a view is made, which in a lazy stack is a little before it is in sight. This tells when that much of it really shows, half unless you say another part:
+
+```cpp
+Text("A short film").Frame(320, 180).OnScrollVisibilityChange([*this](bool shows) { playing = shows; }, 0.8)
+```

@@ -1,0 +1,17 @@
+---
+context: |
+  std::vector<PathItem> places = {{.title = "Home", .symbol = "house"_symbol}, {.title = "Pictures", .symbol = "folder"_symbol}};
+topics:
+  - title: Where they are used
+    symbols: [PathControl, PathStyle]
+---
+
+## Overview
+
+A path may take what is dropped on one of its places, as a folder does. `accepts` says whether it wants it, and the place then shows that it does:
+
+```cpp
+PathControl(places, {.chosen = [](std::size_t) {},
+                     .accepts = [](std::size_t, const Transfer& drag) { return !drag.files.empty(); },
+                     .dropped = [](std::size_t, const Transfer&) { return true; }})
+```

@@ -1,0 +1,36 @@
+---
+topics:
+  - title: What it needs
+    symbols: [Namespace, GlassEffectContainer]
+  - title: Other ways to appear
+    symbols: [.GlassEffectTransition]
+---
+
+## Overview
+
+A glass that is brought into a `GlassEffectContainer` comes out of the one nearest to it, and goes back into it when it is taken away. Give each of them a name in the
+same `Namespace`, and make the change in `WithAnimation`:
+
+```cpp
+struct AttachView {
+    State<bool> open = false;
+    Namespace glasses;
+
+    Element body() {
+        std::vector<Element> row = {
+            ActionButton("", "plus"_symbol, [*this] {
+                WithAnimation(Animation::Default(), [&] { open = !*open; });
+            }).ButtonBorderShape(Circle).GlassEffectID("add", glasses)};
+        if (*open)
+            row.push_back(ActionButton("", "paperclip"_symbol, [] {})
+                              .ButtonBorderShape(Circle)
+                              .GlassEffectID("attach", glasses));
+        return GlassEffectContainer(20, HStack({.spacing = 12}, std::move(row)))
+            .ButtonStyle(GlassStyle);
+    }
+};
+```
+
+<Aside kind="note">
+A glass much larger than its neighbour does not come out of it. It forms in its own place.
+</Aside>

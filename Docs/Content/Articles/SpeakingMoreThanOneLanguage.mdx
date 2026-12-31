@@ -1,0 +1,28 @@
+---
+title: Speaking more than one language
+abstract: Keep the strings of a program in a String Catalog, checked while it compiles.
+---
+
+## Overview
+
+A program's strings are in a String Catalog, the `.xcstrings` file Xcode writes, beside its `CMakeLists.txt`:
+
+```cmake
+glassier_strings(Studio Strings.xcstrings)
+```
+
+```cpp
+#include <Studio/Strings.h>
+
+using namespace Studio::Literals;
+
+Text("Library Folders"_localized)
+Text("%lld files"_localized(count))   // %lld an integer, %@ a string, %f a real; "1 file" or "2 files" as the catalog's plural says
+```
+
+A string that is not in the catalog does not compile, nor one given other arguments than it takes; building the target `StudioStrings` adds the
+ones the code writes to the catalog. What a language has no translation of is a warning of the build, and shows in the source's language.
+
+The language is the first of the person's the program has. `Platform::SetProcessLanguages({"pt-BR"})` gives the program another while it is open,
+and its windows are drawn again in it; `--language pt-BR` does it from the command line. A string is in the language of the view whose `body()`
+makes it: one made once in `main` stays as it was.

@@ -1,0 +1,20 @@
+---
+context: |
+  State<bool> names = true, sizes = false;
+topics:
+  - title: Other ways to group
+    symbols: [GroupedFormView, DisclosureGroup]
+---
+
+## Overview
+
+A `GroupBox` puts views that belong together on a plate. Give it a title and the views, which stand one under another, in the middle. A stack puts them at one side:
+
+```cpp picture="GroupBox" size="320x130" alt="A box with the title Show and two checkboxes in it."
+GroupBox("Show", {VStack(Leading, 8,
+                         Checkbox("File names", names),
+                         Checkbox("File sizes", sizes))
+                      .Padding(6)})
+```
+
+Leave the title out for a plate alone, or give a view in its place. The box is as large as what is in it.

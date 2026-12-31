@@ -1,0 +1,19 @@
+---
+topics:
+  - title: The turn
+    symbols: [Rotation3DOptions]
+  - title: On the plane
+    symbols: [.RotationEffect]
+---
+
+## Overview
+
+The degrees turn the view about an axis. Without another, it is the one that goes down through its middle, as a door has it:
+
+```cpp picture="ElementRotation3DEffect" size="320x110" alt="Two blue squares: one flat and one turned as an open door, narrower at its far side."
+HStack(Center, 40,
+       Shape(ShapeKind::RoundedRectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}, 10).Frame(64, 64),
+       Shape(ShapeKind::RoundedRectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}, 10).Frame(64, 64).Rotation3DEffect(50, {.y = 1}))
+```
+
+The room the view takes stays the same.

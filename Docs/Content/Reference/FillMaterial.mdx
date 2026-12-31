@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.Background]
+  - title: Glass
+    symbols: [.GlassEffect]
+---
+
+## Overview
+
+A material blurs what is behind it and lays a tone over it, so that a text over a picture can be read. The thinner it is, the more of the picture shows through:
+
+```cpp picture="FillMaterial" size="360x110" alt="Three labels on frosted plates over a band of colours, the last one letting least of it through."
+HStack(Center, 14,
+       Text("Ultra thin").Padding(10).Background(FillMaterial::UltraThin, RoundedRectangle(8)),
+       Text("Regular").Padding(10).Background(FillMaterial::Regular, RoundedRectangle(8)),
+       Text("Thick").Padding(10).Background(FillMaterial::Thick, RoundedRectangle(8)))
+    .Padding(20)
+    .Background(HStack(Center, 0, Shape(ShapeKind::Rectangle, Color{1, 0.6f, 0.1f, 1}), Shape(ShapeKind::Rectangle, Color{0.9f, 0.2f, 0.5f, 1}), Shape(ShapeKind::Rectangle, Color{0.2f, 0.4f, 1, 1})))
+```
+
+`Bar` is the one of a bar that content scrolls under.

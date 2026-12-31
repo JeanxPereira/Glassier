@@ -1,0 +1,17 @@
+---
+topics:
+  - title: The choice
+    symbols: [ContentMode]
+---
+
+## Overview
+
+The view covers its room, and what is left over goes past the edges. Its proportions are those of its ideal size. Cut what goes past with `Clipped`:
+
+```cpp picture="ElementScaledToFill" size="320x130" alt="A grey square covered by the middle of a wide orange capsule."
+Shape(ShapeKind::Capsule, Color{1.0f, 0.58f, 0.0f, 1.0f})
+    .Frame({.idealWidth = 160, .idealHeight = 90})
+    .ScaledToFill()
+    .Frame(100, 100)
+    .Clipped()
+```

@@ -1,0 +1,17 @@
+---
+context: |
+  State<Color> paper = Color{1.0f, 1.0f, 1.0f, 1.0f};
+topics:
+  - title: Where it goes
+    symbols: [ColorPicker, ColorWellStyle]
+---
+
+## Overview
+
+`opacity` tells whether the person may choose a colour that is partly clear. It is true unless you say otherwise.
+
+```cpp
+ColorPicker(paper, {.opacity = false})
+```
+
+`style` is the well's look and what a press opens; `ColorWellStyle` has the three.

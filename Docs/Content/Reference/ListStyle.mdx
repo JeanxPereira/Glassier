@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [List]
+---
+
+## Overview
+
+Give the style in the options of a `List`.
+
+- `Inset` leaves a margin at the sides and rounds the selection.
+- `Plain` goes from side to side.
+- `Bordered` is `Plain` with a line around the list. Use it for a small list among other controls.
+- `Automatic` is `Inset`.
+
+```cpp picture="ListStyle" size="420x150" alt="The same list three times, side by side: with a margin, from side to side, and with a line around it."
+struct StylesView {
+    std::vector<std::string> sizes = {"Small", "Medium", "Large"};
+    State<std::optional<std::string>> size = std::optional<std::string>("Medium");
+
+    Element Sizes(ListStyle style) {
+        auto self = [](const std::string& each) { return each; };
+        return List({ForEach(sizes, self, [](const std::string& each) { return Text(each); })},
+                    Binding(size), {.style = style})
+            .Frame({.width = 120, .height = 110});
+    }
+    Element body() {
+        return HStack(Top, 14, Sizes(ListStyle::Inset), Sizes(ListStyle::Plain), Sizes(ListStyle::Bordered));
+    }
+};
+```

@@ -1,0 +1,17 @@
+---
+topics:
+  - title: What lies over a view
+    symbols: [.SafeAreaInset, .SafeAreaBar, .BackgroundExtensionEffect]
+---
+
+## Overview
+
+A view stands below the toolbar of its window. A ground of colour should reach up behind it:
+
+```cpp
+ZStack(Center,
+       Shape(ShapeKind::Rectangle, Color{0.1f, 0.12f, 0.2f, 1}).IgnoresSafeArea(),
+       Text("Good night").ForegroundStyle(Color{1, 1, 1, 1}))
+```
+
+Name the edges to do it at some of them only.

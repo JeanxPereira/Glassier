@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [FormSection, GroupedFormView]
+  - title: The ordinary row
+    symbols: [FormRow]
+---
+
+## Overview
+
+A `FormCellRow` gives the whole row to one view, with no label beside it. It is also the row of a `TextField`, whose title is the label.
+
+```cpp picture="FormCellRow" size="380x130" alt="A box with one row, where a title and a line of explanation stand one over the other."
+GroupedFormView({FormSection(std::nullopt,
+                             {FormCellRow(VStack(Leading, 2,
+                                                 Text("Backups"),
+                                                 Text("The last one was made today.", 11,
+                                                      HierarchicalLevel::Secondary)))})})
+```

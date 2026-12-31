@@ -1,0 +1,56 @@
+---
+topics:
+  - title: The movement
+    symbols: [KeyframeTrack, KeyframeTimeline]
+  - title: Keyframes
+    symbols: [LinearKeyframe, CubicKeyframe, SpringKeyframe, MoveKeyframe]
+  - title: On a view
+    symbols: [.KeyframeAnimator]
+  - title: One state after the other
+    symbols: [PhaseAnimator]
+---
+
+## Overview
+
+Put the numbers that move in a struct. Each `KeyframeTrack` takes one of its members through its keyframes, and the tracks run side by side, each at its own times. The content is the view for the value of the moment:
+
+```cpp
+struct Pose {
+    double scale = 1.0;
+    double y = 0.0;
+};
+
+struct JumpView {
+    State<int> jumps = 0;
+
+    Element body() {
+        return VStack(Center, 24,
+                      KeyframeAnimator(
+                          Pose{}, *jumps,
+                          [](const Pose& pose) { return SymbolImage("figure.run"_symbol, 40).ScaleEffect(pose.scale).Offset(0, pose.y); },
+                          {KeyframeTrack(&Pose::scale, {CubicKeyframe(0.8, 0.15), SpringKeyframe(1.0)}),
+                           KeyframeTrack(&Pose::y, {LinearKeyframe(0, 0.15), CubicKeyframe(-40, 0.25), SpringKeyframe(0)})}),
+                      PushButton("Jump", [*this] { jumps += 1; }));
+    }
+};
+```
+
+The tracks run each time the trigger is another. If it changes during a run, they begin again from where the value is, with the velocity it has.
+
+## Again and again
+
+Without a trigger the movement repeats while the view is there. The last argument pauses it, and it goes on later from the same place:
+
+```cpp
+struct WaitView {
+    State<bool> waiting = true;
+
+    Element body() {
+        return KeyframeAnimator(
+            0.0, [](double turn) { return SymbolImage("gearshape"_symbol, 32).RotationEffect(turn); },
+            {KeyframeTrack<double>({LinearKeyframe(360, 4.0)})}, *waiting);
+    }
+};
+```
+
+The content is described at every frame while the movement runs, so keep it small and put only what moves in it.

@@ -1,0 +1,86 @@
+// The hand-off of a window's destination to a surface whose compositor blends premultiplied sRGB bytes (Wayland's):
+// DestinationHalves' composition without its conversion, since the bytes are already the compositor's. The window's corner is its
+// coverage times the texel, the window is composed over the shadow layer (d = s + d * (1 - s.a)) and the inner rim over both, all
+// in the encoded values, where macOS's window server composes them.
+//
+// Bindings (storage buffers): 0 the BGRA8 texels (one word each, blue in the low byte), 1 the output texels, 2 the coverage
+// (side * side floats, row-major) of the corner mask image and the rims' after it, 3 the shadow layer at its smallest (four floats
+// a pixel, R, G, B, A). The push constants are DestinationHalves'.
+#version 450
+
+layout(local_size_x = 64) in;
+
+layout(push_constant) uniform Arguments
+{
+    ivec2 origin;       // the rectangle's place in the layer (without a shadow the layer is the window)
+    ivec2 layer;        // the layer's size
+    ivec2 windowAt;     // the window's place in the layer
+    ivec2 window;       // the window's size
+    ivec4 part;         // the window's rectangle the texels are of: x, y, width, height, in the window
+    ivec4 caps;         // the shadow's corner sizes: left, top, right, bottom
+    uint count;         // the texels of the rectangle
+    uint width;         // the rectangle's width
+    int cap;            // the corner mask's inset in pixels
+    int side;           // the corner mask image's side, 2 * cap + 1, 0 for no corner
+    uint shadowed;      // 0: no shadow
+    int borderAt;       // the first float of the rim's coverage in the mask range, -1 for none
+    float borderR, borderG, borderB, borderA;   // the rim's premultiplied colour
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Input { uint words[]; };
+layout(std430, binding = 1) writeonly buffer Output { uint results[]; };
+layout(std430, binding = 2) readonly buffer Mask { float coverage[]; };
+layout(std430, binding = 3) readonly buffer Shadow { vec4 shadow[]; };
+
+//@own: the row or column of the corner mask image a body coordinate reads (Material::BodyMaskRow's rule)
+int MaskIndex(int i, int extent, int cap, int side)
+{
+    if (i < cap) return min(i, side - 1);
+    if (i >= extent - cap) return max(0, side - (extent - i));
+    return cap;
+}
+
+//@own: the column or row of the smallest shadow layer a layer coordinate shows (Window::LayoutNinePatch's tiles)
+int PatchIndex(int i, int extent, int low, int high)
+{
+    if (i < low) return i;
+    if (i >= extent - high) return low + 1 + (i - (extent - high));
+    return low;
+}
+
+//@own: one texel of the rectangle: the window's, the corner's coverage applied, over the shadow when there is one, the rim over them
+void main()
+{
+    const uint i = gl_GlobalInvocationID.x;
+    if (i >= arguments.count) return;
+    const ivec2 at = arguments.origin + ivec2(int(i % arguments.width), int(i / arguments.width));
+    const ivec2 inWindow = at - arguments.windowAt, inPart = inWindow - arguments.part.xy;
+    const bool covered = all(greaterThanEqual(inPart, ivec2(0))) && all(lessThan(inPart, arguments.part.zw));
+    vec4 s = vec4(0.0);
+    float rim = 0.0;
+    if (covered) {
+        const uint texel = words[uint(inPart.y * arguments.part.z + inPart.x)];
+        float c = 1.0;
+        if (arguments.side != 0) {
+            const int m = MaskIndex(inWindow.y, arguments.window.y, arguments.cap, arguments.side) * arguments.side +
+                          MaskIndex(inWindow.x, arguments.window.x, arguments.cap, arguments.side);
+            c = coverage[m];
+            if (arguments.borderAt >= 0) rim = coverage[arguments.borderAt + m];
+        }
+        if (c == 1.0 && rim == 0.0 && (texel >> 24) == 255u) {
+            results[i] = texel;
+            return;
+        }
+        s = unpackUnorm4x8(texel).bgra * c;
+    }
+    if (arguments.shadowed != 0u) {
+        const int x = PatchIndex(at.x, arguments.layer.x, arguments.caps.x, arguments.caps.z);
+        const int y = PatchIndex(at.y, arguments.layer.y, arguments.caps.y, arguments.caps.w);
+        s += shadow[y * (arguments.caps.x + 1 + arguments.caps.z) + x] * (1.0 - s.a);
+    }
+    if (rim != 0.0) {
+        const vec4 r = vec4(arguments.borderR, arguments.borderG, arguments.borderB, arguments.borderA) * rim;
+        s = r + s * (1.0 - r.a);
+    }
+    results[i] = packUnorm4x8(s.bgra);
+}

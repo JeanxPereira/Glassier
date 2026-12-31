@@ -1,0 +1,20 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Text, SymbolImage]
+---
+
+## Overview
+
+A level says how much a text or a symbol matters, not what colour it is. The colour comes from the appearance, dark on light and light on dark.
+
+```cpp picture="HierarchicalLevel" size="320x140" alt="Five words, one under another, each paler than the one before: Primary, Secondary, Tertiary, Quaternary and Quinary."
+VStack(Leading, 4,
+       Text("Primary", 15, HierarchicalLevel::Primary),
+       Text("Secondary", 15, HierarchicalLevel::Secondary),
+       Text("Tertiary", 15, HierarchicalLevel::Tertiary),
+       Text("Quaternary", 15, HierarchicalLevel::Quaternary),
+       Text("Quinary", 15, HierarchicalLevel::Quinary))
+```
+
+Use `Primary` for what is read first and `Secondary` for what explains it. The others are too pale for text that has to be read.

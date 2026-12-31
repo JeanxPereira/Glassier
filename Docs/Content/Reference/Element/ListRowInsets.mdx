@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Lists
+    symbols: [List, ListStyle]
+---
+
+## Overview
+
+```cpp picture="ElementListRowInsets" size="320x150" alt="A list whose rows are tall, with room over and under each name."
+List({ForEach(3, [](std::size_t i) {
+    return Text(std::format("Item {}", i + 1))
+        .ListRowInsets({.top = 12, .leading = 16, .bottom = 12, .trailing = 16});
+})})
+```
+
+Give it to the view of the row, inside the `List`. Without it there are 4 points over and under the content.

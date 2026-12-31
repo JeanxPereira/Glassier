@@ -1,0 +1,42 @@
+---
+topics:
+  - title: Giving it to a view
+    symbols: [.Transition, WithAnimation]
+  - title: The motion
+    symbols: [Animation]
+---
+
+## Overview
+
+A transition is what a view looks like as it comes and as it goes. It is seen when the change is made inside `WithAnimation`.
+
+- `Opacity` fades. It is what a view has when you say nothing.
+- `Move` comes from an edge and goes back to it.
+- `Slide` comes from the edge where reading begins and goes out by the other.
+- `Push` comes from the edge you name and goes out by the opposite one, and fades.
+- `Scale` grows, and shrinks as it goes.
+- `BlurReplace` goes out of focus while the other comes into it, for one text or symbol in the place of another.
+- `Offset` comes from as many points away as you say.
+- `Identity` comes and goes at once.
+
+### Put two together
+
+`Combined` does both at the same time, and `Asymmetric` has one for coming and another for going:
+
+```cpp
+struct TipView {
+    State<bool> shown = false;
+
+    Element body() {
+        std::vector<Element> parts = {PushButton(*shown ? "Hide the tip" : "Show the tip", [*this] {
+            WithAnimation(Animation::Default(), [&] { shown = !*shown; });
+        })};
+        if (*shown)
+            parts.push_back(Text("Drag a file here to open it.").Transition(Transition::Asymmetric(
+                Transition::Scale(0.8).Combined(Transition::Opacity()), Transition::Opacity())));
+        return VStack({.spacing = 12}, std::move(parts));
+    }
+};
+```
+
+`Animated` gives a transition a motion of its own, in place of the one of the change.

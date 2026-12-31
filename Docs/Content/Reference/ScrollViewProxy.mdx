@@ -1,0 +1,26 @@
+---
+topics:
+  - title: Where it comes from
+    symbols: [ScrollViewReader]
+  - title: Going there with a motion
+    symbols: [WithAnimation]
+---
+
+## Overview
+
+`ScrollTo` brings the view with that `Id` into sight, moving no more than it has to. With a `UnitPoint` it goes on until the view stands there:
+
+```cpp
+ScrollViewReader([](const ScrollViewProxy& proxy) {
+    auto last = [proxy] {
+        WithAnimation(Animation::Default(), [&] { proxy.ScrollTo("199", UnitPoint::Bottom()); });
+    };
+    return VStack(Leading, 8,
+                  PushButton("Go to the end", last),
+                  ScrollContainer{{}, LazyVStack({.alignment = Leading}, {ForEach(200, [](std::size_t i) {
+                                      return Text(std::format("Line {}", i + 1));
+                                  })})});
+})
+```
+
+Inside `WithAnimation` it goes there smoothly, and without it at once.

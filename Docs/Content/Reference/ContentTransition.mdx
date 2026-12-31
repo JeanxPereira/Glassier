@@ -1,0 +1,30 @@
+---
+topics:
+  - title: On a view
+    symbols: [.ContentTransition]
+  - title: Symbols
+    symbols: [SymbolImage]
+---
+
+## Overview
+
+A view that gives a symbol another name draws the other symbol at once. That is `Identity`, and it is what happens where nothing is said.
+
+With `SymbolReplace` the first symbol turns into the second. What moves depends on the two:
+
+- Symbols that are the same but for a slash or a badge keep what they share where it is. The slash is drawn over it, or the badge comes and goes.
+- Symbols drawn as strokes, such as a check mark, are drawn off and then on.
+- Any others shrink away, and the new one grows in their place.
+
+```cpp
+struct MuteButton {
+    State<bool> muted = false;
+
+    Element body() {
+        return ActionButton("", *muted ? "speaker.slash.fill"_symbol : "speaker.fill"_symbol, [muted = muted]() mutable { muted = !*muted; })
+            .ContentTransition(SymbolReplace);
+    }
+};
+```
+
+It needs no animation of yours: the change of the name starts it. A symbol that changes again on the way goes on from where it is.

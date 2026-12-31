@@ -1,0 +1,12 @@
+## Overview
+
+The radius is in points, and 0 is the view as it is. The view keeps its place, and is pressed where it was.
+
+```cpp picture="ElementBlur" size="320x90" alt="Three blue circles, each more out of focus than the one before."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Blur(2),
+       Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame(44, 44).Blur(6))
+```
+
+A clip around the view, or a scroll view it is in, cuts it already blurred. A change made in `WithAnimation` moves the radius.

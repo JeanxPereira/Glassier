@@ -1,0 +1,21 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [DragValue, .DropDestination]
+---
+
+## Overview
+
+A `Point` has an `x`, from the left, and a `y`, from the top. A view’s own points begin at its top left corner.
+
+```cpp
+struct PlaceView {
+    State<Point> place = Point{20, 20};
+
+    Element body() {
+        return Text("Here").Position(place->x, place->y);
+    }
+};
+```
+
+A point is not a pixel. On a display at 200% it is two pixels wide and two high.

@@ -1,0 +1,23 @@
+---
+context: |
+  std::function<void()> open;
+topics:
+  - title: Other buttons
+    symbols: [ActionButton, PushButton]
+---
+
+## Overview
+
+A `PlainButton` makes any view a button and adds nothing to it: no border, no fill.
+
+```cpp picture="PlainButton" size="320x90" alt="Two lines of text with no border: Kyoto and, under it, 18 degrees and partly cloudy."
+PlainButton(VStack(Leading, 2, Text("Kyoto", 17), Text("18°, partly cloudy")), open)
+```
+
+The label fades a little while it is pressed. The pointer over it changes nothing, so make it plain from the label that it may be pressed.
+
+The whole frame of the label takes the press, its empty parts too.
+
+<Aside kind="note">
+An `ActionButton` with the button style `Plain` looks the same. Use it when the label is a title, or a symbol and a title.
+</Aside>

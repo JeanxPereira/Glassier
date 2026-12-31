@@ -1,0 +1,21 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.GlassEffectID, .GlassEffectUnion, .MatchedGeometryEffect]
+---
+
+## Overview
+
+Two views may use the same name for different glasses, or for different shared frames, because each view’s names belong to its own `Namespace`. Declare it as a member of the view, beside its state:
+
+```cpp
+struct PlayerView {
+    Namespace glasses;
+
+    Element body() {
+        return GlassEffectContainer(20, HStack(Center, 24,
+            Text("Back").Padding(12).GlassEffect().GlassEffectUnion("ends", glasses),
+            Text("Forward").Padding(12).GlassEffect().GlassEffectUnion("ends", glasses)));
+    }
+};
+```

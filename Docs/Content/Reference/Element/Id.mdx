@@ -1,0 +1,20 @@
+---
+topics:
+  - title: Collections
+    symbols: [ForEach]
+  - title: Scrolling
+    symbols: [ScrollViewReader, ScrollViewProxy]
+---
+
+## Overview
+
+A view is known by its place among its siblings, and keeps its state while it is there. With an identity it is known by that instead, and keeps its
+state when the others around it change:
+
+```cpp
+VStack(Leading, 6, Text("Kyoto").Id("kyoto"), Text("Osaka").Id("osaka"))
+```
+
+Among siblings an identity is to be used once. A view whose identity changes is another view, and begins again.
+
+A `ScrollViewProxy` finds a view to scroll to by its identity.

@@ -1,0 +1,27 @@
+---
+context: |
+  State<bool> wifi = true;
+  State<double> volume = 0.6;
+  State<std::string> name = std::string("Studio");
+topics:
+  - title: Its parts
+    symbols: [FormSection, FormRow, FormCellRow]
+  - title: Another way to group
+    symbols: [GroupBox]
+---
+
+## Overview
+
+A `GroupedFormView` is a page of settings: boxes of rows, each with a label at the left and a control at the right.
+
+```cpp picture="GroupedFormView" size="420x220" alt="A form of two boxes. The first has a name and a switch for Wi-Fi, the second, under the title Sound, a slider."
+GroupedFormView({FormSection(std::nullopt,
+                             {FormCellRow(TextField("Name", name)),
+                              FormRow("Wi-Fi", Switch(wifi))}),
+                 FormSection("Sound",
+                             {FormRow("Volume", Slider(volume).Frame({.width = 180}))})})
+```
+
+It is as wide as it is offered and as tall as its rows. In a window put it in a `ScrollContainer`.
+
+The second argument is the margin around the boxes, 20 points unless you say another.

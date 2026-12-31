@@ -1,0 +1,35 @@
+---
+context: |
+  std::function<void()> copy, remove;
+topics:
+  - title: The menu
+    symbols: [MenuItem, MenuButton]
+---
+
+## Overview
+
+A press of the other button over the view opens the menu where the pointer is:
+
+```cpp
+Text("Report.pdf")
+    .Padding(8)
+    .ContextMenu({{.title = "Copy", .action = copy},
+                  MenuItem::Separator(),
+                  {.title = "Move to Trash", .action = remove}})
+```
+
+A function in the items’ place is asked each time the menu opens, for one that depends on how things are then.
+
+<Aside kind="tip">
+A menu that has to be found is easy to miss. Have the same commands in a place that can be seen.
+</Aside>
+
+### Ask where the press was
+
+A function that takes a point and a size is told where in the view the pointer is, for a view that draws many things:
+
+```cpp
+Text("Map").Frame(300, 200).ContextMenu([copy = copy](Point at, Size size) {
+    return std::vector<MenuItem>{{.title = at.x < size.width / 2 ? "Copy the West" : "Copy the East", .action = copy}};
+})
+```

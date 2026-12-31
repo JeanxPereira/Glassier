@@ -1,0 +1,17 @@
+---
+topics:
+  - title: What else is told
+    symbols: [.AccessibilityLabel, .AccessibilityAdjustableAction]
+---
+
+## Overview
+
+The controls tell their own. Give one to a view that shows a value in its own way:
+
+```cpp
+Shape(ShapeKind::Capsule, Color{0.2f, 0.78f, 0.35f, 1.0f})
+    .Frame(120, 8)
+    .AccessibilityElement()
+    .AccessibilityLabel("Battery")
+    .AccessibilityValue("80 percent")
+```

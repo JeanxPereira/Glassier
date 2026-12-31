@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [KeyframeTrack, KeyframeAnimator]
+  - title: Other keyframes
+    symbols: [LinearKeyframe, SpringKeyframe, MoveKeyframe]
+---
+
+## Overview
+
+Goes to the value along a curve that suits the keyframes beside it, so a row of them is one smooth motion. The first starts from rest and the last comes to rest:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({CubicKeyframe(60, 0.4), CubicKeyframe(20, 0.3), CubicKeyframe(40, 0.3)})})
+```
+
+## Its speed at the ends
+
+Give a velocity, in a second, to shape the curve yourself. Here the value leaves fast and arrives gently:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({CubicKeyframe(100, 0.6, {.startVelocity = 400.0, .endVelocity = 0.0})})})
+```

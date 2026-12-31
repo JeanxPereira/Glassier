@@ -1,0 +1,26 @@
+---
+topics:
+  - title: What changes
+    symbols: [VisualEffect, ScrollTransitionPhase]
+  - title: How it changes
+    symbols: [ScrollTransitionOptions, ScrollTransitionConfiguration, ScrollThreshold]
+---
+
+## Overview
+
+Put it on each child of a scroll view. The function says how the child is drawn in each phase, and the scroll goes from one to the next:
+
+```cpp
+struct Gallery {
+    Element body() {
+        return ScrollContainer{{.horizontal = true, .vertical = false}, LazyHStack({.spacing = 12}, {ForEach(12, [](std::size_t) {
+                                   return Shape(ShapeKind::RoundedRectangle, Color{0, 0.48f, 1, 1}, 12)
+                                       .Frame(160, 100)
+                                       .ScrollTransition([](ScrollTransitionPhase phase) {
+                                           const bool whole = phase == ScrollTransitionPhase::Identity;
+                                           return VisualEffect{.opacity = whole ? 1.0 : 0.3, .scaleX = whole ? 1.0 : 0.85, .scaleY = whole ? 1.0 : 0.85};
+                                       });
+                               })})};
+    }
+};
+```

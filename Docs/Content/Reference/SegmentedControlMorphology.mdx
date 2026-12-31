@@ -1,0 +1,19 @@
+---
+context: |
+  State<int> page = 0;
+topics:
+  - title: Where it is used
+    symbols: [SegmentedControl, TabView]
+---
+
+## Overview
+
+- `Content` is a control among others: the chosen segment is filled with the accent colour.
+- `Navigation` is for going from page to page: the control is of glass, and so is the chosen segment.
+- `Automatic` is `Content`.
+
+```cpp picture="SegmentedControlMorphology" size="320x110" alt="The same control twice, over one another. The first has its chosen segment in blue, the second is a capsule of glass."
+VStack(Center, 14,
+       SegmentedControl({"Songs", "Albums"}, page, SegmentedControlMorphology::Content),
+       SegmentedControl({"Songs", "Albums"}, page, SegmentedControlMorphology::Navigation))
+```

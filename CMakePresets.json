@@ -1,0 +1,57 @@
+{
+  "version": 8,
+  "configurePresets": [
+    {
+      "name": "windows",
+      "displayName": "Windows - Clang - Ninja Multi-Config",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "$env{LOCALAPPDATA}/GlassierBuild",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Windows" },
+      "cacheVariables": {
+        "GLASSIER_PROGRAMS_DIR": "$env{LOCALAPPDATA}/Glassier/Apps",
+        "GLASSIER_ASSETS_HINT": "${sourceDir}/Assets",
+        "CMAKE_CXX_COMPILER": "C:/Program Files/LLVM/bin/clang++.exe",
+        "CMAKE_RC_COMPILER": "C:/Program Files/LLVM/bin/llvm-rc.exe",
+        "CMAKE_LINKER_TYPE": "LLD"
+      }
+    },
+    {
+      "name": "linux",
+      "displayName": "Linux - Clang - Ninja Multi-Config",
+      "generator": "Ninja Multi-Config",
+      "binaryDir": "$env{HOME}/.cache/GlassierBuild",
+      "condition": { "type": "equals", "lhs": "${hostSystemName}", "rhs": "Linux" },
+      "cacheVariables": {
+        "GLASSIER_PROGRAMS_DIR": "$env{HOME}/.local/share/Glassier/Apps",
+        "GLASSIER_ASSETS_HINT": "${sourceDir}/Assets",
+        "CMAKE_CXX_COMPILER": "clang++"
+      }
+    },
+    {
+      "name": "windows-package",
+      "displayName": "Windows - what goes to other computers",
+      "inherits": "windows",
+      "cacheVariables": { "GLASSIER_ASSETS_HINT": "" }
+    },
+    {
+      "name": "linux-package",
+      "displayName": "Linux - what goes to other computers",
+      "inherits": "linux",
+      "cacheVariables": { "GLASSIER_ASSETS_HINT": "" }
+    }
+  ],
+  "buildPresets": [
+    { "name": "windows-debug",   "configurePreset": "windows", "configuration": "Debug" },
+    { "name": "windows-release", "configurePreset": "windows", "configuration": "Release" },
+    { "name": "linux-debug",     "configurePreset": "linux",   "configuration": "Debug" },
+    { "name": "linux-release",   "configurePreset": "linux",   "configuration": "Release" },
+    { "name": "windows-package", "configurePreset": "windows-package", "configuration": "Release", "targets": [ "GlassierApp", "ShardTool", "StringsTool", "SymbolNames" ] },
+    { "name": "linux-package",   "configurePreset": "linux-package",   "configuration": "Release", "targets": [ "GlassierApp", "ShardTool", "StringsTool", "SymbolNames" ] }
+  ],
+  "testPresets": [
+    { "name": "windows-debug", "configurePreset": "windows", "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "windows-release", "configurePreset": "windows", "configuration": "Release", "output": { "outputOnFailure": true } },
+    { "name": "linux-debug",   "configurePreset": "linux",   "configuration": "Debug", "output": { "outputOnFailure": true } },
+    { "name": "linux-release", "configurePreset": "linux",   "configuration": "Release", "output": { "outputOnFailure": true } }
+  ]
+}

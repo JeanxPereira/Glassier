@@ -1,0 +1,56 @@
+---
+topics:
+  - title: Values in other places
+    symbols: [Binding, Shared, Env]
+  - title: Changing with a motion
+    symbols: [WithAnimation]
+---
+
+## Overview
+
+A `State` is a value that belongs to a view. When it changes, the view’s body runs again and what is different is drawn.
+
+```cpp picture="State" size="320x72" alt="The words Pressed 0 times beside a button, Press."
+struct PressView {
+    State<int> count = 0;
+
+    Element body() {
+        return HStack(Center, 12,
+                      Text(std::format("Pressed {} times", *count)),
+                      PushButton("Press", [*this] { count += 1; }));
+    }
+};
+```
+
+Read it with `*count`. Write it with `=`, `+=` or `-=`.
+
+### Where the value lives
+
+The structure of a view is made again and again, but the value stays with the place the view has on the screen. The number after the `=` is only
+the first one. When the view goes away, so does the value.
+
+<Aside kind="important">
+Copy the view into an action with `[*this]`. The copy shares the value. A capture by reference points at a structure that is gone when the action
+runs.
+</Aside>
+
+### Change a value in place
+
+For a list or a structure, `Update` gives your function the value itself:
+
+```cpp
+struct TagsView {
+    State<std::vector<std::string>> tags = std::vector<std::string>{"Work"};
+
+    Element body() {
+        return PushButton("Add a tag", [*this] {
+            tags.Update([](std::vector<std::string>& all) { all.push_back("New"); });
+        });
+    }
+};
+```
+
+### Write from another thread
+
+Any thread may write a `State`. The change is made on the window’s thread a moment later. Only that thread may read it, so a thread that has to add
+to a value does it with `Update`.

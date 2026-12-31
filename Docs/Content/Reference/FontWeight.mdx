@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.FontWeight, Font]
+---
+
+## Overview
+
+```cpp picture="FontWeights" size="420x60" alt="The word Glass five times, each heavier than the one before."
+HStack(Center, 16,
+       Text("Glass").FontWeight(FontWeight::Light),
+       Text("Glass").FontWeight(FontWeight::Regular),
+       Text("Glass").FontWeight(FontWeight::Semibold),
+       Text("Glass").FontWeight(FontWeight::Bold),
+       Text("Glass").FontWeight(FontWeight::Black))
+    .Font(Font::Title3())
+```

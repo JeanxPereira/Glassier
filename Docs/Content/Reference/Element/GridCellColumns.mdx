@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Grids
+    symbols: [Grid, GridRow]
+---
+
+## Overview
+
+```cpp picture="ElementGridCellColumns" size="320x120" alt="A grid of two rows: two boxes in the first, and in the second one box as wide as both."
+Grid({.horizontalSpacing = 8, .verticalSpacing = 8},
+     GridRow(GroupBox({Text("Day").Frame({.width = 80})}), GroupBox({Text("Night").Frame({.width = 80})})),
+     GridRow(GroupBox({Text("The whole week").Frame({.minWidth = 0, .maxWidth = 2000})}).GridCellColumns(2)))
+    .Frame({.width = 240})
+```
+
+The cells after it in the row go in the columns that are left.

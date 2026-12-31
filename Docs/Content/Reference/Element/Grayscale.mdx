@@ -1,0 +1,10 @@
+## Overview
+
+0 is the view as it is and 1 is all grey. Use it for what is not available now, such as the picture of a friend who is away:
+
+```cpp picture="ElementGrayscale" size="320x90" alt="Three green circles, the second paler and the third grey."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{0.2f, 0.78f, 0.35f, 1.0f}).Frame(44, 44),
+       Shape(ShapeKind::Circle, Color{0.2f, 0.78f, 0.35f, 1.0f}).Frame(44, 44).Grayscale(0.6),
+       Shape(ShapeKind::Circle, Color{0.2f, 0.78f, 0.35f, 1.0f}).Frame(44, 44).Grayscale(1))
+```

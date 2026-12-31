@@ -1,0 +1,50 @@
+---
+topics:
+  - title: Where an image comes from
+    symbols: [Image, LoadImageFile]
+  - title: Other things to draw
+    symbols: [Shape, SymbolImage]
+---
+
+## Overview
+
+A `Picture` stretches an image over the place it is given. Keep the image with the view and give the picture a frame of its proportions.
+
+```cpp picture="Picture" size="320x130" alt="A picture that goes from blue at the left to orange at the right, with round corners."
+struct SunsetView {
+    std::shared_ptr<const Image> sunset = Sunset();
+
+    static std::shared_ptr<const Image> Sunset() {
+        Image image = Image::Make(160, 90);
+        for (int y = 0; y < image.height; ++y)
+            for (int x = 0; x < image.width; ++x) {
+                const float along = x / 159.0f;
+                float* pixel = image.Pixel(x, y);
+                pixel[0] = 0.2f + 0.8f * along, pixel[1] = 0.4f + 0.2f * along;
+                pixel[2] = 0.9f - 0.7f * along, pixel[3] = 1.0f;
+            }
+        return std::make_shared<const Image>(std::move(image));
+    }
+    Element body() { return Picture(sunset, 10).Frame(160, 90); }
+};
+```
+
+The second argument is the radius of the corners.
+
+### Read a file
+
+`LoadImageFile` reads the kinds of image the system knows. The number brings its longest side down to that many pixels, or 0 leaves it as it is. An
+image that could not be read is empty.
+
+```cpp
+struct PhotoView {
+    std::shared_ptr<const Image> photo =
+        std::make_shared<const Image>(LoadImageFile(L"Photo.jpg", 800, nullptr));
+
+    Element body() { return Picture(photo, 10).Frame(200, 150); }
+};
+```
+
+<Aside kind="important">
+Do not change an image once a picture has it. To show something else, give the picture another image.
+</Aside>

@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Shape, SymbolImage]
+  - title: Colours that follow the appearance
+    symbols: [HierarchicalLevel]
+---
+
+## Overview
+
+A `Color` is a red, a green, a blue and an alpha, from 0 to 1. An alpha of 0 is not seen at all.
+
+```cpp picture="Color" size="320x72" alt="Three circles: one orange, one of the same orange at half its strength, and one grey."
+HStack(Center, 16,
+       Shape(ShapeKind::Circle, Color{1.0f, 0.58f, 0.0f, 1.0f}).Frame(40, 40),
+       Shape(ShapeKind::Circle, Color{1.0f, 0.58f, 0.0f, 0.5f}).Frame(40, 40),
+       Shape(ShapeKind::Circle, Color{0.5f, 0.5f, 0.5f, 1.0f}).Frame(40, 40))
+```
+
+<Aside kind="tip">
+A colour is the same in light and dark. For text and symbols use a `HierarchicalLevel`, which changes with the appearance.
+</Aside>

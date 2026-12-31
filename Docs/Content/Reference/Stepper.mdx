@@ -1,0 +1,28 @@
+---
+context: |
+  State<double> copies = 2.0;
+  State<double> hour = 9.0;
+topics:
+  - title: Other ways to set a number
+    symbols: [Slider, DatePicker, TextField]
+---
+
+## Overview
+
+A `Stepper` raises and lowers a value by a fixed step. Give it the `State`, the least value and the most.
+
+```cpp picture="Stepper" size="320x72" alt="The words Copies: 2 with two small arrows beside them."
+HStack(Center, 8, Text(std::format("Copies: {:.0f}", *copies)), Stepper(copies, 1, 99))
+```
+
+It does not show the value. Put it beside a text that does.
+
+Holding an arrow goes on stepping: after half a second, ten times a second. The up and down arrows of the keyboard step it too.
+
+### Choose the step, and what happens at the ends
+
+The step is 1 unless you give another. At an end the value stops; pass `true` last and it goes on from the other end, as the hour of a clock does.
+
+```cpp
+Stepper(hour, 0, 23, 1, true)
+```

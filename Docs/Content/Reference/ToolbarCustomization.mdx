@@ -1,0 +1,31 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [.WindowToolbar]
+  - title: Its items
+    symbols: [WindowToolbarItem, ToolbarSymbolItem, ToolbarMenuItem]
+---
+
+## Overview
+
+Some people use a button all day that others never touch. With a `ToolbarCustomization` they choose what is in the toolbar themselves:
+
+```cpp
+struct MailPage {
+    State<std::vector<std::string>> shown = std::vector<std::string>{"reply", "trash"};
+    std::function<void()> reply, trash, print;
+
+    Element body() {
+        return Text("No message selected")
+            .WindowToolbar({.allowed = {ToolbarSymbolItem("arrowshape.turn.up.left"_symbol, reply, false, "Reply").Id("reply"),
+                                        ToolbarSymbolItem("trash"_symbol, trash, false, "Move to Trash").Id("trash"),
+                                        ToolbarSymbolItem("printer"_symbol, print, false, "Print").Id("print")},
+                            .standard = {"reply", "trash"},
+                            .shown = shown});
+    }
+};
+```
+
+A press of the other button on the toolbar’s items opens a menu with Customize Toolbar…, which shows a sheet with every item in `allowed`. They are dragged into the toolbar and out of it. `standard` is what a person goes back to.
+
+Each item needs an `Id`. Keep the ids in `shown` with the program’s preferences.

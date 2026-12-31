@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [.Alert]
+  - title: What it is for
+    symbols: [AlertButtonRole]
+---
+
+## Overview
+
+A button of an alert has a title, an action and a role. The alert closes when it is pressed, so a button that only closes it needs no action:
+
+```cpp
+struct SignOutView {
+    State<bool> asked = false;
+    std::function<void()> leave;
+
+    Element body() {
+        return PushButton("Sign Out…", [*this] { asked = true; })
+            .Alert("Sign out of this computer?", asked,
+                   {{.title = "Sign Out", .action = leave},
+                    {.title = "Cancel", .role = AlertButtonRole::Cancel}});
+    }
+};
+```
+
+The first button is the one Return presses, unless its role says otherwise. One that destroys is red, and is never pressed by Return.

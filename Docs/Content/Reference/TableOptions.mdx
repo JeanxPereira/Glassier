@@ -1,0 +1,34 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [Table]
+  - title: What the options speak of
+    symbols: [TableSort, TableCell, TableRow]
+---
+
+## Overview
+
+Name only the options you set. This table keeps its selection in a state and does something when a row is pressed twice:
+
+```cpp
+struct DownloadsView {
+    State<std::set<std::string>> chosen = std::set<std::string>{"letter"};
+    std::function<void(const std::string&)> open;
+
+    Element body() {
+        return Table({{"Name", 160}, {"Size", 80}},
+                     std::vector<TableRow>{{.cells = {"Letter", "48 KB"}, .id = "letter"},
+                                           {.cells = {"Photo", "2.4 MB"}, .id = "photo"}},
+                     {.selection = chosen, .activate = open});
+    }
+};
+```
+
+- `selection` has the `id` of each selected row. Without it the table keeps the selection to itself.
+- `allowsMultipleSelection` is true unless you say otherwise.
+- `selectable` says whether a row may be selected.
+- `activate` runs when a row is pressed twice.
+- `expand` runs when the triangle of a row is pressed. See `TableRow`.
+- `sort` is the order the reader has asked for. See `TableSort`.
+- `cell` gives a view for a cell. See `TableCell`.
+- `customization` lets the reader move and hide columns. See `TableCustomization`.

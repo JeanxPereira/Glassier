@@ -1,0 +1,31 @@
+---
+context: |
+  State<int> page = 1;
+topics:
+  - title: The focus
+    symbols: [.Focusable, .Focused]
+---
+
+## Overview
+
+```cpp
+Text(std::format("Page {}", *page)).Padding(12)
+    .Focusable()
+    .OnKeyPress(Key::Right, [*this] { return page += 1, true; })
+```
+
+The action is called when the key is pressed, and again while it is held. Return `true` when you used the key. A key you return `false` for goes on to the views around, and then to the window.
+
+Put the modifier outside `Focusable`, or around any view with a control in it. The control that has the focus is asked first, so a text field keeps the keys it edits with.
+
+The other form is told every key, with what was held along with it:
+
+```cpp
+Text(std::format("Page {}", *page)).Padding(12)
+    .Focusable()
+    .OnKeyPress([*this](const KeyPress& press) {
+        if (press.key != Key::Right && press.key != Key::Left) return false;
+        page += (press.key == Key::Right ? 1 : -1) * (press.modifiers.shift ? 10 : 1);
+        return true;
+    })
+```

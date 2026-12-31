@@ -1,0 +1,33 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [TableOptions, TableColumn, Table]
+---
+
+## Overview
+
+A table does not order your rows. It shows what the order is and tells you when the reader asks for another by a click on a header. Give the
+columns a `sort`, keep the order in a state, and give the rows in that order:
+
+```cpp picture="TableSort" size="360x150" alt="A table of three cities in the order of their names. The header Name has a small arrow."
+struct SortedView {
+    State<std::vector<TableSort>> order = std::vector<TableSort>{{"name"}};
+
+    Element body() {
+        std::vector<TableRow> rows = {{.cells = {"Lisbon", "17°"}, .id = "lisbon"},
+                                      {.cells = {"Kyoto", "9°"}, .id = "kyoto"},
+                                      {.cells = {"Quito", "14°"}, .id = "quito"}};
+        const TableSort first = order->front();
+        const std::size_t column = first.key == "name" ? 0 : 1;
+        std::ranges::sort(rows, [&](const TableRow& a, const TableRow& b) {
+            return first.ascending ? a.cells[column] < b.cells[column] : b.cells[column] < a.cells[column];
+        });
+        return Table({{"Name", 180, "name"}, {"Temperature", 120, "temperature"}}, std::move(rows),
+                     {.sort = order})
+            .Frame({.width = 320, .height = 130});
+    }
+};
+```
+
+The first of the list is the header that was clicked last, and the others decide between rows that are the same by it. A second click on the same header turns
+the order around.

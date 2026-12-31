@@ -1,0 +1,26 @@
+---
+topics:
+  - title: The movement
+    symbols: [KeyframeTrack]
+  - title: On a view
+    symbols: [KeyframeAnimator]
+---
+
+## Overview
+
+A timeline is the same movement that `KeyframeAnimator` runs, without a clock: ask it for the value at a time of your own, such as how far a page has scrolled or a slider has gone.
+
+```cpp
+struct ScrubView {
+    State<double> time = 0.0;
+
+    Element body() {
+        const KeyframeTimeline<double> path(0.0, {KeyframeTrack<double>({CubicKeyframe(120, 0.6), CubicKeyframe(40, 0.4)})});
+        return VStack(Leading, 16,
+                      Shape(ShapeKind::Circle, Color{0.0f, 0.48f, 1.0f, 1.0f}).Frame({.width = 24, .height = 24}).Offset(path.Value(*time), 0),
+                      Slider(time).Frame({.width = 160}));
+    }
+};
+```
+
+`Duration()` is the one of the longest track. Before the start the value is the first one, and after the end the last.

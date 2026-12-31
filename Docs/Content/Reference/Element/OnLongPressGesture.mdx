@@ -1,0 +1,21 @@
+---
+context: |
+  State<bool> held = false, done = false;
+topics:
+  - title: Gestures
+    symbols: [LongPressGesture, .Gesture]
+---
+
+## Overview
+
+The action runs once the press has lasted half a second and has not moved more than 10 points. Both may be others:
+
+```cpp
+Text(*done ? "Erased" : *held ? "Keep holding…" : "Hold to erase")
+    .Padding(12)
+    .ContentShape()
+    .OnLongPressGesture([*this] { done = true; }, {.minimumDuration = 1.5},
+                        [*this](bool now) { held = now; })
+```
+
+The last argument is told when the press begins and when it ends, however it ends. Use it to show that something is about to happen.

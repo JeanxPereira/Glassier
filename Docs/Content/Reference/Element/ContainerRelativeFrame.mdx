@@ -1,0 +1,24 @@
+---
+topics:
+  - title: Containers
+    symbols: [ScrollContainer, LazyHStack]
+---
+
+## Overview
+
+The container is the scroll view around the view, or the window where there is none. Without options the view is as wide as it.
+
+To show a few views at a time in a row that scrolls, say how many there are to a width, and how far apart:
+
+```cpp picture="ElementContainerRelativeFrame" size="360x100" alt="A row of boxes that scrolls, with three of them in sight."
+ScrollContainer{
+    {.horizontal = true, .vertical = false},
+    LazyHStack({.spacing = 10}, {ForEach(12, [](std::size_t i) {
+        return GroupBox({Text(std::to_string(i + 1)).Frame({.minWidth = 0, .maxWidth = 2000})})
+            .ContainerRelativeFrame({.count = 3, .spacing = 10});
+    })})}
+```
+
+- `span` makes a view as long as several of those parts and the room between them.
+- `horizontal` and `vertical` say which sides are measured by the container.
+- `length` takes the container’s length and answers the view’s, for any other rule.

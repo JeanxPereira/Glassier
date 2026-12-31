@@ -1,0 +1,17 @@
+---
+topics:
+  - title: The program’s
+    symbols: [ProgramKeyBindings, ChangeKeyBindings]
+  - title: Its commands
+    symbols: [KeyCommand, KeyboardShortcut]
+---
+
+## Overview
+
+`Of` answers the shortcut a command has now: the person’s, or the one it comes with.
+
+```cpp
+Text(ProgramKeyBindings().Get().Of("note.find") ? "Find has a shortcut" : "Find has none")
+```
+
+`TakenBy` finds another command with the same shortcut. `Set` gives a command a shortcut or takes it away, `Reset` gives back the one it came with, and `ResetAll` does so for every command.

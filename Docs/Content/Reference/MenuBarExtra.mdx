@@ -1,0 +1,39 @@
+---
+topics:
+  - title: Running it
+    symbols: [RunApp, ProgramOptions, Terminate]
+  - title: What it opens
+    symbols: [MenuItem, OpenWindowKey]
+---
+
+## Overview
+
+A `MenuBarExtra` keeps a program at hand while it has no window. Its picture stands among the others at the end of the taskbar on Windows, and in the desktop’s own bar on Linux.
+
+```cpp
+#include <GlassierApp/Application.h>
+
+using namespace Glassier::UI;
+
+struct VolumePanel {
+    State<double> volume = 0.5;
+
+    Element body() { return Slider(volume).Frame({.width = 200}).Padding(16); }
+};
+
+int main(int argc, char** argv) {
+    Glassier::App::MenuBarExtra volume;
+    volume.title = "Volume";
+    volume.symbol = "speaker.wave.2"_symbol;
+    volume.content = [] { return Element(VolumePanel{}); };
+    return Glassier::App::RunApp(argc, argv, {.program = "Volume", .extras = {volume}}, {});
+}
+```
+
+`content` opens a small window of glass. Give `menu` in its place for a list of commands. The menu is made each time it opens, so its items can say what is so at that moment.
+
+`title` is what the bar says when the pointer rests over the picture.
+
+<Aside kind="tip">
+A program with an extra has no window whose closing would end it. Give its menu or its panel a Quit that calls `Terminate`.
+</Aside>

@@ -1,0 +1,35 @@
+---
+topics:
+  - title: Dragging and dropping
+    symbols: [.Draggable, .DropsOf, .DropDestination, .OnDrop]
+---
+
+## Overview
+
+A `Transfer` is what the pointer carries from one place to another: a text, the paths of some files, a value of your own, or more than one of them. Each place takes what
+it can use.
+
+```cpp
+struct NameCard {
+    struct Person {
+        std::string name, mail;
+    };
+    Person person{"Ana", "ana@example.com"};
+
+    Element body() {
+        return Text(person.name).Padding(12).Draggable([person = person] {
+            return Transfer{.text = person.mail, .value = person};
+        });
+    }
+};
+```
+
+Dropped on another program this card is a text. On a view of the same program that takes a `Person`, it is the person.
+
+`text` and `files` may go to other programs. `value` never leaves yours.
+
+### Know how a drag ended
+
+`ended` is called in the program that began the drag, with whether it was let go of or given up. A picture that nobody takes slides back to where it came from. Set `slidesBack` to false when letting go anywhere means something, as with an item that is dragged out to be removed.
+
+Views whose transfers share a `group` are carried in one picture.

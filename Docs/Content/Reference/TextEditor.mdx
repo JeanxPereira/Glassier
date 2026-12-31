@@ -1,0 +1,35 @@
+---
+context: |
+  State<std::string> notes = std::string("Buy the tickets before Friday.\n\nThe train leaves from platform 4 and takes a little over two hours.");
+topics:
+  - title: Other fields
+    symbols: [TextField, PlainTextField]
+  - title: Text that is only read
+    symbols: [Text]
+---
+
+## Overview
+
+A `TextEditor` edits a text of many lines. It breaks the lines at its width and scrolls when there are more than it has room for.
+
+```cpp picture="TextEditor" size="360x130" alt="An editor with two short paragraphs, on a white background with round corners."
+TextEditor(notes).Frame({.width = 300, .height = 90}).Clipped(6)
+```
+
+It fills the room it is offered. Return begins a new paragraph, and Tab writes a tab.
+
+### Put it on your own background
+
+Without its background the text stands on whatever is behind it:
+
+```cpp
+TextEditor(notes, {.pointSize = 15, .background = false})
+```
+
+### Edit a text with looks
+
+Give it a state with an `AttributedString`. The person makes words bold, slanted or underlined with the keys, and `AttributedTextSelection` lets your own buttons do it.
+
+### Find in it
+
+Control with F opens a bar that finds, and Control with H one that replaces too. See `FindNavigator`.

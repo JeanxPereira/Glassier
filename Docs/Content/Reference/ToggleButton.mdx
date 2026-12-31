@@ -1,0 +1,18 @@
+---
+context: |
+  State<bool> bold = true;
+  State<bool> wrap = false;
+topics:
+  - title: Other ways to turn something on
+    symbols: [Checkbox, Switch, ControlGroup]
+---
+
+## Overview
+
+A `ToggleButton` stays pressed while its value is on. Use it where a row of buttons needs one that keeps its state:
+
+```cpp picture="ToggleButton" size="320x72" alt="Two buttons: Bold, which is darker because it is on, and Wrap Lines, which is off."
+HStack(Center, 10, ToggleButton("Bold", bold), ToggleButton("Wrap Lines", wrap))
+```
+
+Give a symbol as the second argument to have it before the title, or alone when the title is empty.

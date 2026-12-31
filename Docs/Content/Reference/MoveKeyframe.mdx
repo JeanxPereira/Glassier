@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [KeyframeTrack, KeyframeAnimator]
+  - title: Other keyframes
+    symbols: [LinearKeyframe, CubicKeyframe, SpringKeyframe]
+---
+
+## Overview
+
+Puts the value there at once, and takes no time. Use it to start a motion from another place than where the view rests:
+
+```cpp
+KeyframeAnimator(
+    0.0, [](double x) { return SymbolImage("circle.fill"_symbol, 20).Offset(x, 0); },
+    {KeyframeTrack<double>({MoveKeyframe(-200), SpringKeyframe(0)})})
+```

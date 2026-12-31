@@ -1,0 +1,21 @@
+---
+topics:
+  - title: The choice
+    symbols: [ContentMode]
+---
+
+## Overview
+
+The view is as large as it can be with all of it inside its room. Its proportions are those of its ideal size, so give it one:
+
+```cpp picture="ElementScaledToFit" size="320x130" alt="A wide orange capsule, whole, in the middle of a grey square."
+Shape(ShapeKind::Capsule, Color{1.0f, 0.58f, 0.0f, 1.0f})
+    .Frame({.idealWidth = 160, .idealHeight = 90})
+    .ScaledToFit()
+    .Frame(100, 100)
+    .Background(Shape(ShapeKind::Rectangle, Color{0.5f, 0.5f, 0.5f, 0.2f}))
+```
+
+<Aside kind="note">
+A `Picture` has no size of its own. Give its proportions with `AspectRatio`, from the width and the height of its image.
+</Aside>

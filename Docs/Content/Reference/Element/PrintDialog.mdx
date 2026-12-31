@@ -1,0 +1,26 @@
+---
+topics:
+  - title: What is printed
+    symbols: [PrintDocument]
+---
+
+## Overview
+
+Set the value to open the system’s print dialog. The pages are views, made for the paper that was chosen:
+
+```cpp
+struct Letter {
+    State<bool> printing = false;
+
+    Element body() {
+        return PushButton("Print…", [*this] { printing = true; })
+            .PrintDialog(printing, {.title = "Letter", .pages = [](Size page) {
+                             std::vector<Element> pages;
+                             pages.push_back(Text("Dear Ana,").Frame({.width = page.width, .height = page.height, .alignment = Alignment::TopLeading()}));
+                             return pages;
+                         }});
+    }
+};
+```
+
+They are printed in light colours whatever the window has.

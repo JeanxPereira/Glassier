@@ -1,0 +1,29 @@
+---
+topics:
+  - title: State
+    symbols: [State, Binding]
+---
+
+## Overview
+
+Give the value to watch. The action is told the old one and the new one, or nothing if it takes no arguments:
+
+```cpp
+struct VolumeView {
+    State<double> volume = 0.5;
+    State<std::string> told = std::string("Not changed yet");
+
+    Element body() {
+        return VStack(Leading, 10, Slider(volume).Frame({.width = 180}), Text(*told))
+            .OnChange(*volume, [*this](double from, double to) {
+                told = to > from ? std::string("Louder") : std::string("Quieter");
+            });
+    }
+};
+```
+
+With `true` at the end the action runs for the first value too, told twice the same.
+
+<Aside kind="note">
+Do not use it to keep one value in step with another. Work the second out of the first where it is shown.
+</Aside>

@@ -1,0 +1,18 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [LevelIndicator, LevelIndicatorStyle]
+---
+
+## Overview
+
+The range goes from `minimum`, 0, to `maximum`: 100 for a bar, 5 for segments and stars, unless you say another.
+
+With `tiered` each part has the colour of its own level instead of the whole having the value's:
+
+```cpp picture="LevelIndicatorTiered" size="320x90" alt="A row of ten segments, the first ones green, two yellow and one red, over eleven marks."
+LevelIndicator(9, {.style = LevelIndicatorStyle::Discrete, .maximum = 10.0, .warning = 7, .critical = 9, .tiered = true, .ticks = 11, .majorTicks = 3})
+    .Frame({.width = 240})
+```
+
+`ticks` are the marks under a bar, `majorTicks` how many of them are longer. `color` takes the place of the green, and of the grey of the stars.

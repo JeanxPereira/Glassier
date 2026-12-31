@@ -1,0 +1,25 @@
+---
+topics:
+  - title: With a measure
+    symbols: [ProgressBar]
+---
+
+## Overview
+
+A `Spinner` turns for as long as it is on the screen, to say that a task is running. Put it in the view while the task runs and leave it out after.
+
+```cpp picture="Spinner" size="320x72" alt="A small wheel of lines beside the words Looking for devices."
+HStack(Center, 8, Spinner().ControlSize(Small), Text("Looking for devices…"))
+```
+
+### Choose a size
+
+It is 32 points across, 16 when `Small` and 10 when `Mini`.
+
+```cpp picture="SpinnerSizes" size="320x80" alt="Three wheels: a large one, one of half its size and a very small one."
+HStack(Center, 20, Spinner(), Spinner().ControlSize(Small), Spinner().ControlSize(Mini))
+```
+
+<Aside kind="tip">
+When you know how much of the task is done, show it with a `ProgressBar`.
+</Aside>

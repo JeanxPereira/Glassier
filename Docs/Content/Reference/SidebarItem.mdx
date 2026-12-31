@@ -1,0 +1,23 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [SidebarSection, SidebarList]
+---
+
+## Overview
+
+An item is an `id`, a title and the name of a symbol. The `id` is what the list’s selection has while the item is chosen, so no two in a list may have the same,
+in whatever section they are.
+
+```cpp
+struct OneItem {
+    State<std::string> place = std::string("downloads");
+
+    Element body() {
+        return SidebarList({{.items = {SidebarItem{.id = "downloads",
+                                                   .title = "Downloads",
+                                                   .symbol = "arrow.down.circle"_symbol}}}},
+                           place);
+    }
+};
+```

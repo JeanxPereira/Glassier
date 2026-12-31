@@ -1,0 +1,16 @@
+---
+topics:
+  - title: Text
+    symbols: [Text, TextAlignment]
+---
+
+## Overview
+
+The lines of a `Text` begin at the same side unless you say otherwise:
+
+```cpp picture="ElementMultilineTextAlignment" size="320x120" alt="Three lines of different widths, each in the middle of the widest one."
+Text("Your order is on its way.\nIt arrives on Friday,\nbefore noon.")
+    .MultilineTextAlignment(TextAlignment::Center)
+```
+
+It only moves the lines beside each other. To move the whole text in a larger place, give its frame an alignment.

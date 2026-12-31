@@ -1,0 +1,17 @@
+---
+context: |
+  std::function<void()> list, grid, share;
+topics:
+  - title: Other items
+    symbols: [ToolbarSymbolItem, ToolbarTitle]
+---
+
+## Overview
+
+The items after this space go to the far end of their part of the toolbar:
+
+```cpp
+Text("Photos").WindowToolbar({ToolbarSymbolItem("list.bullet"_symbol, list, false),
+                              ToolbarFlexibleSpace(),
+                              ToolbarSymbolItem("square.and.arrow.up"_symbol, share, false)})
+```

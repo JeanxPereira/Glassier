@@ -1,0 +1,11 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [LayoutSpec, CustomLayout]
+---
+
+## Overview
+
+A child is asked how large it is in a room. Without a room, `SizeThatFits({})`, it answers the size it likes best. With 0 it answers its least size.
+
+`LayoutPriority` and `GetSpacing` are what the view says with its modifiers. `Trait` reads a value that the view was given with `.Trait<Key>`, for a rule that wants to know more of its children.

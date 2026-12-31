@@ -1,0 +1,24 @@
+---
+topics:
+  - title: The editor
+    symbols: [TextEditor]
+  - title: Without it
+    symbols: [.FindDisabled, .ReplaceDisabled]
+  - title: Finding by yourself
+    symbols: [FindIn]
+---
+
+## Overview
+
+Every `TextEditor` has a find bar. Control with F opens it, and Control with H opens it with the row that replaces. Bind it to a value to open it from a button too:
+
+```cpp
+struct Editor {
+    State<std::string> text = std::string("One line, and another line.");
+    State<bool> finding = false;
+
+    Element body() {
+        return VStack(Leading, 8, PushButton("Find…", [*this] { finding = true; }), TextEditor(text).FindNavigator(finding));
+    }
+};
+```

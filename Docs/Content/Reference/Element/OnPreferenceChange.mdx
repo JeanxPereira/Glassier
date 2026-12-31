@@ -1,0 +1,32 @@
+---
+topics:
+  - title: Going up
+    symbols: [.Preference, .TransformPreference]
+---
+
+## Overview
+
+The action is told the value after the views were placed, the first time and each time it is another. It usually keeps it in a `State`:
+
+```cpp
+struct ReadyKey {
+    using Value = bool;
+    static Value DefaultValue() { return false; }
+    static void Reduce(Value& any, const Value& next) { any = any || next; }
+};
+
+struct FormView {
+    State<bool> ready = false;
+
+    Element body() {
+        return VStack(Leading, 10,
+                      Text("All is filled in.").Preference<ReadyKey>(true),
+                      PushButton("Send").Disabled(!*ready))
+            .OnPreferenceChange<ReadyKey>([*this](bool now) { ready = now; });
+    }
+};
+```
+
+<Aside kind="important">
+A change made here describes the view again. Do not let it change the preference in turn. After two rounds the value waits for the next update.
+</Aside>

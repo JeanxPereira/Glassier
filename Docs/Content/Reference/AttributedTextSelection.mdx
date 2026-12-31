@@ -1,0 +1,35 @@
+---
+topics:
+  - title: The text
+    symbols: [AttributedString, TextEditor]
+  - title: The looks
+    symbols: [TextTrait, HasTrait, SetTrait]
+---
+
+## Overview
+
+A `TextEditor` of an `AttributedString` tells what is selected through its options. With it a button can show the looks of what is selected, and change them:
+
+```cpp
+struct NoteEditor {
+    State<AttributedString> note = AttributedString("Buy bread and milk.");
+    State<AttributedTextSelection> selection = AttributedTextSelection();
+
+    void Turn(TextTrait trait) const {
+        AttributedString text = *note;
+        AttributedTextSelection now = *selection;
+        const bool on = !HasTrait(now.TypingAttributes(text), trait);
+        now.Transform(text, [&](TextAttributes& look) { SetTrait(look, trait, on); });
+        note = text;
+        selection = now;
+    }
+
+    Element body() {
+        return VStack(Leading, 8,
+                      PushButton("Bold", [*this] { Turn(TextTrait::Bold); }),
+                      TextEditor(note, {.selection = selection}));
+    }
+};
+```
+
+With nothing selected, `Transform` changes how the next letters typed will look.

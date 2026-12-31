@@ -1,0 +1,17 @@
+---
+topics:
+  - title: Change them
+    symbols: [SetKeyboardSettings]
+  - title: What they have
+    symbols: [ModifierKey, ShortcutStyle]
+---
+
+## Overview
+
+`command` is the key that stands for `Command`, and `style` is how shortcuts are written. They are the person’s, for every program over Glassier: `KeyBindingsForm` shows both.
+
+```cpp
+PushButton("Use Alt", [] { SetKeyboardSettings({.command = ModifierKey::Option, .style = ShortcutStyle::Words}); })
+```
+
+The key that `Command` is taken from does what the other one did. With Alt as `Command`, Ctrl is `Option`.

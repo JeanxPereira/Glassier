@@ -1,0 +1,23 @@
+---
+context: |
+  std::function<void()> back = [] {}, forward = [] {};
+  State<bool> bold = true;
+  State<bool> italic = false;
+topics:
+  - title: Its parts
+    symbols: [ControlGroupItem]
+  - title: One of several
+    symbols: [SegmentedControl]
+---
+
+## Overview
+
+A `ControlGroup` joins buttons that belong together. Each part does something, stays on or opens a menu:
+
+```cpp picture="ControlGroup" size="320x72" alt="Two joined pairs of symbols: arrows back and forward, and a B that is on beside an I."
+HStack(Center, 14,
+       ControlGroup({{.symbol = "chevron.backward"_symbol, .action = back}, {.symbol = "chevron.forward"_symbol, .action = forward}}),
+       ControlGroup({{.symbol = "bold"_symbol, .on = bold}, {.symbol = "italic"_symbol, .on = italic}}))
+```
+
+To choose one of several, use a `SegmentedControl`.

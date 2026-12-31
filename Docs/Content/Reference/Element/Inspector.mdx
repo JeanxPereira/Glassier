@@ -1,0 +1,23 @@
+---
+context: |
+  State<bool> shown = true;
+topics:
+  - title: Columns
+    symbols: [NavigationSplitView, HSplitView]
+  - title: Other ways to present
+    symbols: [.Popover, .Sheet]
+---
+
+## Overview
+
+The column shows while the binding is `true`, on its own glass and as tall as the view. The view makes room for it:
+
+```cpp picture="Inspector" size="480x180" alt="The name of a file in the middle of a page, and a column beside it with its size and its date."
+Text("Report.pdf").Inspector(shown, VStack(Leading, 6, Text("2.4 MB"), Text("Changed yesterday")).Padding(16), 180)
+```
+
+Without a width the column is 270 points wide. It slides in and out at the trailing side, and keeps its width while it does.
+
+<Aside kind="note">
+A window with a sidebar has its inspector in the `NavigationSplitView`, where it reaches the top of the window and has its own part of the toolbar.
+</Aside>

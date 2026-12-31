@@ -1,0 +1,47 @@
+---
+topics:
+  - title: Opening a page
+    symbols: [NavigationLink, Destination, NavigationPath, NavigationKey]
+  - title: The page’s title and buttons
+    symbols: [.NavigationTitle, .WindowToolbar]
+  - title: Other ways to go around
+    symbols: [NavigationSplitView, TabView]
+---
+
+## Overview
+
+A `NavigationStack` shows one page at a time. A link opens another over it, and a button in the toolbar goes back. Say what the first page is, and which page
+each type of value opens:
+
+```cpp
+struct Album {
+    std::string name;
+    bool operator==(const Album&) const = default;
+};
+
+struct AlbumPage {
+    Album album;
+    Element body() { return Text(album.name, 22).NavigationTitle(album.name); }
+};
+
+struct LibraryView {
+    Element body() {
+        return NavigationStack{
+            .root = VStack(Leading, 8,
+                           NavigationLink("Harbour", Album{"Harbour"}),
+                           NavigationLink("Winter", Album{"Winter"}))
+                        .NavigationTitle("Library"),
+            .destinations = {Destination<Album>([](const Album& album) { return AlbumPage{album}; })}};
+    }
+};
+```
+
+A page keeps its state while another is over it.
+
+### Go to a page from your code
+
+Give the stack a `path`, a state with the values of the pages that are open. See `NavigationPath`.
+
+### Use one in a sheet
+
+A sheet has no title bar. A stack in it draws the title of the page itself, with a button that goes back.

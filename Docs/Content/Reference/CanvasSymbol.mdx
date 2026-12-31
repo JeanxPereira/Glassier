@@ -1,0 +1,20 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [GraphicsContext, Canvas]
+  - title: A symbol in a view of its own
+    symbols: [SymbolImage]
+---
+
+## Overview
+
+Name what is not as it is by default: 13 points, in the colour of the labels, with its middle at the point it is drawn at.
+
+```cpp picture="CanvasSymbol" size="360x90" alt="Five stars, three of them yellow and two grey."
+Canvas([](GraphicsContext& context, Size size) {
+    for (int i = 0; i < 5; ++i) {
+        const Color color = i < 3 ? Color{1.0f, 0.8f, 0.0f, 1.0f} : Color{0.56f, 0.56f, 0.58f, 0.4f};
+        context.DrawSymbol("star.fill"_symbol, {15.0 + 30 * i, size.height / 2}, {.pointSize = 20, .color = color});
+    }
+}).Frame(150, 30)
+```

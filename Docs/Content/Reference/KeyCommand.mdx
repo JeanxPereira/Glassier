@@ -1,0 +1,30 @@
+---
+topics:
+  - title: Make them known
+    symbols: [UseKeyCommands]
+  - title: Use one
+    symbols: [.KeyCommand, .OnKeyCommand, MenuItem]
+  - title: Let the person change them
+    symbols: [KeyBindingsForm, KeyBindings]
+---
+
+## Overview
+
+A command has a name for your code, a title for the person, a group, and the shortcut it comes with. Tell the program its commands before the first window:
+
+```cpp
+#include <GlassierApp/ViewWindow.h>
+
+int main(int argc, char** argv) {
+    UseKeyCommands("Notes", {{"note.new", "New Note", "Notes", {{Key::N}}}, {"note.find", "Find", "Notes", {{Key::F}}}});
+    return Glassier::App::RunView(argc, argv, {.body = {480, 320}}, Text("Notes"));
+}
+```
+
+A button, a menu’s item and an action ask for the shortcut by the command’s name. When the person changes it, it changes in all of them:
+
+```cpp
+PushButton("New", [] {}).KeyCommand("note.new")
+```
+
+A command may come without a shortcut. The person can then give it one.

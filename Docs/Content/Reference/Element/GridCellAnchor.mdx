@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Grids
+    symbols: [Grid, UnitPoint]
+---
+
+## Overview
+
+The cells of a `Grid` stand where the grid’s alignment puts them. The anchor is for one cell alone:
+
+```cpp picture="ElementGridCellAnchor" size="320x120" alt="Two rows of a grid. A short word stands at the right of the room a longer one makes."
+Grid({.alignment = Alignment::Leading(), .horizontalSpacing = 20, .verticalSpacing = 8},
+     GridRow(Text("A long description"), Text("One")),
+     GridRow(Text("Short").GridCellAnchor(UnitPoint::Trailing()), Text("Two")))
+```

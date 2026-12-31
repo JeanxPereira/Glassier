@@ -1,0 +1,22 @@
+---
+topics:
+  - title: What it takes
+    symbols: [KeyCommand]
+  - title: What it fills
+    symbols: [ProgramKeyBindings]
+---
+
+## Overview
+
+```cpp
+#include <GlassierApp/ViewWindow.h>
+
+int main(int argc, char** argv) {
+    UseKeyCommands("Notes", {{"note.new", "New Note", "Notes", {{Key::N}}}});
+    return Glassier::App::RunView(argc, argv, {.body = {480, 320}}, Text("Notes").OnKeyCommand("note.new", [] {}));
+}
+```
+
+The first argument is the program’s name in the preferences. What the person chose is kept there, and is read back the next time the program opens.
+
+A program of several windows gives its commands to `ProgramOptions::keyCommands` instead.

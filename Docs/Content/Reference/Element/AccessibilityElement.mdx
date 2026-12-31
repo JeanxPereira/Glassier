@@ -1,0 +1,19 @@
+---
+topics:
+  - title: The choices
+    symbols: [AccessibilityChildren]
+  - title: What it is called
+    symbols: [.AccessibilityLabel, .AccessibilityValue]
+---
+
+## Overview
+
+A row of small texts is easier to follow as one thing. `Combine` makes its element of what the views inside say:
+
+```cpp
+HStack(Center, 8, Text("Kyoto"), Text("18°")).AccessibilityElement(AccessibilityChildren::Combine)
+```
+
+- `Ignore`, the choice without an argument, hides the views inside. Give the element a label.
+- `Contain` keeps them, in an element that holds them.
+- `Combine` makes one of them all.

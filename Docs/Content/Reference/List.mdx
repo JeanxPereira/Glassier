@@ -1,0 +1,112 @@
+---
+topics:
+  - title: Its look
+    symbols: [ListStyle, .ListRowInsets, .ListRowSeparator, .ListRowSeparatorTint]
+  - title: Its rows
+    symbols: [ForEach, Move, OutlineItems, OutlineItem]
+  - title: Other lists
+    symbols: [Table, SidebarList, LazyVStack]
+---
+
+## Overview
+
+A `List` is a column of rows that scrolls. The rows are views of any height. Give it a `ForEach` with your data, how to know each element, and how to
+draw it:
+
+```cpp picture="List" size="360x200" alt="A list of three cities, each with a line in grey under its name. The second is selected."
+struct CitiesView {
+    struct City {
+        std::string name, country;
+    };
+    std::vector<City> cities = {{"Kyoto", "Japan"}, {"Lisbon", "Portugal"}, {"Quito", "Ecuador"}};
+    State<std::optional<std::string>> chosen = std::optional<std::string>("Lisbon");
+
+    Element body() {
+        auto name = [](const City& city) { return city.name; };
+        auto row = [](const City& city) {
+            return VStack(Leading, 2,
+                          Text(city.name),
+                          Text(city.country, 11, HierarchicalLevel::Secondary));
+        };
+        return List({ForEach(cities, name, row)}, Binding(chosen))
+            .Frame({.width = 300, .height = 170});
+    }
+};
+```
+
+It makes only the rows in sight, so it may have many thousands.
+
+### Let the reader select
+
+A selection is the names of the rows, as your `ForEach` gives them. Over an optional string one row is selected at most, as above. For several, give a
+set in the options:
+
+```cpp
+struct FilesView {
+    std::vector<std::string> files = {"Budget", "Letter", "Notes"};
+    State<std::set<std::string>> chosen = std::set<std::string>();
+
+    Element body() {
+        auto self = [](const std::string& file) { return file; };
+        return List({ForEach(files, self, [](const std::string& file) { return Text(file); })},
+                    {.selection = chosen});
+    }
+};
+```
+
+Without a selection the rows cannot be chosen.
+
+### Answer to the reader
+
+- `activate` runs with the name of a row that is pressed twice.
+- `remove` runs with the names of the selected rows when Delete is pressed. Take them out of your data there.
+- `selectable` says which rows may be selected.
+
+### Divide it in sections
+
+Give a `ForEach` a header with `Section`. It stays in sight while its rows go by:
+
+```cpp picture="ListSections" size="360x210" alt="A list in two parts, Fruit and Bread, each with its title over its rows."
+struct ShoppingView {
+    std::vector<std::string> fruit = {"Apples", "Pears"}, bread = {"Rolls", "Rye"};
+
+    Element body() {
+        auto self = [](const std::string& each) { return each; };
+        auto row = [](const std::string& each) { return Text(each); };
+        auto title = [](const char* text) { return Text(text, 11, HierarchicalLevel::Secondary); };
+        return List({ForEach(fruit, self, row).Section(title("Fruit")),
+                     ForEach(bread, self, row).Section(title("Bread"))})
+            .Frame({.width = 300, .height = 190});
+    }
+};
+```
+
+### Let the reader put the rows in order
+
+Give the `ForEach` an action with `OnMove`. A row is then dragged to its new place, and a line shows where it will be. One of the selected rows takes
+the others with it. The action is told which rows and before which one, and `Move` does that to your data:
+
+```cpp
+struct TasksView {
+    State<std::vector<std::string>> tasks = std::vector<std::string>{"Write", "Read", "Walk"};
+
+    Element body() {
+        auto self = [](const std::string& task) { return task; };
+        auto row = [](const std::string& task) { return Text(task); };
+        return List({ForEach(*tasks, self, row).OnMove(
+            [*this](const std::vector<std::size_t>& from, std::size_t to) {
+                tasks.Update([&](std::vector<std::string>& all) { Move(all, from, to); });
+            })});
+    }
+};
+```
+
+A row stays in its section.
+
+### Open it in levels
+
+Give it `OutlineItems` in place of a `ForEach`. A row with others in it has a triangle, and the rows it opens are one level in.
+
+- Right opens the selected rows and Left closes them. Left on a row that is closed goes to the row it is in.
+- With Alt held, a row opens or closes with all that is inside it.
+- `expanded` is the set of the rows that are open. Without it, the list keeps the set itself.

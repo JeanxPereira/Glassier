@@ -1,0 +1,19 @@
+---
+context: |
+  State<int> scope = 0;
+topics:
+  - title: When they show
+    symbols: [SearchScopeActivation]
+  - title: The field
+    symbols: [EditedSearchField, .SearchSuggestions]
+---
+
+## Overview
+
+The scopes are a row of buttons under the toolbar, one of them on. The value is the number of that one:
+
+```cpp
+Text("No results").SearchScopes({"All Mailboxes", "Inbox"}, scope)
+```
+
+To have them only while something is searched for, give the activation and the text of the search too.

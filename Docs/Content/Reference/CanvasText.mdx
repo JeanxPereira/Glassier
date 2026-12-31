@@ -1,0 +1,22 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [GraphicsContext, Canvas]
+  - title: Text in a view of its own
+    symbols: [Text]
+---
+
+## Overview
+
+Name what is not as it is by default: 13 points, regular, in the colour of the labels, with its middle at the point it is drawn at.
+
+```cpp picture="CanvasText" size="360x110" alt="The number 42 in a large bold type, and km at the foot of it."
+Canvas([](GraphicsContext& context, Size size) {
+    const CanvasText large{.pointSize = 40, .bold = true, .anchor = UnitPoint::BottomLeading()};
+    const Size number = context.Measure("42", large);
+    context.Draw("42", {0, size.height}, large);
+    context.Draw("km", {number.width + 4, size.height - 8}, {.anchor = UnitPoint::BottomLeading()});
+}).Frame(80, 56)
+```
+
+A line of text on a canvas is as wide as it is: it does not break or end in an ellipsis. For a text that does, put a `Text` over the canvas in a `ZStack`.

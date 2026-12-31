@@ -1,0 +1,58 @@
+---
+context: |
+  std::function<void()> cancel, save;
+topics:
+  - title: Changing how a button looks
+    symbols: [Element]
+  - title: Other buttons
+    symbols: [ActionButton, PlainButton, ToggleButton, ComboButton, MenuButton, AlertButton]
+---
+
+## Overview
+
+A `PushButton` is the button of a dialog, a form or a settings page. Give it a title and what it does.
+
+```cpp picture="PushButton" size="320x72" alt="Two buttons side by side: Cancel in grey and Save in solid blue."
+HStack(Center, 10,
+       PushButton("Cancel", cancel),
+       PushButton("Save", save, true))
+```
+
+The third argument marks the main button, which is filled with the accent colour. Keep it to one in a view.
+
+The action runs when the pointer is let go over the button, or when the reader presses Space while the button has the keyboard.
+
+### Give it a symbol
+
+A symbol as the second argument stands before the title. Without a title it is alone, and the button needs a `Help` or a label for screen readers.
+
+```cpp picture="PushButtonSymbol" size="320x72" alt="A button with a plus and the words New Folder, and a button with a bin."
+HStack(Center, 10,
+       PushButton("New Folder", "plus"_symbol, save),
+       PushButton("", "trash"_symbol, cancel).Help("Move to Trash"))
+```
+
+### Choose a size
+
+```cpp picture="PushButtonSizes" size="400x80" alt="Five buttons from the smallest to the largest: Mini, Small, Regular, Large and Extra Large."
+HStack(Center, 10,
+       PushButton("Mini").ControlSize(Mini),
+       PushButton("Small").ControlSize(Small),
+       PushButton("Regular"),
+       PushButton("Large").ControlSize(Large),
+       PushButton("Extra Large").ControlSize(ExtraLarge))
+```
+
+`ControlSize` on a container reaches every control inside.
+
+### Turn it off
+
+`Disabled` dims the button and stops its action.
+
+```cpp picture="PushButtonDisabled" size="320x72" alt="A dimmed button that says Save."
+PushButton("Save", save).Disabled()
+```
+
+<Aside kind="tip">
+For a button of glass over a picture or in a toolbar, use `ActionButton`.
+</Aside>

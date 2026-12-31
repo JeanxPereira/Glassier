@@ -1,0 +1,45 @@
+---
+topics:
+  - title: Other ways to arrange views
+    symbols: [HStack, ZStack, Grid, LazyVStack]
+  - title: Filling and dividing a stack
+    symbols: [Spacer, Divider, ForEach]
+---
+
+## Overview
+
+A `VStack` puts its children one under another. Give it how they line up, the space between them, and the children.
+
+```cpp picture="VStack" size="320x120" alt="Three lines of text, one under another, lined up at their leading edge."
+VStack(Leading, 6,
+       Text("Kyoto", 22),
+       Text("Partly cloudy"),
+       Text("High 18°, low 9°"))
+```
+
+The stack is as wide as its widest child and as tall as all of them with the space between.
+
+### Line the children up
+
+The first argument is `Leading`, `Center` or `Trailing`. It moves the children across the stack, not the stack in the window.
+
+### Let the views choose the space
+
+Leave the spacing out and each pair of neighbours is as far apart as the two views ask for, 8 points when they ask for nothing. Name the
+options you do set:
+
+```cpp picture="VStackOwnSpace" size="320x120" alt="Two checkboxes and a button under them, lined up at their leading edge."
+VStack({.alignment = Leading},
+       Checkbox("Show hidden files", false),
+       Checkbox("Show file extensions", true),
+       PushButton("Restore Defaults"))
+```
+
+### Share a height
+
+A stack asks its least flexible children first and gives the others what is left. Raise a child’s `LayoutPriority` to have it asked before the
+rest, or put a `Spacer` where the extra room is to go.
+
+<Aside kind="tip">
+A stack makes all of its children at once. For a long list in a scroll view use `LazyVStack`, which makes only the rows in sight.
+</Aside>

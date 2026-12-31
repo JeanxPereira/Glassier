@@ -1,0 +1,15 @@
+---
+topics:
+  - title: What it takes
+    symbols: [KeyboardSettings]
+---
+
+## Overview
+
+```cpp
+PushButton("Use Ctrl", [] { SetKeyboardSettings({.command = ModifierKey::Control, .style = ShortcutStyle::Symbols}); })
+```
+
+The programs that are running follow the change at once.
+
+> Windows keeps some shortcuts of the Windows key for itself, such as Windows+L. With `ModifierKey::System` those do not reach a program.

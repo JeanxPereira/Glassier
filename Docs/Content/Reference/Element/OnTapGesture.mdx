@@ -1,0 +1,36 @@
+---
+context: |
+  State<int> count = 0;
+topics:
+  - title: Gestures
+    symbols: [TapGesture, .Gesture]
+  - title: Buttons
+    symbols: [ActionButton, PlainButton]
+---
+
+## Overview
+
+```cpp
+Text(std::format("Tapped {} times", *count)).Padding(12).ContentShape()
+    .OnTapGesture([*this] { count += 1; })
+```
+
+The number after the action is how many taps it takes. For one thing on a tap and another on two, put the double tap first, so that it is inside:
+
+```cpp
+struct FolderView {
+    State<bool> chosen = false, open = false;
+
+    Element body() {
+        return Text(*open ? "Open" : *chosen ? "Chosen" : "Projects")
+            .Padding(12)
+            .ContentShape()
+            .OnTapGesture([*this] { open = true; }, 2)
+            .OnTapGesture([*this] { chosen = true; });
+    }
+};
+```
+
+<Aside kind="tip">
+For something a person presses to act, use a button. It takes the keyboard, and a screen reader knows what it is.
+</Aside>

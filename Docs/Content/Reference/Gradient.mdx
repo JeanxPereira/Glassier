@@ -1,0 +1,30 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [GraphicsContext, Path, Color]
+---
+
+## Overview
+
+Give a `Gradient` to `Fill` or `Stroke` in place of a colour. `Linear` goes from one point to another, and `Radial` out from a centre, between two radii. The
+points are the canvas’s, as the path’s are.
+
+```cpp picture="Gradient" size="360x120" alt="A rounded rectangle that goes from blue to purple, a ball lit from its upper left, and a ring that goes from green to yellow."
+Canvas([](GraphicsContext& context, Size) {
+    const Color blue{0.0f, 0.48f, 1.0f, 1.0f}, purple{0.69f, 0.32f, 0.87f, 1.0f}, green{0.2f, 0.78f, 0.35f, 1.0f}, yellow{1.0f, 0.8f, 0.0f, 1.0f};
+    context.Fill(Path::RoundedRectangle({0, 6, 100, 60}, 14), Gradient::Linear({blue, purple}, {0, 6}, {100, 66}));
+    context.Fill(Path::Ellipse({120, 6, 60, 60}), Gradient::Radial({{0.75f, 0.9f, 1.0f, 1.0f}, blue}, {140, 26}, 0, 44));
+    context.Stroke(Path::Ellipse({204, 10, 52, 52}), Gradient::Linear({green, yellow}, {204, 0}, {256, 0}), {.width = 8});
+}).Frame(260, 72)
+```
+
+The colours are evenly apart. To put them elsewhere, give a place for each, from `0` to `1`. Two colours at one place make an edge:
+
+```cpp picture="GradientPlaces" size="360x80" alt="A bar that is red for its first third and then goes from orange to clear."
+Canvas([](GraphicsContext& context, Size size) {
+    const Color red{1.0f, 0.23f, 0.19f, 1.0f}, orange{1.0f, 0.58f, 0.0f, 1.0f}, clear{1.0f, 0.58f, 0.0f, 0.0f};
+    context.Fill(Path::Capsule({0, 0, size.width, size.height}), Gradient::Linear({red, red, orange, clear}, {0, 0}, {size.width, 0}, {0, 0.33, 0.33, 1}));
+}).Frame(220, 24)
+```
+
+Before the first place and after the last, the first and the last colour go on.

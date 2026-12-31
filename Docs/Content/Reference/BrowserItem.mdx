@@ -1,0 +1,18 @@
+---
+context: |
+  State<std::vector<std::string>> path = std::vector<std::string>();
+topics:
+  - title: Where it is used
+    symbols: [ColumnBrowser]
+---
+
+## Overview
+
+An item has an id, a title and, before it, a symbol. With `children` it opens a column, even when there is nothing in it:
+
+```cpp
+ColumnBrowser({{.id = "work", .title = "Work", .symbol = "folder"_symbol, .children = [] { return std::vector<BrowserItem>{{.id = "plan", .title = "Plan"}}; }},
+               {.id = "note", .title = "Note"}}, path)
+```
+
+`children` is asked for only while the item is chosen, so a large tree need not be read at once. It is asked each time the browser is described: keep what takes long to find.

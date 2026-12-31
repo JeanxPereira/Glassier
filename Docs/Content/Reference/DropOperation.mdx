@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Where it is used
+    symbols: [DropDelegate, .OnDrop]
+---
+
+## Overview
+
+A view answers with one of these when a drag is over it, and the pointer shows which:
+
+- `None`: it cannot be dropped here.
+- `Copy`: what is dropped stays where it was too.
+- `Move`: what is dropped leaves the place it was in. Your own code takes it from there.
+
+A drag that carries a text or files is always a copy, as another program may be the one that takes it.

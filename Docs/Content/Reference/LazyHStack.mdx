@@ -1,0 +1,27 @@
+---
+topics:
+  - title: Making the children
+    symbols: [ForEach]
+  - title: Scrolling
+    symbols: [ScrollContainer, ScrollViewReader]
+  - title: Other containers
+    symbols: [HStack, LazyHGrid, LazyVStack]
+---
+
+## Overview
+
+A `LazyHStack` is an `HStack` for a scroll view that goes sideways. It makes only the children that show.
+
+```cpp picture="LazyHStack" size="360x110" alt="A row of numbered boxes, the last one cut at the edge."
+ScrollContainer{
+    {.margins = {20, 20, 20, 20}, .horizontal = true, .vertical = false},
+    LazyHStack({.spacing = 10}, {ForEach(500, [](std::size_t i) {
+        return GroupBox({Text(std::to_string(i + 1), 17).Frame({.width = 60, .height = 36})});
+    })})}
+```
+
+Its sections, its pinned headers and what a child keeps are those of `LazyVStack`, from the leading edge on.
+
+<Aside kind="important">
+Tell the scroll view its direction: `.horizontal = true, .vertical = false`. In one that goes up and down the stack makes every child.
+</Aside>

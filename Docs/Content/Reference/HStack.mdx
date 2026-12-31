@@ -1,0 +1,43 @@
+---
+context: |
+  State<double> volume = 0.6;
+topics:
+  - title: Other ways to arrange views
+    symbols: [VStack, ZStack, Grid, LazyHStack]
+  - title: Filling and dividing a stack
+    symbols: [Spacer, Divider, ForEach]
+---
+
+## Overview
+
+An `HStack` puts its children side by side, from the leading edge on. Give it how they line up, the space between them, and the children.
+
+```cpp picture="HStack" size="360x72" alt="A row with the word Volume, a slider and the number 60%."
+HStack(Center, 10,
+       Text("Volume"),
+       Slider(volume).Frame({.width = 180}),
+       Text(std::format("{:.0f}%", *volume * 100)))
+```
+
+In a program that reads from right to left the first child is at the right.
+
+### Line up texts of different sizes
+
+`Center`, `Top` and `Bottom` go by the children’s frames. `FirstTextBaseline` and `LastTextBaseline` go by their letters:
+
+```cpp picture="HStackBaseline" size="320x88" alt="A large 72 and the small words beats per minute, standing on the same line."
+HStack(FirstTextBaseline, 6,
+       Text("72", 40),
+       Text("beats per minute"))
+```
+
+### Push children apart
+
+A `Spacer` takes the room the others leave, so what is after it goes to the far edge:
+
+```cpp picture="HStackSpacer" size="360x72" alt="Cancel at the left edge of the row and Save at the right one."
+HStack(Center, 8,
+       PushButton("Cancel"),
+       Spacer(),
+       PushButton("Save", {}, true)).Padding(20)
+```

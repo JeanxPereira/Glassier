@@ -1,0 +1,57 @@
+---
+context: |
+  State<std::vector<std::string>> names = std::vector<std::string>{"Ada Lovelace", "Grace Hopper"};
+  State<std::vector<std::string>> tags = std::vector<std::string>();
+  std::function<void(std::string)> mail;
+topics:
+  - title: Other fields
+    symbols: [TextField, SecureField]
+---
+
+## Overview
+
+A `TokenField` is a text field whose value is a list of words. Use it for the people a message goes to, or for the tags of a note.
+
+```cpp picture="TokenField" size="360x72" alt="A field with two names in it, each in a pale blue box."
+TokenField("Names", names).Frame({.width = 300})
+```
+
+A comma or Return makes a token of what was typed, and so does leaving the field. What is still being typed is not in the list yet.
+
+### What a person can do in it
+
+- A click chooses a token, and Shift with a click chooses all up to another.
+- Backspace and Delete take away the tokens chosen, and Control with Z brings them back.
+- Two clicks turn a token into text again, to be corrected.
+- Copying gives the words with commas between them, and pasting words with commas makes tokens of them.
+
+### Act on Return
+
+The options are those of `TextField`. `submit` is told of Return when nothing is being typed:
+
+```cpp
+TokenField("Tags", tags, {.submit = [] {}, .prompt = "Add a tag"})
+```
+
+### Offer what a word may become
+
+`completions` is asked with each letter. The first answer is written in the field at once, and a list under it has the others:
+
+```cpp
+TokenField("Names", names, {.completions = [](const std::string& typed) {
+    std::vector<std::string> found;
+    for (const char* name : {"Ada Lovelace", "Alan Turing", "Grace Hopper"})
+        if (std::string_view(name).starts_with(typed)) found.push_back(name);
+    return found;
+}})
+```
+
+### Give a token a menu
+
+A token with a menu has a small arrow:
+
+```cpp
+TokenField("Names", names, {.tokenMenu = [mail = mail](const std::string& name) {
+    return std::vector<MenuItem>{{.title = "Write to " + name, .action = [mail, name] { mail(name); }}};
+}})
+```
