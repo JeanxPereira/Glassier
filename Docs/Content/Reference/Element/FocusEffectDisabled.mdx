@@ -1,0 +1,19 @@
+---
+topics:
+  - title: The focus
+    symbols: [.Focusable, .Focused]
+---
+
+## Overview
+
+```cpp
+Text("Strip").Padding(12)
+    .Focusable()
+    .FocusEffectDisabled()
+```
+
+The view keeps the focus and its keys, and no ring is drawn around it. The same is true of a control in the view.
+
+<Aside kind="note">
+Use this only when the view shows in some other way that it has the focus, such as the colour of its selection.
+</Aside>

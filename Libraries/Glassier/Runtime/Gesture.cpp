@@ -472,6 +472,13 @@ Element Element::Focused(Binding<bool> focused) && {
     return std::move(*this).Responds(std::move(r));
 }
 //@own: see the header
+Element Element::FocusEffectDisabled(bool disabled) && {
+    if (!disabled) return std::move(*this);
+    Responder r;
+    r.noFocusEffect = true;
+    return std::move(*this).Responds(std::move(r));
+}
+//@own: see the header
 Element Element::OnKeyPress(std::function<bool(const KeyPress&)> action) && {
     Responder r;
     r.keys = std::move(action);

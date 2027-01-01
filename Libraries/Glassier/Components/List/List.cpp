@@ -294,12 +294,17 @@ Runtime::Element Row(const ListRows& rows, std::size_t section, std::size_t row,
         const auto toggle = [expand = style.expand, id, open = place->expanded](bool inside) { expand({id}, !open, inside); };
         cell = std::move(cell).Overlay(Runtime::Element(OutlineTriangle{place->expanded, selected && style.emphasized, toggle}).Padding(Runtime::EdgeSet::Leading, x), Runtime::Alignment::Leading());
     }
-    if (selected && style.emphasized) cell = std::move(cell).Environment<BackgroundProminenceKey>(BackgroundProminence::Increased);
-    if (style.look && selected) cell = std::move(cell).Background(Ground(style.emphasized ? style.look->emphasized : style.look->unemphasized, style.metrics));
-    else if (style.look && style.alternating && row % 2 == 1) cell = std::move(cell).Background(Ground(style.stripe, style.metrics));
-    if (line)
-        cell = std::move(cell).Overlay(Divider(color).Padding(Runtime::EdgeSet::Leading, indentation).Padding(Runtime::EdgeSet::Leading | Runtime::EdgeSet::Trailing, style.metrics.rowContentInset + style.metrics.rowContentPadding),
-                                       {Runtime::HorizontalAlignment::Center, Runtime::VerticalAlignment::Bottom});
+    // The same modifiers however the row stands: one that is selected is the same view, with its state and the drag that begins on it.
+    cell = std::move(cell).Environment<BackgroundProminenceKey>(selected && style.emphasized ? BackgroundProminence::Increased : BackgroundProminence::Standard);
+    if (style.look) {
+        Runtime::Element ground = Runtime::Spacer(0.0);
+        if (selected) ground = Ground(style.emphasized ? style.look->emphasized : style.look->unemphasized, style.metrics);
+        else if (style.alternating && row % 2 == 1) ground = Ground(style.stripe, style.metrics);
+        cell = std::move(cell).Background(std::move(ground));
+    }
+    Runtime::Element under = Runtime::Spacer(0.0);
+    if (line) under = Divider(color).Padding(Runtime::EdgeSet::Leading, indentation).Padding(Runtime::EdgeSet::Leading | Runtime::EdgeSet::Trailing, style.metrics.rowContentInset + style.metrics.rowContentPadding);
+    cell = std::move(cell).Overlay(std::move(under), {Runtime::HorizontalAlignment::Center, Runtime::VerticalAlignment::Bottom});
     if (swipes.Any()) cell = SwipingRow(std::move(cell), id, std::move(swipes), *style.swiped, style.metrics.rowBackgroundInset);
     Runtime::AccessibilityProperties said{.role = Runtime::AccessibilityRole::Row, .position = number + 1, .count = rows.count};
     if (style.select) said.selected = selected, said.select = [select = style.select, id] { select(id); };

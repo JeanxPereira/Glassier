@@ -125,6 +125,7 @@ groups:
     symbols:
       Focusable: Lets a view have the focus, as a control has it.
       Focused: Ties the focus of a view to a value.
+      FocusEffectDisabled: Draws no ring around the view that has the focus.
       OnKeyPress: Does something when a key is pressed while a view has the focus.
   - title: Keyboard shortcuts
     symbols:

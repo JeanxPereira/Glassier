@@ -119,6 +119,7 @@ struct Responder {
     std::function<bool(const KeyboardShortcut&)> equivalents;   // the keys of what the view has and does not show (a closed menu's items)
     std::function<bool()> wantsFocus;                         // focused(_:): what the binding says, and what it is told
     std::function<void(bool)> focused;
+    bool noFocusEffect = false;                               // focusEffectDisabled(_:)
     std::optional<bool> hits;                                 // allowsHitTesting(_:)
     std::optional<bool> enabled;                              // whether the gestures and the hover of what is inside are asked
     bool shape = false;                                       // contentShape(_:) with a rectangle: the view is hit over its whole frame

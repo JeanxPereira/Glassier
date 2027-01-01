@@ -228,8 +228,8 @@ bool InputRouter::Pointer(PointerPhase phase, Point point, int clicks, KeyModifi
         const Spot* spot = PressedSpot(point);
         const bool control = spot && ControlHit(*spot, point);
         BeginGestures(spot, control || (clicks == 2 && Find(lastHit_) != nullptr), point, modifiers, calls);
-        // A gesture in front of a control has the press.
-        controls = !spot || control || (clicks == 2 && lastHit_) || (!recognizers_.empty() && std::ranges::all_of(recognizers_, [](const Recognizer& r) { return r.responder->gesture->row; }));
+        // A gesture in front of a control has the press, but for one that goes along with the others and for a drag out of a view, which takes it from the control when it begins.
+        controls = !spot || control || (clicks == 2 && lastHit_) || (!recognizers_.empty() && std::ranges::all_of(recognizers_, [](const Recognizer& r) { return r.responder->gesture->row || r.responder->gesture->lift || r.responder->priority == GesturePriority::Simultaneous; }));
         if (!controls) lastHit_.reset();
         if (const Target* under = clicks == 1 && !control ? Under(point) : nullptr) Focus(under->node);
     } else if (phase == PointerPhase::Move || phase == PointerPhase::Drag) {
@@ -451,6 +451,8 @@ std::optional<Rect> InputRouter::FocusedFrame() const {
 std::optional<InputHandler::FocusShape> InputRouter::FocusRing() const {
     const Target* target = Find(focused_);
     if (target == nullptr) return std::nullopt;
+    for (const ResponderLink* link = target->responders.get(); link; link = link->around.get())
+        if (link->responder->noFocusEffect) return std::nullopt;
     InputHandler::FocusShape shape = target->handler->Focus({target->frame.width, target->frame.height});
     if (shape.frame.width <= 0.0 || shape.frame.height <= 0.0) return std::nullopt;
     shape.frame = target->Out(shape.frame);

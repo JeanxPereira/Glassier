@@ -692,6 +692,8 @@ public:
     Element Focusable(bool focusable = true) &&;
     // focused(_:): true while the view, or one in it, has the focus. True gives it to the first view in it that takes it, false takes it away.
     Element Focused(Binding<bool> focused) &&;
+    // focusEffectDisabled(_:): no ring around the view, nor around one in it, while it has the focus.
+    Element FocusEffectDisabled(bool disabled = true) &&;
     // onKeyPress(_:action:) and onKeyPress(phases:action:): a key pressed or repeated while the view, or one in it, has the focus and has left
     // the key; the innermost view is asked first. True when the key was taken. It goes outside Focusable.
     Element OnKeyPress(Key key, std::function<bool()> action) &&;

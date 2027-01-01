@@ -127,6 +127,23 @@ TEST_CASE("Gestures: a control has its press before the views around it, but for
     CHECK(first == 1);
 }
 
+TEST_CASE("Gestures: a control behind has the press along with a simultaneous gesture or a drag out of the view in front, and not with another") {
+    const auto control = std::make_shared<Control>();
+    int along = 0;
+    const auto behind = [&](Element front) {
+        control->told.clear();
+        Rig rig(ZStack(Alignment::TopLeading(), Tile(40.0, 40.0, control), std::move(front)));
+        rig.Tap(10.0, 10.0, 0.0);
+        return control->told;
+    };
+    const std::vector both{PointerPhase::Down, PointerPhase::Up};
+    CHECK(behind(Tile(40.0, 40.0).ContentShape().SimultaneousGesture(TapGesture(1).OnEnded([&](const DragValue&) { ++along; }))) == both);
+    CHECK(along == 1);
+    CHECK(behind(Tile(40.0, 40.0).ContentShape().Draggable([] { return Transfer{}; })) == both);
+    CHECK(behind(Tile(40.0, 40.0).ContentShape().OnTapGesture([&] { ++along; })).empty());
+    CHECK(along == 2);
+}
+
 TEST_CASE("Gestures: the hover is told as it changes to every view around, and a view the pointer does not meet lets it through") {
     std::string told;
     int behind = 0;
