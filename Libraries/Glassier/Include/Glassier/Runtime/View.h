@@ -88,6 +88,7 @@ namespace Glassier::Runtime {
 
 class Element;
 class Graph;
+struct LaidView;
 
 namespace Detail {
 class Node;
@@ -423,6 +424,7 @@ struct LeafOptions {
     std::function<std::optional<double>(AlignmentKey, Size)> explicitAlignment = {};
     AccessibilityDescribe describe = nullptr;   // what the leaf is to a screen reader; none for one that only decorates
     bool mirrors = true;                        // whether from right to left it is drawn and pressed as its own mirror image (not its letters)
+    std::function<bool(Size)> cuts = {};        // whether at that size its text ends before its end, where no line limit asks for it (Inspect.h)
 };
 
 namespace Detail {
@@ -1428,6 +1430,8 @@ public:
 
     // Internal: the node tree.
     struct Impl;
+    friend std::vector<LaidView> Inspect(const Graph& graph);
+    friend bool Adjust(Graph& graph, std::uint64_t node, std::size_t amount, double value);
 
 private:
     std::unique_ptr<Impl> impl_;

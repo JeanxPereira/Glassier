@@ -62,7 +62,7 @@ void HostingView::Layout(Size body, const HostingEnvironment& environment) {
     if (!hosted.art) hosted.art = art_;
     environment_ = hosted;
     const Size laid = tree_.Layout({frame.width, frame.height}, hosted);
-    body_ = body;
+    body_ = body, offered_ = {frame.width, frame.height};
     // A view smaller than its frame begins at the leading edge; less than a point is the rounding of a frame made to its size.
     const double room = frame.width - laid.width;
     origin_ = {environment.rightToLeft && room >= 1.0 ? frame.x + room : frame.x, frame.y};

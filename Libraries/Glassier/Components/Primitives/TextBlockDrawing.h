@@ -47,6 +47,8 @@ struct TextBlockDrawing {
     const Laid& For(const Runtime::ProposedSize& proposal) const;
     // The lines of the size the leaf was given: the ones laid out at it, else broken for it.
     const Laid& Of(const Size& size) const;
+    // Whether the lines end before the text does for want of room, and not at the line limit.
+    bool Cut(const Laid& of) const;
     // Where in the text each of the lines begins.
     std::vector<std::size_t> Starts(const Laid& of) const;
     // The byte of the text nearest a point of the leaf, whose lines these are, as wide as `width`.

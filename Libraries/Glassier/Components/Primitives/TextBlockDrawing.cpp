@@ -116,6 +116,12 @@ const TextBlockDrawing::Laid& TextBlockDrawing::Of(const Size& size) const {
     return In(size.width, size.height);
 }
 
+//@own: an ellipsis that the text does not have
+bool TextBlockDrawing::Cut(const Laid& of) const {
+    constexpr std::string_view kEllipsis = "\u2026";
+    return (style.limit == 0 || of.lines.size() < style.limit) && !of.lines.empty() && of.lines.back().ends_with(kEllipsis) && !look.text.ends_with(kEllipsis);
+}
+
 namespace {
 
 //@own: the bytes of a mark that says the line's way (LimitedLines), which is no part of the text

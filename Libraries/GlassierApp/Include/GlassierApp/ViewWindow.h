@@ -42,7 +42,7 @@ WindowContent ViewContent(std::filesystem::path resources, Runtime::Element root
 std::optional<WindowContent> PrepareView(const std::filesystem::path& resources, Runtime::Element root, ViewOptions view, WindowOptions& window, std::string* error);
 
 // The whole of a program's main: the assets found, `root` in a window of options.body points until it is closed, a failure shown to the
-// person. Its command line: --dark and --light, --language pt-BR, --no-activate. The exit code. A program
+// person. Its command line: --dark and --light, --language pt-BR, --no-activate, --inspect (App.h). The exit code. A program
 // of more windows has RunApp (Application.h).
 int RunView(int argc, char** argv, WindowOptions options, Runtime::Element root, ViewOptions view = {});
 

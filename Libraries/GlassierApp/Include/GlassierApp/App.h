@@ -47,6 +47,8 @@ std::shared_ptr<const Components::Clipboard> SystemClipboard();
 std::shared_ptr<const Image> OwnIcon();
 // A failure shown to the person: on stderr, and in a message box for a program without a console.
 void ReportFailure(std::string_view program, std::string_view what);
+// A line for who makes the program: on stderr, on Windows also to the debugger and, for a program without a console, to the one it was started from.
+void Log(std::string_view line);
 
 // "alt+space", "ctrl+shift+k": modifiers and one letter, digit or space; nothing when it is not one.
 std::optional<Platform::Shortcut> ParseShortcut(std::string_view text);
@@ -62,6 +64,9 @@ public:
     // --language pt-BR: the process in that language in place of the person's (Platform::SetProcessLanguages); nothing without it.
     // --right-to-left: the program written from right to left whatever its language (Asset::ForceRightToLeft).
     void UseLanguage() const;
+    // --inspect: the inspector over each window (Control-Shift-I) and the warnings of its layout on stderr. GLASSIER_INSPECT set to anything: the
+    // warnings, and the inspector when its keys ask for it.
+    void UseInspector() const;
     // --reduce-motion, else the system's.
     bool ReduceMotion() const;
 

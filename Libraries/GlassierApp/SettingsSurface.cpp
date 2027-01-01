@@ -38,6 +38,8 @@
 #include <Glassier/Window/ToolbarLayout.h>
 #include <GlassierAppWords/Strings.h>
 
+#include "Inspector.h"
+
 #include <array>
 #include <algorithm>
 #include <chrono>
@@ -521,6 +523,7 @@ SettingsSurface::SettingsSurface(std::filesystem::path resources, std::shared_pt
     if (const std::vector<int> found = SettingsSearchMatches(pane, panes_); !pane.empty() && !found.empty()) pane_ = found.front();
     history_ = SettingsHistory(pane_);
     presenter_.SetDescribe([this] { return Describe(); });
+    inspector_ = std::make_shared<ViewInspector>();
     chrome_ = std::make_shared<Chrome>();
     chrome_->resources = resources_, chrome_->panes = panes_;
     chrome_->scroll = sidebarScroll_;
@@ -714,7 +717,8 @@ Components::HostingView& SettingsSurface::Detail() {
         Runtime::Element body = chosen.detail ? chosen.detail()
                                               : Runtime::Element(SettingsPane{chosen.builtIn, stage_, glassPicker_.Text(kLiquidGlassHeading), thumbnails_, shown_, std::move(addPhoto),
                                                                               std::move(pickColour), static_cast<ColourTarget>(pickingShown_), dark_, button_.title, std::move(press), stage_->Choices()});
-        // The Form scrolls in its column, under the toolbar.
+        // The Form scrolls in its column, under the toolbar: the column's whole width, whatever the width of what is in it.
+        body = std::move(body).Frame({.maxWidth = std::numeric_limits<double>::infinity(), .alignment = Runtime::Alignment::TopLeading()});
         detail_ = std::make_unique<Components::HostingView>(Runtime::Element(Components::ScrollContainer{{.model = detailScroll_}, std::move(body)}), [this](Size body) { return window_.Frame(1, body.height); });
         // The Wallpaper pane's pictures go between the boxes and the controls.
         detail_->SetDrawsFormBoxes(false);
@@ -760,7 +764,7 @@ void SettingsSurface::Show(int pane) {
     if (pane == pane_) return;
     pane_ = pane;
     if (detail_) detail_->ReleaseLayers();
-    detail_.reset();
+    inspector_->Forget(), detail_.reset();
     detailScroll_ = std::make_shared<Components::ScrollModel>();
 }
 
@@ -796,6 +800,7 @@ std::vector<int> SettingsSurface::Listed() const {
 //@re D SwiftUI AppKitSearchField.textView(_:doCommandBy:)
 bool SettingsSurface::Key(Runtime::Key key, Runtime::KeyPhase phase, Runtime::KeyModifiers modifiers) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (inspector_->Key(key, phase, modifiers)) return moving_ = true;
     if (menus_.Open()) {
         menus_.OnKey(key, phase, Now());
         moving_ = true;
@@ -956,6 +961,8 @@ bool SettingsSurface::PointTips(const Platform::PointerEvent& event) {
 
 bool SettingsSurface::Pointer(const Platform::PointerEvent& event) {
     std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (inspector_->Pointer(event)) return moving_ = true;
+    if (inspector_->Shows()) moving_ = true;
     using Type = Platform::PointerEvent::Type;
     const Runtime::PointerPhase phase = Platform::PhaseOf(event.type);
     if (presenter_.Pointer(event)) return moving_ = true;
@@ -1042,7 +1049,7 @@ bool SettingsSurface::Layers(Platform::WindowRenderer& renderer, Render::Layer& 
     // The stage changed under the pane (another program's choice, a file chosen on the dialog's thread): the pane is made again on it.
     const bool dark = appearance == Appearance::Dark;
     const bool stale = stale_.exchange(false);
-    if (detail_ && (stale || stage_->Choices() != *shown_ || picking_->load() != pickingShown_ || dark != dark_)) detail_->ReleaseLayers(), detail_.reset();
+    if (detail_ && (stale || stage_->Choices() != *shown_ || picking_->load() != pickingShown_ || dark != dark_)) detail_->ReleaseLayers(), inspector_->Forget(), detail_.reset();
     dark_ = dark;
     Components::HostingView& detail = Detail();
     // A menu a control asked for, its place taken from the leaf that asked before the layout makes the leaves again.
@@ -1144,6 +1151,13 @@ bool SettingsSurface::Layers(Platform::WindowRenderer& renderer, Render::Layer& 
     if (menus_.Open() || dragging_.Holds()) tips_.Abort(now);
     if (!tips_.Update(renderer, body, scale, now, appearance, measure_, font, symbols, error)) return false;
     std::ranges::copy(tips_.Layers(), std::back_inserter(order));
+    if (ViewInspector::Enabled()) {
+        std::vector<ViewInspector::Tree> trees{{&detail}, {sidebar_.get()}, {toolbar_.get()}};
+        Point corner{};
+        if (Components::HostingView* const modal = presenter_.ModalView(&corner)) trees.push_back({modal, corner});
+        if (!inspector_->Update(renderer, trees, body, scale, now, environment, font, symbols, error)) return false;
+        if (inspector_->Shows()) order.push_back(&inspector_->Root());
+    }
     Components::ArrangeSublayers(parent, order);
     moving_ = window_.Moving() || menus_.NeedsFrame() || presenter_.Moving() || detail.NeedsFrame() || sidebar_->NeedsFrame() || toolbar_->NeedsFrame() || (pickerFrame_.width > 0.0 && glassPicker_.Moving());
     return true;
@@ -1165,7 +1179,7 @@ void SettingsSurface::Release() {
     glassPicker_.ReleaseLayers();
     window_.Release();
     grids_.clear(), gridHolders_.clear();
-    menus_.Release(), presenter_.Release(), tips_.Release(), dragging_.Release();
+    menus_.Release(), presenter_.Release(), tips_.Release(), dragging_.Release(), inspector_->Release();
     for (Components::ControlLayers* layers : {&form_, &wallpaper_}) layers->Release();
     fonts_ = false;
 }

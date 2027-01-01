@@ -113,7 +113,7 @@ PhotoSource PhotoOf(const Arguments& arguments) {
 
 //@own: the content's frames offscreen, the script's events between them, and the last frame's picture
 int DumpContent(const Arguments& arguments, const std::filesystem::path& resources, WindowContent content, Size body, std::string_view program, const Window::TitlebarToolbar& toolbar) {
-    arguments.UseLanguage();
+    arguments.UseLanguage(), arguments.UseInspector();
     std::string error;
     bool layered = false;   // the content has layers of the renderer's, to let go of before it
     const auto fail = [&] {

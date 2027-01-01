@@ -135,6 +135,10 @@ Runtime::LeafOptions TextView::Leaf() const {
                 return drawing->lines->measure->AscentIn(laid->pointSize, drawing->face).value_or(ascent) + (last ? laid->size.height - laid->lineHeight : 0.0);
             };
     }
+    leaf.cuts = [drawing](Size given) {
+        const TextBlockDrawing::Laid* const laid = LinesOf(*drawing, given);
+        return laid && drawing->lines->Cut(*laid);
+    };
     leaf.payload = std::move(drawing);
     leaf.describe = Describe;
     return leaf;

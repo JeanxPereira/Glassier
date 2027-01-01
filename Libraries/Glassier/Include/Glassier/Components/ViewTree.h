@@ -12,6 +12,7 @@
 #include <Glassier/Components/WindowActions.h>
 #include <Glassier/Runtime/Animation.h>
 #include <Glassier/Runtime/Input.h>
+#include <Glassier/Runtime/Inspect.h>
 #include <Glassier/Runtime/View.h>
 
 #include <functional>
@@ -67,6 +68,8 @@ public:
     void Advance(double seconds) { graph_->Advance(seconds); }
     Runtime::Graph& Graph() { return *graph_; }
     const Runtime::Graph& Graph() const { return *graph_; }
+    // Runtime::Adjust: the next Layout is a new one.
+    bool Adjust(std::uint64_t node, std::size_t amount, double value) { return laid_.reset(), Runtime::Adjust(*graph_, node, amount, value); }
     // The menu a control asked for since the last call.
     std::optional<MenuRequest> TakeMenu();
 

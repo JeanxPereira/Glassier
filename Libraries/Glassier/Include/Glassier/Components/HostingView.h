@@ -73,6 +73,11 @@ public:
     // The frame of each view with an explicit id, in body points, as the last layout placed it.
     std::map<std::string, Rect> Frames() const;
 
+    // For an inspector: the views as the last Layout placed them, in what they were offered, and one of their numbers changed (Glassier/Runtime/Inspect.h).
+    std::vector<Runtime::LaidView> Inspect() const { return Runtime::Inspect(tree_.Graph()); }
+    Size Offered() const { return offered_; }
+    bool Adjust(std::uint64_t node, std::size_t amount, double value) { return tree_.Adjust(node, amount, value); }
+
     Runtime::InputRouter& Input() { return router_; }
     // What a screen reader is told of the views as they were laid out last, moved by `corner`; `space` tells this view's elements from another's.
     std::vector<Runtime::AccessibilityNode> Accessibility(std::uint64_t space = 0, Point corner = {});
@@ -140,7 +145,7 @@ private:
     bool drawsFormBoxes_ = true;
     std::optional<double> moved_;   // when the layout's motions were last taken on, while they go on
     std::unique_ptr<ComboListLayers> comboList_;
-    Size body_{};
+    Size body_{}, offered_{};
     double now_ = 0.0;   // the host's clock at the last UpdateLayers
     Appearance appearance_ = Appearance::Light;
     bool active_ = true;

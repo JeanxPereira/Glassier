@@ -98,6 +98,7 @@ struct TextBlockView {
             constexpr double kAny = std::numeric_limits<double>::infinity();
             return drawing->In(std::max(proposal.width.value_or(kAny), 0.0), std::max(proposal.height.value_or(kAny), 0.0)).size;
         };
+        leaf.cuts = [drawing](Size size) { return drawing->Cut(drawing->Of(size)); };
         leaf.payload = drawing;
         leaf.describe = DescribeTextBlock;
         return Runtime::Leaf(std::move(leaf));
@@ -119,6 +120,7 @@ struct TextLineView {
                 if (key == Runtime::AlignmentKey::Vertical(Runtime::VerticalAlignment::FirstTextBaseline) || key == Runtime::AlignmentKey::Vertical(Runtime::VerticalAlignment::LastTextBaseline)) return ascent;
                 return std::nullopt;
             };
+        leaf.cuts = [whole = size.width](Size given) { return given.width < whole - 0.5; };
         PartDrawing drawing{look};
         drawing.truncates = true;
         // The whole line's width, which the drawing holds against its frame's.

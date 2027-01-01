@@ -203,7 +203,7 @@ int RunApp(int argc, char** argv, ProgramOptions options, std::vector<Scene> sce
     if (scenes.empty() && options.extras.empty()) return ReportFailure(program, "The program has no scenes."), 2;
     for (const Scene& scene : scenes)
         if (scene.window.body.width <= 0.0 || scene.window.body.height <= 0.0) return ReportFailure(program, "The window has no size: set WindowOptions::body."), 2;
-    arguments.UseLanguage();
+    arguments.UseLanguage(), arguments.UseInspector();
     std::string error;
     // What the program must have of macOS is brought the first time, once the person agrees.
     const std::filesystem::path resources = ReadyAssets(program, FindAssets(), &error);

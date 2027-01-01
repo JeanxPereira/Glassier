@@ -1,0 +1,39 @@
+---
+title: Finding mistakes in a layout
+abstract: Have a program tell what is cut, out of sight or drawn over something else, and change its spacing while it is open.
+---
+
+## Overview
+
+Run any program with `--inspect`:
+
+```
+Studio.exe --inspect
+```
+
+Each window writes the mistakes of its layout on the standard error, and to a debugger, once each:
+
+```
+Glassier: the text is cut: Toolbar > HStack > Text "Library Folders" takes 96 by 16 in one line and has 61 by 16
+Glassier: out of sight: Editor > VStack > Text "Saved", at 20, 198, 52 by 16, is 6 past the edge of the window down
+Glassier: drawn over each other by 12 by 13: Editor > HStack > Text "100%" and Editor > HStack > Text "Zoom"
+```
+
+A name in the path is a view of the program's own or a stack of it. What is meant is not told: a text with a line limit, what a scroll view may
+bring into sight, the layers of a `ZStack`, an overlay, a view that was moved by `Offset` or is hidden.
+
+Set the environment variable `GLASSIER_INSPECT` to anything to have the warnings of every program without the option.
+
+## Look at a window
+
+With `--inspect` the frame of the view under the pointer is drawn over the window, with its size and how far it is from the view around it.
+Control-Shift-I shows and hides it. While it shows, a press picks a view and the program does not get it:
+
+- The up and down arrows go to the view around it and to the one inside.
+- The left and right arrows change a number of it: the spacing of a stack, a padding, the width or the height of a frame. With Shift, by 10.
+- Tab goes to its next number, and Escape lets go of the view.
+
+The window is laid out again at each change, without the program being built again. The numbers are not written to the code: once the layout is
+right, copy them from the panel. They last until the view is made again.
+
+A popover is a window of its own, and is not looked at.

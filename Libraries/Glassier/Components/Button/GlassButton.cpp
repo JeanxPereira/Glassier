@@ -262,6 +262,7 @@ Runtime::LeafOptions GlassButtonView::Leaf() const {
     std::shared_ptr<const GlassButtonDrawing> shared = drawing;
     Runtime::LeafOptions leaf{GlassButtonKind, [shared](const Runtime::ProposedSize& proposal) { return GlassButtonSize(*shared, proposal); }, {}, shared, {}};
     leaf.explicitAlignment = MiddleLine(measure.get(), GlassButtonLabelFontSize(shared->controlSize), shared->titleSize.height);
+    leaf.cuts = [shared](Size given) { return given.width < shared->label.width + 2.0 * GlassButtonMinLength(shared->sizeClass, shared->shape) - 0.5; };
     return leaf;
 }
 

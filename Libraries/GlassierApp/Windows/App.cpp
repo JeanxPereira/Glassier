@@ -68,6 +68,20 @@ void ReportFailure(std::string_view program, std::string_view what) {
     if (GetStdHandle(STD_ERROR_HANDLE) == nullptr) MessageBoxA(nullptr, std::string(what).c_str(), std::string(program).c_str(), MB_OK | MB_ICONERROR);
 }
 
+void Log(std::string_view line) {
+    static const bool ready = [] {
+        // A window program has no stderr unless it was given one.
+        if (GetStdHandle(STD_ERROR_HANDLE) != nullptr || !AttachConsole(ATTACH_PARENT_PROCESS)) return true;
+        FILE* console = nullptr;
+        (void)freopen_s(&console, "CONOUT$", "w", stderr);
+        return true;
+    }();
+    (void)ready;
+    const std::string whole = std::string(line) + "\n";
+    std::fputs(whole.c_str(), stderr), std::fflush(stderr);
+    OutputDebugStringA(whole.c_str());
+}
+
 std::shared_ptr<const Image> OwnIcon() {
     // A group (GRPICONDIR): 6 bytes, then 14 for each icon, its width first (0 is 256) and the number of its resource last.
     const std::span<const std::uint8_t> group = Resource(MAKEINTRESOURCEW(1), RT_GROUP_ICON);

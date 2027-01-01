@@ -867,7 +867,7 @@ void Graph::Impl::RefreshStacks(Node& node, std::optional<Axis> enclosing, Size 
     }
     if (!stack) return;
     const auto& model = static_cast<const Detail::StackModel&>(*node.model);
-    node.stack = std::make_unique<StackLayout>(model.axis, model.alignment, model.spacing, node.context.direction);
+    node.stack = std::make_unique<StackLayout>(model.axis, model.alignment, node.spacing ? node.spacing : model.spacing, node.context.direction);
     std::vector<LayoutChild*> proxies;
     for (auto& child : node.children) proxies.push_back(child.get());
     node.stack->Update(std::move(proxies));

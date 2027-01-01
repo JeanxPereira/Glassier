@@ -1,6 +1,7 @@
 #include <Glassier/Runtime/Layout.h>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 #include <limits>
 
@@ -74,6 +75,9 @@ double LayoutSpec::LayoutPriority(std::span<LayoutChild* const> children) const 
     return children.empty() ? 0.0 : children.front()->LayoutPriority();
 }
 
+// As an inspector names them.
+const std::array<EdgeSet, 4> kEdgesInOrder{EdgeSet::Top, EdgeSet::Leading, EdgeSet::Bottom, EdgeSet::Trailing};
+
 // Nil insets read EnvironmentValues.defaultPadding, whose default is EdgeInsets(16, 16, 16, 16) (DefaultPaddingKey.defaultValue 0x1904f1904);
 // a side whose edge is not in the set is 0.
 //@re D SwiftUICore _PaddingLayout.effectiveInsets(in:)
@@ -84,6 +88,27 @@ EdgeInsets PaddingLayout::EffectiveInsets() const {
     if (!(edges_ & EdgeSet::Bottom)) e.bottom = 0.0;
     if (!(edges_ & EdgeSet::Trailing)) e.trailing = 0.0;
     return e;
+}
+
+//@own: one number while its edges have the same, else one for each
+std::vector<LayoutAmount> PaddingLayout::Amounts() const {
+    const EdgeInsets e = EffectiveInsets();
+    const std::array<std::pair<const char*, double>, 4> sides{{{"top padding", e.top}, {"leading padding", e.leading}, {"bottom padding", e.bottom}, {"trailing padding", e.trailing}}};
+    std::vector<LayoutAmount> amounts;
+    for (std::size_t i = 0; i < sides.size(); ++i)
+        if (edges_ & kEdgesInOrder[i]) amounts.push_back({sides[i].first, sides[i].second});
+    if (!amounts.empty() && std::ranges::all_of(amounts, [&](const LayoutAmount& a) { return a.value == amounts.front().value; })) return {{"padding", amounts.front().value}};
+    return amounts;
+}
+
+//@own: see Amounts
+std::shared_ptr<const LayoutSpec> PaddingLayout::With(std::size_t amount, double value) const {
+    EdgeInsets e = EffectiveInsets();
+    const std::array<double*, 4> sides{&e.top, &e.leading, &e.bottom, &e.trailing};
+    const bool together = Amounts().size() == 1;
+    for (std::size_t i = 0, at = 0; i < sides.size(); ++i)
+        if ((edges_ & kEdgesInOrder[i]) && (together || at++ == amount)) *sides[i] = value;
+    return std::make_shared<PaddingLayout>(edges_, e);
 }
 
 //@re D SwiftUICore _PaddingLayout.sizeThatFits(in:context:child:)
@@ -118,6 +143,20 @@ Spacing PaddingLayout::GetSpacing(std::span<LayoutChild* const> children, const 
     if (e.bottom != 0.0) mask |= EdgeSet::Bottom;
     if (e.trailing != 0.0) mask |= EdgeSet::Trailing;
     return ResetSpacing(LayoutSpec::GetSpacing(children, context), ToAbsolute(mask, context.direction));
+}
+
+//@own: the sides it was given
+std::vector<LayoutAmount> FrameLayout::Amounts() const {
+    std::vector<LayoutAmount> amounts;
+    if (width_) amounts.push_back({"width", *width_});
+    if (height_) amounts.push_back({"height", *height_});
+    return amounts;
+}
+
+//@own: see Amounts
+std::shared_ptr<const LayoutSpec> FrameLayout::With(std::size_t amount, double value) const {
+    const bool across = width_ && amount == 0;
+    return std::make_shared<FrameLayout>(across ? std::optional(value) : width_, across ? height_ : std::optional(value), alignment_);
 }
 
 // Both sides fixed: the child is not asked. Otherwise a fixed side is proposed as it is and the other passes the proposal on.

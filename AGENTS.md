@@ -39,6 +39,8 @@ copied by `Tools/ExtractApple --root <macOS root>`; what Glassier does not read 
   Apple's. A new dependency of the kit goes in it too. `Apps/Starter` is the package's template: its files name nothing of this tree.
 - `Libraries/GlassierApp/` what every program repeats: resources, theme, options, errors, a window of its own; `ViewWindow.h` puts a view in one,
   `Application.h` is a program of several windows on one thread.
+  Any program run with `--inspect` tells the mistakes of its layout on stderr and shows its views' frames over the window (Control-Shift-I; `Inspector.h`, the
+  rules in `Runtime/Inspect.h`); `GLASSIER_INSPECT` set, every program tells them. With `--dump` too: run it over a layout that changed.
 - The system's own surfaces (the Dock, Spotlight, the menu bar) and the bench are in a repository beside this one, `Glassier-Shell`, which takes this tree
   in by `add_subdirectory`. Nothing here knows of it; what a program of any kind would use belongs here. A header that changes is changed there too.
 - `Apps/` what shows the kit: `Components`, every control in a window, and `Starter`. A program takes only what a user would ask of it; what looks at it

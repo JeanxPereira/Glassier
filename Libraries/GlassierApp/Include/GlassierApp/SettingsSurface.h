@@ -91,6 +91,7 @@ private:
 };
 
 // The Wallpaper pane's thumbnails, decoded once each (SettingsSurface.cpp).
+class ViewInspector;
 class WallpaperThumbnails;
 
 class SettingsSurface {
@@ -189,6 +190,7 @@ private:
     // The menus the panes' controls open (a Picker's), drawn in the window over everything.
     Components::MenuOverlay menus_;
     ToolTips tips_;
+    std::shared_ptr<ViewInspector> inspector_;
     // What the pane's views present over the window, and what they were last laid out in.
     ViewPresenter presenter_;
     std::pair<Size, Components::HostingEnvironment> laid_;

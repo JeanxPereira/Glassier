@@ -431,8 +431,8 @@ public:
     //@re D SwiftUICore GeometryReaderLayout.sizeThatFits(proposal:subviews:cache:)
     static Size GeometryReaderSize(const ProposedSize& proposal) { return {proposal.width.value_or(0.0), proposal.height.value_or(0.0)}; }
 
-    //@own: the layout of a layout node
-    const LayoutSpec& Spec() const { return *static_cast<const LayoutModel&>(*model).spec; }
+    //@own: the layout of a layout node, the inspector's in its place
+    const LayoutSpec& Spec() const { return adjusted ? *adjusted : *static_cast<const LayoutModel&>(*model).spec; }
 
     Graph::Impl* graph = nullptr;
     std::uint64_t id = 0;
@@ -450,6 +450,8 @@ public:
     EnvironmentValues environment;
     std::optional<Size> shows;   // a scroll view's: the container of what is in it, once it was placed
     bool dirty = false;
+    std::shared_ptr<const LayoutSpec> adjusted;   // Adjust's, of a layout
+    std::optional<double> spacing;                // and of a stack
     std::size_t bodyRuns = 0;
     std::unique_ptr<StackLayout> stack;
     std::vector<LayoutChild*> proxies;   // a layout node's children, as its layout asks them

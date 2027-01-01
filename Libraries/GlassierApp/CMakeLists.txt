@@ -1,5 +1,5 @@
 # What every program over Glassier repeats: where the extracted resources are, the system's theme, its options and its errors, and a window of its own.
-add_library(GlassierApp STATIC AlertPanel.cpp AlertWindow.cpp App.cpp Application.cpp AppearancePhoto.cpp ColorPanelWindow.cpp Dump.cpp GlassPreference.cpp MainMenu.cpp MenuBarExtra.cpp OverlayRun.cpp Stage.cpp ReadyAssets.cpp SettingsButton.cpp SettingsSurface.cpp SettingsWindow.cpp SplitWindow.cpp StandardMenus.cpp Theme.cpp Dragging.cpp ToolTips.cpp ViewPresenter.cpp ViewWindow.cpp WallpaperGradient.cpp WallpaperGroups.cpp Window.cpp ZoomMenu.cpp)
+add_library(GlassierApp STATIC AlertPanel.cpp AlertWindow.cpp App.cpp Application.cpp AppearancePhoto.cpp ColorPanelWindow.cpp Dump.cpp GlassPreference.cpp Inspector.cpp MainMenu.cpp MenuBarExtra.cpp OverlayRun.cpp Stage.cpp ReadyAssets.cpp SettingsButton.cpp SettingsSurface.cpp SettingsWindow.cpp SplitWindow.cpp StandardMenus.cpp Theme.cpp Dragging.cpp ToolTips.cpp ViewPresenter.cpp ViewWindow.cpp WallpaperGradient.cpp WallpaperGroups.cpp Window.cpp ZoomMenu.cpp)
 if(WIN32)
     target_sources(GlassierApp PRIVATE Windows/AlertWindow.cpp Windows/App.cpp Windows/MainMenu.cpp Windows/OverlayLive.cpp Windows/RemoteView.cpp Windows/Window.cpp)
 else()

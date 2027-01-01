@@ -74,6 +74,8 @@ void ReportFailure(std::string_view program, std::string_view what) {
     std::fprintf(stderr, "%.*s: %.*s\n", static_cast<int>(program.size()), program.data(), static_cast<int>(what.size()), what.data());
 }
 
+void Log(std::string_view line) { std::fprintf(stderr, "%.*s\n", static_cast<int>(line.size()), line.data()), std::fflush(stderr); }
+
 // A Wayland program does not choose the focus: the compositor gives it by the person's own rules, whatever is asked here.
 void KeepWindowInactive() {}
 

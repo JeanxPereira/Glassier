@@ -11,6 +11,7 @@
 #include <memory>
 #include <optional>
 #include <span>
+#include <string>
 #include <vector>
 
 // SwiftUI's layouts other than the stacks (SwiftUICore and SwiftUI, 26B131), as the Runtime's Graph runs them: padding, the two frames, ZStack,
@@ -95,6 +96,12 @@ struct Placement {
     bool shown = true;   // false for a child the layout did not choose (ViewThatFits): it is neither drawn nor found
 };
 
+// A number of a layout that an inspector shows and changes.
+struct LayoutAmount {
+    std::string name;
+    double value = 0.0;
+};
+
 class LayoutSpec {
 public:
     virtual ~LayoutSpec() = default;
@@ -121,6 +128,9 @@ public:
     // UnaryLayoutEngine.explicitAlignment(_:at:): that child's explicit guide where the layout places it. Of a layout of several, those its children
     // state, each at its place, together (Layout's default).
     virtual std::optional<double> ExplicitAlignment(AlignmentKey key, Size size, std::span<LayoutChild* const> children, const LayoutContext& context) const;
+    // Its numbers, and the layout with one of them another.
+    virtual std::vector<LayoutAmount> Amounts() const { return {}; }
+    virtual std::shared_ptr<const LayoutSpec> With(std::size_t, double) const { return nullptr; }
 };
 
 // .padding: `insets` nil takes EnvironmentValues.defaultPadding, EdgeInsets(16, 16, 16, 16); only `edges` (Edge.Set bits) are inset.
@@ -131,6 +141,8 @@ public:
     Size SizeThatFits(const ProposedSize&, std::span<LayoutChild* const>, const LayoutContext&) const override;
     std::vector<Placement> Place(const Rect&, const ProposedSize&, std::span<LayoutChild* const>, const LayoutContext&) const override;
     Spacing GetSpacing(std::span<LayoutChild* const>, const LayoutContext&) const override;
+    std::vector<LayoutAmount> Amounts() const override;
+    std::shared_ptr<const LayoutSpec> With(std::size_t amount, double value) const override;
 
 private:
     std::uint8_t edges_;
@@ -144,6 +156,8 @@ public:
     Size SizeThatFits(const ProposedSize&, std::span<LayoutChild* const>, const LayoutContext&) const override;
     std::vector<Placement> Place(const Rect&, const ProposedSize&, std::span<LayoutChild* const>, const LayoutContext&) const override;
     Spacing GetSpacing(std::span<LayoutChild* const>, const LayoutContext&) const override;
+    std::vector<LayoutAmount> Amounts() const override;
+    std::shared_ptr<const LayoutSpec> With(std::size_t amount, double value) const override;
 
 private:
     std::optional<double> width_, height_;

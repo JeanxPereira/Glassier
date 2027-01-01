@@ -1,6 +1,8 @@
 #include <GlassierApp/App.h>
 #include <GlassierApp/Theme.h>
 
+#include "Inspector.h"
+
 #include <Glassier/Asset/Strings.h>
 #include <Glassier/Platform/Clipboard.h>
 #include <Glassier/Platform/Locale.h>
@@ -82,6 +84,11 @@ std::optional<std::string> Arguments::Value(std::string_view name) const {
 // --dark and --light for this run, else the saved choice (Light or Dark), else the system's.
 Appearance Arguments::Theme() const {
     return Has("--dark") ? Appearance::Dark : Has("--light") ? Appearance::Light : SavedAppearance().value_or(SystemAppearance());
+}
+
+void Arguments::UseInspector() const {
+    const char* const asked = std::getenv("GLASSIER_INSPECT");
+    if (Has("--inspect") || (asked != nullptr && asked[0] != 0)) ViewInspector::Enable(Has("--inspect"));
 }
 
 void Arguments::UseLanguage() const {

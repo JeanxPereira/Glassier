@@ -17,6 +17,8 @@
 #include <Glassier/Components/TitlebarAccessory.h>
 #include <Glassier/Window/Metrics.h>
 
+#include "Inspector.h"
+
 #include <algorithm>
 #include <chrono>
 #include <iterator>
@@ -208,6 +210,13 @@ public:
         if (any) TellToolbar();
         if (toolbar_.Stale()) toolbar_.Layout(body, environment), any = true;
         return any;
+    }
+
+    //@own: the columns' trees, then the toolbar's
+    std::vector<ViewInspector::Tree> Trees() const {
+        std::vector<ViewInspector::Tree> trees;
+        for (Components::HostingView* view : Views()) trees.push_back({view});
+        return trees;
     }
 
     //@own: what the columns' views present, the toolbar's too
@@ -472,13 +481,18 @@ public:
         if (menus_.Open() || dragging_.Holds()) tips_.Abort(now);
         if (!tips_.Update(renderer, body, scale, now, appearance, measure_, font, resources_, error)) return false;
         std::ranges::copy(tips_.Layers(), std::back_inserter(order));
+        if (ViewInspector::Enabled()) {
+            if (!inspector_.Update(renderer, Trees(), body, scale, now, environment, font, resources_, error)) return false;
+            if (inspector_.Shows()) order.push_back(&inspector_.Root());
+        }
         Components::ArrangeSublayers(parent, order);
         return true;
     }
 
     //@own: the tool tips', then the views'
     bool Pointer(const Platform::PointerEvent& event) {
-        const bool told = Told(event);
+        if (inspector_.Pointer(event)) return true;
+        const bool told = Told(event) || inspector_.Shows();
         using Phase = Runtime::PointerPhase;
         const Phase phase = Platform::PhaseOf(event.type);
         if (phase == Phase::Down) return tips_.Abort(Now()), told;
@@ -571,6 +585,7 @@ public:
 
     //@own: an open menu's, else the view's
     bool Key(Runtime::Key key, Runtime::KeyPhase phase, Runtime::KeyModifiers modifiers) {
+        if (inspector_.Key(key, phase, modifiers)) return true;
         tips_.Abort(Now());
         if (dragging_.Holds()) {
             if (key == Runtime::Key::Escape && phase == Runtime::KeyPhase::Down) dragging_.Cancel();
@@ -650,11 +665,18 @@ public:
         view_.ReleaseLayers();
         if (columns_) columns_->Release();
         menus_.Release();
-        presenter_.Release(), tips_.Release(), dragging_.Release();
+        presenter_.Release(), tips_.Release(), dragging_.Release(), inspector_.Release();
         menusReady_ = false;
     }
 
 private:
+    //@own: what the window shows, a sheet over the rest. A popover's own window is not looked at
+    std::vector<ViewInspector::Tree> Trees() {
+        std::vector<ViewInspector::Tree> trees = columns_ ? columns_->Trees() : std::vector<ViewInspector::Tree>{{&view_}};
+        Point corner{};
+        if (Components::HostingView* const modal = presenter_.ModalView(&corner)) trees.push_back({modal, corner});
+        return trees;
+    }
     //@own: of the view, or of a split view's columns
     std::vector<Components::PresentationAt> Presentations() { return columns_ ? columns_->Presentations() : Components::PresentationsOf(view_.List(), view_.Origin()); }
 
@@ -693,6 +715,7 @@ private:
     Components::MenuOverlay menus_;
     ViewPresenter presenter_;   // what the views present over the window
     ToolTips tips_;
+    ViewInspector inspector_;
     Dragging dragging_{[this](Runtime::DropPhase phase, Point point, const Runtime::Transfer& transfer) { return Drop(phase, point, transfer); }};
     std::shared_ptr<const Components::LabelMeasure> measure_;
     Platform::WindowHost* host_ = nullptr;
