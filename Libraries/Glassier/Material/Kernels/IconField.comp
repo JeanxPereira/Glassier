@@ -1,0 +1,121 @@
+// The distance from each pixel of an image to the edge of what it covers, in pixels, negative inside, and the way out. The edge's pixels are
+// RenderBox's: each holds the step from its middle to the edge, from the coverage about it (apply_distance_filter); the nearest one is then
+// brought to every pixel by jumps that halve.
+//
+// The same jumps find the nearest pixel that is not covered, for the ring a shadow is cast by.
+//
+// Bindings (storage buffers): 0 the image, 1 the edge pixels' steps, 2 and 3 the nearest one of each pixel, read and written, 4 the result,
+// 5 the rows of numbers. The places 1 to 3 are of a grid one pixel larger on every side.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint step;      // 0: the edge's pixels; 1: the uncovered ones; 2: a jump; 3: the distance; 4: the ring
+    uint side;
+    int jump;
+    uint table;     // RenderBox's table of steps, sixty-four rows
+    float ring;     // the ring's width
+} arguments;
+
+layout(std430, binding = 0) readonly buffer Covered { uvec2 covered[]; };
+layout(std430, binding = 1) buffer Steps { uvec2 steps[]; };
+layout(std430, binding = 2) readonly buffer From { uint from[]; };
+layout(std430, binding = 3) writeonly buffer To { uint to[]; };
+layout(std430, binding = 4) writeonly buffer Field { uvec2 field[]; };
+layout(std430, binding = 5) readonly buffer Rows { vec4 rows[]; };
+
+#include "IconPixels.glsl"
+
+const uint kNone = 0xFFFFFFFFu;
+
+//@own: the coverage at a pixel, none outside the image
+float At(ivec2 p)
+{
+    const int side = int(arguments.side);
+    return any(lessThan(p, ivec2(0))) || p.x >= side || p.y >= side ? 0.0 : Unit(unpackHalf2x16(covered[p.y * side + p.x].y).y);
+}
+
+//@own: a place of the larger grid
+uint Place(ivec2 p) { return uint((p.y + 1) * (int(arguments.side) + 2) + p.x + 1); }
+
+//@own: the table's number at a column and a row
+float Step(int i, int j) { const int at = clamp(i, 0, 15) + 16 * clamp(j, 0, 15); return rows[arguments.table + uint(at >> 2)][at & 3]; }
+
+// The step of an edge pixel: along the coverage's gradient, as far as the table says for the coverage and the gradient's aspect.
+//@re D RenderBox apply_distance_filter
+bool Edge(ivec2 p, out vec2 away, out vec2 normal)
+{
+    const float nw = At(p + ivec2(-1, -1)), n = At(p + ivec2(0, -1)), ne = At(p + ivec2(1, -1)), w = At(p + ivec2(-1, 0)), a = At(p),
+                e = At(p + ivec2(1, 0)), sw = At(p + ivec2(-1, 1)), s = At(p + ivec2(0, 1)), se = At(p + ivec2(1, 1));
+    const vec2 g = vec2(ne + se - nw - sw + 2.0 * (e - w), sw + se - nw - ne + 2.0 * (s - n));
+    const float m = dot(g, g);
+    if (!(m > 15.0 || (m > 0.5 && a > 0.0026041667 && a < 0.9973958))) return false;
+    normal = g / sqrt(m);
+    const vec2 b = abs(normal);
+    const float fa = a * 16.0 - 0.5, fb = min(b.x, b.y) * 16.0 / max(b.x, b.y) - 0.5;
+    const int i = int(floor(fa)), j = int(floor(fb));
+    away = normal * mix(mix(Step(i, j), Step(i + 1, j), fract(fa)), mix(Step(i, j + 1), Step(i + 1, j + 1), fract(fa)), fract(fb));
+    return true;
+}
+
+//@own: entry point: one of the steps
+void main()
+{
+    const int side = int(arguments.side), larger = side + 2;
+    const ivec2 grid = ivec2(gl_GlobalInvocationID.xy), p = grid - 1;
+    if (arguments.step >= 3u) {
+        if (grid.x >= side || grid.y >= side) return;
+        const uint nearest = from[Place(grid)];
+        const float a = At(grid);
+        if (arguments.step == 4u) {
+            float ring = 0.0;
+            if (a >= 0.5) {
+                const ivec2 q = ivec2(int(nearest) % larger, int(nearest) / larger) - 1;
+                ring = 1.0 - Unit(distance(vec2(grid), vec2(q)) - arguments.ring);
+            }
+            field[grid.y * side + grid.x] = uvec2(floatBitsToUint(ring), 0u);
+            return;
+        }
+        if (nearest == kNone) {
+            field[grid.y * side + grid.x] = uvec2(floatBitsToUint(a < 0.5 ? 1.0e6 : -1.0e6), 0u);
+            return;
+        }
+        const ivec2 q = ivec2(int(nearest) % larger, int(nearest) / larger) - 1;
+        const vec2 normal = unpackHalf2x16(steps[nearest].y), along = vec2(-normal.y, normal.x);
+        vec2 to = vec2(q - grid) + unpackHalf2x16(steps[nearest].x);
+        const float slip = -dot(along, to);
+        if (abs(slip) < 0.8) to += along * slip;
+        field[grid.y * side + grid.x] = uvec2(floatBitsToUint(a < 0.50196078 ? length(to) : -length(to)), packHalf2x16(-normal));
+        return;
+    }
+    if (grid.x >= larger || grid.y >= larger) return;
+    const uint here = Place(p);
+    if (arguments.step == 0u) {
+        vec2 away, normal;
+        const bool edge = Edge(p, away, normal);
+        if (edge) steps[here] = uvec2(packHalf2x16(away), packHalf2x16(normal));
+        to[here] = edge ? here : kNone;
+        return;
+    }
+    if (arguments.step == 1u) {
+        steps[here] = uvec2(0u);
+        to[here] = At(p) >= 0.5 ? kNone : here;
+        return;
+    }
+    uint best = kNone;
+    float least = 1.0e30;
+    for (int j = -1; j <= 1; ++j)
+        for (int i = -1; i <= 1; ++i) {
+            const ivec2 q = grid + ivec2(i, j) * arguments.jump;
+            if (any(lessThan(q, ivec2(0))) || q.x >= larger || q.y >= larger) continue;
+            const uint seed = from[q.y * larger + q.x];
+            if (seed == kNone) continue;
+            const vec2 to = vec2(ivec2(int(seed) % larger, int(seed) / larger) - grid) + unpackHalf2x16(steps[seed].x);
+            const float far = dot(to, to);
+            if (far < least) least = far, best = seed;
+        }
+    to[here] = best;
+}

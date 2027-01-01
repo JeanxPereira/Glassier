@@ -1,0 +1,153 @@
+// One shape of an icon's art drawn over an image: each pixel is covered by the exact area of the shape in it, and takes the paint's colour at
+// its middle. The area is the sum over the outline's segments of what each sweeps to its right, signed, which the fill rule turns to a
+// coverage.
+//
+// Bindings (storage buffers): 0 the image, 1 the rows of numbers (the segments, a paint's ramp), 2 a picture's pixels.
+//
+// A workgroup first lists the segments that reach its pixels: those at its heights that do not lie wholly to its right.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Arguments
+{
+    ivec2 origin;      // the first pixel
+    uint width;
+    uint height;
+    uint first;        // the segments' first row: (x0, y0, x1, y1) in pixels
+    uint count;
+    uint evenOdd;
+    uint paint;        // 0: `color`; 1: a linear gradient; 2: a radial one; 3: a picture
+    vec4 color;        // straight; of a radial gradient, the focus in xy
+    vec4 across;       // a pixel's place in the paint: x' = across.x * x + across.y * y + across.z
+    vec4 down;
+    uint ramp;         // the gradient's first row, or the picture's
+    uint stops;        // the gradient's pieces
+    uint spread;       // beyond its ends: 0 the end colours, 1 back and forth, 2 over again
+    float opacity;
+} arguments;
+
+layout(std430, binding = 0) buffer Target { uvec2 target[]; };
+layout(std430, binding = 1) readonly buffer Rows { vec4 rows[]; };
+layout(std430, binding = 2) readonly buffer Picture { uvec2 picture[]; };
+
+#include "IconPixels.glsl"
+
+const uint kListed = 1024u;   // a longer list is every segment
+shared uint listCount;
+shared int winding;           // of the segments that pass the whole group's height on its left
+shared uint list[kListed];
+
+//@own: the integral of a ramp held between 0 and 1
+float Ramped(float u) { return u <= 0.0 ? 0.0 : (u >= 1.0 ? u - 0.5 : 0.5 * u * u); }
+
+//@own: the signed area of a pixel that lies to the right of a segment
+float Swept(vec4 s, vec2 p)
+{
+    const float y0 = clamp(s.y, p.y, p.y + 1.0), y1 = clamp(s.w, p.y, p.y + 1.0), dy = y1 - y0;
+    if (dy == 0.0) return 0.0;
+    const float slope = (s.z - s.x) / (s.w - s.y), right = p.x + 1.0 - s.x;
+    const float u0 = right - (y0 - s.y) * slope, u1 = right - (y1 - s.y) * slope, low = min(u0, u1), high = max(u0, u1);
+    if (low >= 1.0) return dy;
+    if (high <= 0.0) return 0.0;
+    return high - low < 1.0e-3 ? dy * Unit(0.5 * (low + high)) : dy * (Ramped(high) - Ramped(low)) / (high - low);
+}
+
+//@own: a gradient's straight colour at a place from 0 to 1: the piece it falls in, a cubic from its beginning
+vec4 RampAt(float t)
+{
+    if (arguments.spread == 1u) t = 1.0 - abs(mod(t, 2.0) - 1.0);
+    else if (arguments.spread == 2u) t = fract(t);
+    uint piece = arguments.ramp;
+    for (uint i = 1u; i < arguments.stops; ++i)
+        if (rows[arguments.ramp + 5u * i].x <= t) piece = arguments.ramp + 5u * i;
+    const float f = Unit((t - rows[piece].x) * rows[piece].y);
+    return rows[piece + 1u] + f * (rows[piece + 2u] + f * (rows[piece + 3u] + f * rows[piece + 4u]));
+}
+
+//@own: a picture's premultiplied colour between its pixels, nothing outside it
+vec4 PictureAt(vec2 at, ivec2 size)
+{
+    const vec2 p = at - 0.5, whole = floor(p), f = p - whole;
+    vec4 sum = vec4(0.0);
+    for (int j = 0; j < 2; ++j)
+        for (int i = 0; i < 2; ++i) {
+            const ivec2 q = ivec2(whole) + ivec2(i, j);
+            if (any(lessThan(q, ivec2(0))) || any(greaterThanEqual(q, size))) continue;
+            sum += Unpacked(picture[uint(q.y * size.x + q.x)]) * (i == 1 ? f.x : 1.0 - f.x) * (j == 1 ? f.y : 1.0 - f.y);
+        }
+    return sum;
+}
+
+//@own: a place of the paint from a place of the image
+vec2 Placed(vec2 p) { return vec2(dot(arguments.across.xyz, vec3(p, 1.0)), dot(arguments.down.xyz, vec3(p, 1.0))); }
+
+//@own: the paint's premultiplied colour at a pixel
+vec4 PaintAt(vec2 middle)
+{
+    if (arguments.paint == 0u) return vec4(arguments.color.rgb * arguments.color.a, arguments.color.a);
+    if (arguments.paint == 3u) {
+        // The picture's row: its size, the samples a pixel takes along each side, 1 when it is laid again in every cell of 1 by 1; then a
+        // place of a cell to one of the picture.
+        const vec4 about = rows[arguments.ramp], toX = rows[arguments.ramp + 1u], toY = rows[arguments.ramp + 2u];
+        const int taps = int(about.z);
+        vec4 sum = vec4(0.0);
+        for (int j = 0; j < taps; ++j)
+            for (int i = 0; i < taps; ++i) {
+                vec2 cell = Placed(middle - 0.5 + (vec2(i, j) + 0.5) / float(taps));
+                if (about.w != 0.0) cell = fract(cell);
+                sum += PictureAt(vec2(dot(toX.xyz, vec3(cell, 1.0)), dot(toY.xyz, vec3(cell, 1.0))), ivec2(about.xy));
+            }
+        return sum / float(taps * taps);
+    }
+    const vec2 at = Placed(middle);
+    float t = at.x;
+    if (arguments.paint == 2u) {
+        const vec2 focus = arguments.color.xy, away = at - focus;
+        const float room = max(1.0 - dot(focus, focus), 1.0e-6), along = dot(away, focus);
+        t = (along + sqrt(max(along * along + room * dot(away, away), 0.0))) / room;
+    }
+    const vec4 color = RampAt(t);
+    return vec4(color.rgb * color.a, color.a);
+}
+
+//@own: entry point: the group's segments listed, then each pixel's coverage and colour
+void main()
+{
+    const ivec2 corner = arguments.origin + ivec2(gl_WorkGroupID.xy) * 16;
+    if (gl_LocalInvocationIndex == 0u) listCount = 0u, winding = 0;
+    barrier();
+    const float top = float(corner.y), bottom = top + 16.0, left = float(corner.x), right = left + 16.0;
+    for (uint i = gl_LocalInvocationIndex; i < arguments.count; i += 256u) {
+        const vec4 s = rows[arguments.first + i];
+        const float from = min(s.y, s.w), to = max(s.y, s.w);
+        if (from == to || to <= top || from >= bottom || min(s.x, s.z) >= right) continue;
+        if (max(s.x, s.z) <= left && from <= top && to >= bottom) {
+            atomicAdd(winding, s.w > s.y ? 1 : -1);
+            continue;
+        }
+        const uint at = atomicAdd(listCount, 1u);
+        if (at < kListed) list[at] = i;
+    }
+    barrier();
+    const ivec2 pixel = corner + ivec2(gl_LocalInvocationID.xy);
+    if (any(lessThan(pixel, ivec2(0))) || pixel.x >= int(arguments.width) || pixel.y >= int(arguments.height)) return;
+    float area = 0.0;
+    if (listCount <= kListed) {
+        area = float(winding);
+        for (uint i = 0u; i < listCount; ++i) area += Swept(rows[arguments.first + list[i]], vec2(pixel));
+    } else {
+        for (uint i = 0u; i < arguments.count; ++i) area += Swept(rows[arguments.first + i], vec2(pixel));
+    }
+    area = abs(area);
+    float coverage = Unit(area);
+    if (arguments.evenOdd != 0u) {
+        area = mod(area, 2.0);
+        coverage = area > 1.0 ? 2.0 - area : area;
+    }
+    if (coverage <= 1.0e-5) return;
+    const vec4 source = PaintAt(vec2(pixel) + 0.5) * (coverage * arguments.opacity);
+    const uint at = uint(pixel.y) * arguments.width + uint(pixel.x);
+    target[at] = Packed(source + Unpacked(target[at]) * (1.0 - source.a));
+}

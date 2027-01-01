@@ -1,0 +1,41 @@
+// One way of a Gaussian over an image: along its rows, then along its columns.
+//
+// Bindings (storage buffers): 0 the image read, 1 the one written.
+#version 450
+#extension GL_GOOGLE_include_directive : require
+
+layout(local_size_x = 16, local_size_y = 16) in;
+
+layout(push_constant) uniform Arguments
+{
+    uint side;
+    uint columns;   // 1: along the columns
+    int reach;      // the pixels on each side of one it takes
+    float fall;     // 1 / (2 sigma^2)
+    uint held;      // 1: the image's edge goes on outside it; 0: nothing is there
+} arguments;
+
+layout(std430, binding = 0) readonly buffer From { uvec2 from[]; };
+layout(std430, binding = 1) writeonly buffer To { uvec2 to[]; };
+
+#include "IconPixels.glsl"
+
+//@own: entry point: the weighted sum along one way
+void main()
+{
+    const ivec2 pixel = ivec2(gl_GlobalInvocationID.xy);
+    const int side = int(arguments.side);
+    if (pixel.x >= side || pixel.y >= side) return;
+    const int place = arguments.columns != 0u ? pixel.y : pixel.x;
+    vec4 sum = vec4(0.0);
+    float weights = 0.0;
+    for (int i = -arguments.reach; i <= arguments.reach; ++i) {
+        const float weight = exp(-float(i * i) * arguments.fall);
+        weights += weight;
+        int at = place + i;
+        if (arguments.held != 0u) at = clamp(at, 0, side - 1);
+        else if (at < 0 || at >= side) continue;
+        sum += weight * Unpacked(from[arguments.columns != 0u ? at * side + pixel.x : pixel.y * side + at]);
+    }
+    to[pixel.y * side + pixel.x] = Packed(sum / weights);
+}
