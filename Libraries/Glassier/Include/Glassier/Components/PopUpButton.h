@@ -54,6 +54,7 @@ struct PopUpButtonView {
     int selection = 0;
     std::function<void(int)> action;
     std::vector<MenuItem> icons = {};   // for each title, an item whose symbol or picture is its icon, in the button and in the menu
+    std::function<void(int)> preview = {};   // told the title the menu's highlight is on, -1 when it is on none any more
     Runtime::State<bool> open = false, hovered = false;
     Runtime::State<std::shared_ptr<PopUpSearch>> search = std::make_shared<PopUpSearch>();
     Runtime::Element body();
@@ -78,8 +79,9 @@ Runtime::Element ArrowlessPopUp(std::vector<MenuItem> items);
 // view's to draw.
 Runtime::Element MenuArea(std::function<std::vector<MenuItem>()> items, Runtime::State<bool> open, std::function<void(bool)> hovered = {});
 
-// An empty title is a Divider between two of the menu's sections: it has a number as the others do, and is never chosen.
-Runtime::Element PopUpButton(std::vector<std::string> titles, int selection, std::function<void(int)> action = {});
+// An empty title is a Divider between two of the menu's sections: it has a number as the others do, and is never chosen. `preview` is told the title
+// the open menu's highlight is on, and -1 when it leaves it: what would be chosen may be shown before it is.
+Runtime::Element PopUpButton(std::vector<std::string> titles, int selection, std::function<void(int)> action = {}, std::function<void(int)> preview = {});
 //@own: the binding's value and its write
 inline Runtime::Element PopUpButton(std::vector<std::string> titles, Runtime::Binding<int> selection) {
     return PopUpButton(std::move(titles), *selection, selection.Setter());

@@ -6,9 +6,11 @@
 #include <Glassier/Types.h>
 
 #include <cstdint>
+#include <filesystem>
 #include <functional>
 #include <memory>
 #include <string>
+#include <vector>
 
 struct wl_data_device_manager;
 struct wl_display;
@@ -34,6 +36,10 @@ public:
     // The same of a picture, as a PNG file's bytes; empty without one.
     std::string Picture();
     bool SetPicture(std::string png);
+    bool HasPicture() const;
+    std::vector<std::filesystem::path> Files();
+    // The selections there have been.
+    std::uint64_t Changes() const;
     // The calling thread's, null without a window.
     static WaylandDataDevice* OfThread();
 

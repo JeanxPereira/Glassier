@@ -61,6 +61,7 @@ struct MenuItem {
     bool hierarchical = false;   // its symbol's layers at their levels' opacities (configurationPreferringHierarchical)
     bool header = false;         // a section's header (sectionHeaderWithTitle:), which cannot be chosen
     std::function<void()> action = {};
+    std::function<void(bool)> highlight = {};   // told when the highlight comes to the item, and when it leaves it or the menu closes
     std::vector<MenuItem> submenu = {};
     std::function<std::vector<MenuItem>()> opens = {};   // or one made each time it opens (a folder's files)
     bool Marked() const { return checked || mark; }

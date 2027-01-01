@@ -129,6 +129,36 @@ TEST_CASE("MenuSession: a submenu made when it opens is asked for then, and a he
     CHECK(made == 1);
 }
 
+TEST_CASE("MenuSession: an item is told when the highlight comes to it, and that it goes before the choice is done") {
+    WideMeasure measure;
+    std::string told;
+    MenuRequest request;
+    for (const char* title : {"A", "B"}) {
+        MenuItem item = Item(title);
+        item.highlight = [&told, title](bool on) { told += (on ? "+" : "-") + std::string(title); };
+        request.items.push_back(std::move(item));
+    }
+    request.at = {100.0, 100.0}, request.pressed = false;
+    {
+        MenuSession session(request, measure, 2.0, kScreen, 0.0);
+        session.OnKey(Key::Down, KeyPhase::Down, 0.0);
+        session.OnKey(Key::Down, KeyPhase::Down, 0.1);
+        CHECK(told == "+A-A+B");
+        session.OnKey(Key::Return, KeyPhase::Down, 0.2);
+        session.Tick(0.21);
+        CHECK(told == "+A-A+B");
+        session.Tick(0.5);
+        REQUIRE(session.Ended());
+        CHECK(told == "+A-A+B-B");
+    }
+    told.clear();
+    {
+        MenuSession session(request, measure, 2.0, kScreen, 0.0);
+        session.OnKey(Key::Down, KeyPhase::Down, 0.0);
+    }
+    CHECK(told == "+A-A");
+}
+
 TEST_CASE("MenuSession: a submenu goes to the left where the screen ends") {
     Rig rig;
     MenuRequest request;

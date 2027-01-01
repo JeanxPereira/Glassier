@@ -7,6 +7,7 @@
 #include <functional>
 #include <memory>
 #include <optional>
+#include <utility>
 #include <vector>
 
 // An open menu and its submenus as AppKit's NSMenuTrackingSession tracks them on 26B131 (Notes: AppKit\MenuTracking.md): the pointer, the
@@ -19,6 +20,9 @@ namespace Glassier::Components {
 class MenuSession {
 public:
     MenuSession(MenuRequest request, const LabelMeasure& measure, double scale, const Rect& available, double now);
+    ~MenuSession();
+    MenuSession(const MenuSession&) = delete;
+    MenuSession& operator=(const MenuSession&) = delete;
 
     struct Level {
         std::uint64_t id = 0;        // another menu has another
@@ -55,6 +59,12 @@ private:
     void Choose(std::size_t level, std::size_t item, double now);
     void AutoScroll(Point point, double now);
     void Add(MenuRequest request);
+    void TellHighlight();
+    // Tells the items of the highlight once the event is over.
+    struct Telling {
+        MenuSession& session;
+        ~Telling() { session.TellHighlight(); }
+    };
 
     const LabelMeasure& measure_;
     double scale_;
@@ -108,6 +118,10 @@ private:
         bool out = true;
     };
     std::optional<Flash> flash_;
+
+    // The item that was told it has the highlight: its menu's id and its place there.
+    std::pair<std::uint64_t, std::size_t> lit_{};
+    std::function<void(bool)> unlight_;
 };
 
 } // namespace Glassier::Components

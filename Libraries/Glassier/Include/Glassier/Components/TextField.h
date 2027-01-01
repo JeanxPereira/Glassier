@@ -174,6 +174,8 @@ inline Runtime::Element EditedSearchField(std::string placeholder, Runtime::Bind
 // Seam: TextFieldEscape (what Escape does to the line; it is left to the window).
 struct TextFieldOptions {
     std::function<void()> submit = {};   // told of Return (onSubmit)
+    // Told of a key before the line is; true when it is taken. With it the arrows of a number's field change the number in place of moving the caret.
+    std::function<bool(const Runtime::KeyPress&)> keys = {};
     std::string prompt = {};             // TextField(_:text:prompt:)
     double pointSize = 13.0;             // the environment's font, the body's without one
     ButtonBorderShape shape = {};        // textInputBorderShape: a capsule, or the control size's rounded rectangle for any other

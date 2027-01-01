@@ -34,6 +34,30 @@ MenuSession::MenuSession(MenuRequest request, const LabelMeasure& measure, doubl
     Add(std::move(request));
 }
 
+//@own: the item that has the highlight told that it goes
+MenuSession::~MenuSession() {
+    ended_ = true;
+    TellHighlight();
+}
+
+// A choice that flashes keeps the highlight it was made with.
+//@own: the last highlighted item told, and the one before it
+void MenuSession::TellHighlight() {
+    if (flash_ && !ended_) return;
+    std::pair<std::uint64_t, std::size_t> now{};
+    std::function<void(bool)> light;
+    for (std::size_t i = ended_ ? 0 : levels_.size(); i-- > 0;) {
+        const std::optional<std::size_t> item = levels_[i]->menu.Highlighted();
+        if (!item) continue;
+        now = {levels_[i]->id, *item}, light = levels_[i]->menu.Request().items[*item].highlight;
+        break;
+    }
+    if (now == lit_) return;
+    lit_ = now;
+    if (const std::function<void(bool)> before = std::exchange(unlight_, light)) before(false);
+    if (light) light(true);
+}
+
 //@own: a menu over the last one
 void MenuSession::Add(MenuRequest request) {
     levels_.push_back(std::make_unique<Level>(Level{++ids_, 0, Menu(std::move(request), measure_, scale_)}));
@@ -198,6 +222,7 @@ void MenuSession::Choose(std::size_t level, std::size_t item, double now) {
 //@own: a pointer event
 void MenuSession::OnPointer(Runtime::PointerPhase phase, Point p, double now) {
     using Phase = Runtime::PointerPhase;
+    const Telling telling{*this};
     if (ended_ || flash_) return;
     Tick(now);
     if (ended_ || flash_) return;
@@ -243,6 +268,7 @@ void MenuSession::OnPointer(Runtime::PointerPhase phase, Point p, double now) {
 
 //@re D AppKit -[NSMenuScrollView _handleScrollEvent:]
 void MenuSession::OnWheel(Point p, double lines, double now) {
+    const Telling telling{*this};
     if (ended_ || flash_ || lines == 0.0) return;
     const std::optional<std::size_t> level = LevelAt(p);
     if (!level) return;
@@ -259,6 +285,7 @@ void MenuSession::OnWheel(Point p, double lines, double now) {
 //@re D AppKit -[NSMenuTrackingSession _arrowRightKeyEventHandler]
 void MenuSession::OnKey(Runtime::Key key, Runtime::KeyPhase phase, double now) {
     using Runtime::Key;
+    const Telling telling{*this};
     if (ended_ || flash_ || phase == Runtime::KeyPhase::Up) return;
     std::size_t level = levels_.size() - 1;
     while (level > 0 && !levels_[level]->menu.Highlighted()) --level;
@@ -305,6 +332,7 @@ void MenuSession::OnKey(Runtime::Key key, Runtime::KeyPhase phase, double now) {
 //@own: the times that have come
 void MenuSession::Tick(double now) {
     if (ended_) return;
+    const Telling telling{*this};
     if (flash_) {
         Level& at = *levels_[flash_->level];
         if (flash_->out && now >= flash_->back) {

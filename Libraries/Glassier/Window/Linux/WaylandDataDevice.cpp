@@ -90,6 +90,7 @@ struct WaylandDataDevice::Impl {
     wl_data_source* source = nullptr;             // this window's own, while it is the selection
     std::shared_ptr<const std::string> text;      // what it is, or a picture's file
     bool picture = false;
+    std::uint64_t changes = 0;
 
     // A drag over the window. What another program's carries is read through a pipe, a type after the other, before the window is told of it.
     struct Incoming {
@@ -301,6 +302,7 @@ WaylandDataDevice::WaylandDataDevice(wl_display* display, wl_data_device_manager
         [](void* data, wl_data_device*, wl_data_offer* offer) {
             auto& impl = *static_cast<Impl*>(data);
             impl.selection = impl.Take(offer);
+            ++impl.changes;
         },
     };
     wl_data_device_add_listener(impl_->device, &devices, impl_.get());
@@ -429,6 +431,20 @@ std::string WaylandDataDevice::Picture() {
 //@own: a PNG file as such
 bool WaylandDataDevice::SetPicture(std::string png) { return impl_->Select(std::move(png), std::span(kPictureTypes).first(1)) && (impl_->picture = true); }
 
+//@own: the same types, not read
+bool WaylandDataDevice::HasPicture() const {
+    if (impl_->source != nullptr) return impl_->picture;
+    return impl_->selection && std::ranges::any_of(kPictureTypes, [&](const char* type) { return impl_->selection->Has(type); });
+}
+
+//@own: another program's files
+std::vector<std::filesystem::path> WaylandDataDevice::Files() {
+    return impl_->source == nullptr && impl_->selection && impl_->selection->Has(kFilesType) ? PathsOfUriList(impl_->Read(kFilesType)) : std::vector<std::filesystem::path>();
+}
+
+//@own: accessor
+std::uint64_t WaylandDataDevice::Changes() const { return impl_->changes; }
+
 //@own: the calling thread's window's selection
 std::string ClipboardText() {
     WaylandDataDevice* const device = WaylandDataDevice::OfThread();
@@ -453,6 +469,24 @@ bool SetClipboardImage(const Image& image) {
     WaylandDataDevice* const device = WaylandDataDevice::OfThread();
     const std::vector<std::uint8_t> png = device != nullptr ? PngBytes(image) : std::vector<std::uint8_t>();
     return !png.empty() && device->SetPicture(std::string(png.begin(), png.end()));
+}
+
+//@own: the calling thread's window's selection
+bool ClipboardHasImage() {
+    const WaylandDataDevice* const device = WaylandDataDevice::OfThread();
+    return device != nullptr && device->HasPicture();
+}
+
+//@own: the calling thread's window's selection
+std::vector<std::filesystem::path> ClipboardFiles() {
+    WaylandDataDevice* const device = WaylandDataDevice::OfThread();
+    return device != nullptr ? device->Files() : std::vector<std::filesystem::path>();
+}
+
+//@own: the calling thread's window's selections
+std::uint64_t ClipboardChanges() {
+    const WaylandDataDevice* const device = WaylandDataDevice::OfThread();
+    return device != nullptr ? device->Changes() : 0;
 }
 
 } // namespace Glassier::Platform

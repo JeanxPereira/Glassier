@@ -220,7 +220,7 @@ int ItemWithPartialTitle(const std::vector<std::string>& titles, const std::stri
 Runtime::Element PopUpButtonView::body() {
     const bool chosen = selection >= 0 && selection < static_cast<int>(titles.size());
     return ButtonLeaf(chosen ? titles[static_cast<std::size_t>(selection)] : std::string(), titles, false, open, hovered, *search,
-                      [titles = titles, selection = selection, action = action, icons = icons] {
+                      [titles = titles, selection = selection, action = action, icons = icons, preview = preview] {
                           MenuRequest request;
                           for (std::size_t i = 0; i < titles.size(); ++i) {
                               if (titles[i].empty()) {
@@ -234,6 +234,7 @@ Runtime::Element PopUpButtonView::body() {
                               item.action = [action, i] {
                                   if (action) action(static_cast<int>(i));
                               };
+                              if (preview) item.highlight = [preview, i](bool on) { preview(on ? static_cast<int>(i) : -1); };
                               request.items.push_back(std::move(item));
                           }
                           if (!titles.empty()) request.positioned = static_cast<std::size_t>(std::clamp(selection, 0, static_cast<int>(titles.size()) - 1));
@@ -288,8 +289,8 @@ Runtime::Element MenuArea(std::function<std::vector<MenuItem>()> items, Runtime:
 Runtime::Element MenuButton(std::string title, std::vector<MenuItem> items) { return MenuButtonView{std::move(title), std::move(items)}; }
 
 //@own: Picker(selection:) in the menu style
-Runtime::Element PopUpButton(std::vector<std::string> titles, int selection, std::function<void(int)> action) {
-    return PopUpButtonView{std::move(titles), selection, std::move(action)};
+Runtime::Element PopUpButton(std::vector<std::string> titles, int selection, std::function<void(int)> action, std::function<void(int)> preview) {
+    return PopUpButtonView{.titles = std::move(titles), .selection = selection, .action = std::move(action), .preview = std::move(preview)};
 }
 
 // The arrows' own border shows only where the button's waits for the pointer (sub_195DEE6EC): the same fill, in a circle for the classes medium,

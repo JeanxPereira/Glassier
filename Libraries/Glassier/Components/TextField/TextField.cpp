@@ -134,7 +134,7 @@ class FieldInput : public LineInput {
 public:
     //@own: a field's input
     FieldInput(const TextFieldView& view, TextFieldLook look, std::shared_ptr<const BezelDrawing> bezel, std::shared_ptr<const Clipboard> clipboard, bool enabled)
-        : LineInput(std::move(look), std::move(clipboard), enabled, view.revision, view.focused), action_(view.action), submit_(view.options.submit),
+        : LineInput(std::move(look), std::move(clipboard), enabled, view.revision, view.focused), action_(view.action), submit_(view.options.submit), keys_(view.options.keys),
           bezel_(std::move(bezel)) {}
 
     // focusRingType is the default around a bezel, whose shape is the focus effect's, and none for the border style 0.
@@ -149,6 +149,7 @@ public:
     //@re D SwiftUI SwiftUI.PlatformTextFieldCoordinator.controlAction
     bool OnKey(Runtime::Key key, Runtime::KeyPhase phase, Runtime::KeyModifiers modifiers) override {
         if (!enabled_ || phase == Runtime::KeyPhase::Up) return false;
+        if (keys_ && keys_({key, phase, modifiers})) return true;
         if (key != Runtime::Key::Return) return LineInput::OnKey(key, phase, modifiers);
         if (!submit_) return false;
         submit_();
@@ -172,6 +173,7 @@ private:
 
     std::function<void(std::string)> action_;
     std::function<void()> submit_;
+    std::function<bool(const Runtime::KeyPress&)> keys_;
     std::shared_ptr<const BezelDrawing> bezel_;
 };
 

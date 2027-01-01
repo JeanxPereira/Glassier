@@ -11,6 +11,7 @@
 #include <cstring>
 #include <iterator>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -145,5 +146,27 @@ bool SetClipboardImage(const Image& image) {
     CloseClipboard();
     return rich || plain;
 }
+
+//@own: a PNG or a bitmap
+bool ClipboardHasImage() { return IsClipboardFormatAvailable(PngFormat()) || IsClipboardFormatAvailable(CF_DIB); }
+
+//@own: CF_HDROP's paths
+std::vector<std::filesystem::path> ClipboardFiles() {
+    std::vector<std::filesystem::path> files;
+    if (!IsClipboardFormatAvailable(CF_HDROP) || !OpenWaiting()) return files;
+    if (const auto drop = static_cast<HDROP>(GetClipboardData(CF_HDROP)); drop != nullptr) {
+        const UINT count = DragQueryFileW(drop, 0xFFFFFFFF, nullptr, 0);
+        for (UINT i = 0; i < count; ++i) {
+            std::wstring path(DragQueryFileW(drop, i, nullptr, 0), L'\0');
+            DragQueryFileW(drop, i, path.data(), static_cast<UINT>(path.size() + 1));
+            files.emplace_back(std::move(path));
+        }
+    }
+    CloseClipboard();
+    return files;
+}
+
+//@own: the system's own count
+std::uint64_t ClipboardChanges() { return GetClipboardSequenceNumber(); }
 
 } // namespace Glassier::Platform
