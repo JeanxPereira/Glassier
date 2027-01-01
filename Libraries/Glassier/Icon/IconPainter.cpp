@@ -208,6 +208,10 @@ struct ArtDrawer {
         const bool shows = node.fill.kind != ArtPaint::Kind::None && (node.fill.kind != ArtPaint::Kind::Solid || node.fill.color.a > 0);
         return fill ? shows || paintsHidden : shows;
     }
+    bool Strokes(const ArtNode& node) const {
+        const bool shows = node.strokeFill.kind != ArtPaint::Kind::None;
+        return fill ? shows && (node.strokeFill.kind != ArtPaint::Kind::Solid || node.strokeFill.color.a > 0) : shows;
+    }
     void Node(const Sheet& to, const ArtNode& node) const;
     void Bare(const Sheet& to, const ArtNode& node, double opacity) const;
     void Picture(const Sheet& to, const ArtNode& node, double opacity) const;
@@ -282,8 +286,9 @@ void ArtDrawer::Bare(const Sheet& to, const ArtNode& node, double opacity) const
     const auto shape = [&](const std::vector<Row>& lines, bool evenOdd, const std::optional<Paint>& paint) {
         if (paint) steps.Shape(to, lines, evenOdd, *paint, paint->kind == Paint::Picture ? opacity * paint->color.a : opacity);
     };
-    if (Fills(node)) shape(FilledOutline(node.path, place), node.evenOdd, fill && as == As::Itself ? std::optional(*fill) : Resolved(node.fill, place));
-    if (node.strokeFill.kind != ArtPaint::Kind::None) shape(StrokedOutline(node.path, node.stroke, place), false, Resolved(node.strokeFill, place));
+    const bool filled = fill && as == As::Itself;
+    if (Fills(node)) shape(FilledOutline(node.path, place), node.evenOdd, filled ? std::optional(*fill) : Resolved(node.fill, place));
+    if (Strokes(node)) shape(StrokedOutline(node.path, node.stroke, place), false, filled ? std::optional(*fill) : Resolved(node.strokeFill, place));
 }
 
 //@own: whether a clip is one upright rectangle about all the node draws, and so cuts nothing
@@ -349,8 +354,8 @@ void ArtDrawer::Filtered(Sheet& drawn, const ArtFilter& filter) const {
 void ArtDrawer::Node(const Sheet& to, const ArtNode& node) const {
     const bool silhouette = as == As::Silhouette;
     if (!(node.opacity > 0) && !(fill && paintsHidden)) return;
-    const double opacity = silhouette || !(node.opacity > 0) ? 1.0 : std::min(node.opacity, 1.0);
-    const bool several = !node.children.empty() || (Fills(node) && node.strokeFill.kind != ArtPaint::Kind::None);
+    const double opacity = silhouette || fill ? 1.0 : std::min(node.opacity, 1.0);   // a layer's fill is all the colour its drawing has
+    const bool several = !node.children.empty() || (Fills(node) && Strokes(node));
     const bool clips = node.clip && !Within(*node.clip, node), filters = node.filter && !silhouette;
     if (!clips && !node.mask && !filters && (opacity == 1.0 || !several)) return Bare(to, node, opacity);
     Sheet own = steps.Clear();
@@ -569,7 +574,19 @@ void SceneDrawer::Group(const IconGroup& group) {
             drawer.fill = &*paint;
         }
         Sheet element = steps.Clear();
-        drawer.Nodes(element, read.art->nodes);
+        if (drawer.fill && translucentFill(*layer)) {
+            // The drawing cuts its fill as one shape: where its parts overlap the fill is there once.
+            const Paint whole;
+            const Sheet cut = steps.Clear();
+            ArtDrawer shape = drawer;
+            shape.fill = &whole, shape.Nodes(cut, read.art->nodes);
+            const auto end = static_cast<float>(side);
+            const std::array lines{Row{end, 0, end, end}, Row{0, end, 0, 0}};
+            steps.Shape(element, lines, false, *paint, 1.0);
+            steps.Mask(element, &cut, false, nullptr);
+        } else {
+            drawer.Nodes(element, read.art->nodes);
+        }
         if (shadow > 0 && (layer->glass || !ofGlass)) {
             if (apart) {
                 Sheet cast = steps.Clear();
