@@ -17,7 +17,7 @@ namespace Glassier::Icon {
 
 namespace {
 
-enum ComposeStep : std::uint32_t { kFill, kBlend, kMask, kTranslucency, kShadow, kRefract, kLight, kGlow, kTint, kStack, kFinish };
+enum ComposeStep : std::uint32_t { kFill, kBlend, kMask, kTranslucency, kShadow, kRefract, kLight, kGlow, kTint, kStack, kBehind, kFinish };
 
 constexpr std::array<std::size_t, 4> kBound{3, 2, 6, 5};
 constexpr std::array<std::uint32_t, 4> kConstants{96, 20, 20, 28};
@@ -215,6 +215,12 @@ void PaintSteps::Translucency(const Sheet& to, const Sheet& field, std::span<con
 void PaintSteps::Shadow(const Sheet& to, const Sheet& of, const Sheet* ring, bool black, double brightness) {
     AddCompose({.step = kShadow, .mode = black ? 1u : 0u, .flags = ring ? 1u : 0u, .opacity = brightness}, to.At(), of.At(), ring ? ring->At() : kRows);
 }
+
+//@own: what is seen through the glass, within its edge
+void PaintSteps::Behind(const Sheet& to, const Sheet& seen, const Sheet& field) { AddCompose({.step = kBehind}, to.At(), seen.At(), field.At()); }
+
+//@own: what was there before, where the shape is not
+void PaintSteps::Outside(const Sheet& to, const Sheet& before, const Sheet& shape) { AddCompose({.step = kBehind, .mode = 1}, to.At(), before.At(), shape.At()); }
 
 //@own: what is behind the glass, moved by its slope
 void PaintSteps::Refract(const Sheet& to, const Sheet& field, double height, double scale) {

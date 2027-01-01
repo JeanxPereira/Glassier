@@ -79,6 +79,7 @@ struct IconGroup {
     bool combined{};                 // lit as one piece, rather than each layer as its own
     Shadow shadow = Shadow::Automatic;
     double shadowOpacity{}, translucency{}, refraction{}, depth = 0.5;
+    double blur{};                   // of what is behind the glass, from 0 to 1
 };
 
 struct IconScene {
@@ -95,6 +96,7 @@ struct IconRequest {
     bool year26{};                          // the glass of the systems of 26, rather than of 27
     Color behind{0.12f, 0.12f, 0.12f, 1};   // what a tinted or clear icon is over
     Color tint{1, 1, 1, 1};                 // of the dark tinted look; its alpha is how much of the icon's own colours stays
+    bool whole{};                           // what of its layers lies outside the icon's own shape too
 };
 
 // Draws icons, on a context of its own over the device. One thread at a time.

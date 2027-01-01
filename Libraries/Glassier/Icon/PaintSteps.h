@@ -67,6 +67,8 @@ public:
 
     void Translucency(const Sheet& to, const Sheet& field, std::span<const Row> rows, std::uint32_t pieces);
     void Shadow(const Sheet& to, const Sheet& of, const Sheet* ring, bool black, double brightness);
+    void Behind(const Sheet& to, const Sheet& seen, const Sheet& field);
+    void Outside(const Sheet& to, const Sheet& before, const Sheet& shape);
     void Refract(const Sheet& to, const Sheet& field, double height, double scale);
     void Light(const Sheet& to, const Sheet& field, std::span<const Row> lights, bool plate, bool movesColor);
     void Glow(const Sheet& to, const Sheet& field, const Row& glow, const Row& within);

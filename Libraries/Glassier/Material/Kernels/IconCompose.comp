@@ -27,7 +27,7 @@ layout(std430, binding = 4) writeonly buffer Finished { uint finished[]; };
 
 #include "IconPixels.glsl"
 
-const uint kFill = 0u, kBlend = 1u, kMask = 2u, kTranslucency = 3u, kShadow = 4u, kRefract = 5u, kLight = 6u, kGlow = 7u, kTint = 8u, kStack = 9u, kFinish = 10u;
+const uint kFill = 0u, kBlend = 1u, kMask = 2u, kTranslucency = 3u, kShadow = 4u, kRefract = 5u, kLight = 6u, kGlow = 7u, kTint = 8u, kStack = 9u, kBehind = 10u, kFinish = 11u;
 
 //@own: a pixel of the other image, nothing outside it
 vec4 SourceAt(ivec2 p)
@@ -152,6 +152,10 @@ void main()
         own = Unpacked(source[at]);
         own.rgb *= arguments.mode == 1u ? 0.0 : arguments.opacity;
         if (arguments.flags != 0u) own *= uintBitsToFloat(field[at].x);
+    } else if (arguments.step == kBehind) {
+        // The other image in place of this one. Mode 0: within the glass. 1: where a shape is not.
+        const float there = arguments.mode == 0u ? Unit(0.5 - uintBitsToFloat(field[at].x)) : 1.0 - Unit(unpackHalf2x16(field[at].y).y);
+        own = mix(own, Unpacked(source[at]), there);
     } else if (arguments.step == kRefract) {
         // The row: the glass's height and the scale of its step.
         const float height = rows[first].x, scale = rows[first].y;

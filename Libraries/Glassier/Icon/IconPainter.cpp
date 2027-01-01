@@ -62,7 +62,8 @@ using Stops = std::vector<ArtGradient::Stop>;
 
 constexpr double kCanvas = 1024.0, kPlateRadius = 0.26;
 constexpr double kShallow = 12.8, kDeep = 256.0;   // the glass's height at a depth of 0 and of 1
-constexpr double kVisible = 2.8;                   // standard deviations of the shadow's blur
+constexpr double kBlur = 64.0;                     // the standard deviation of the strongest blur behind the glass
+constexpr double kVisible = 2.8;                   // standard deviations of a blur that are seen
 
 //@own: a colour as its four numbers
 Row RowOf(Color c) { return {c.r, c.g, c.b, c.a}; }
@@ -526,7 +527,7 @@ void SceneDrawer::Translucent(Gathered& image, const Sheet& field, double transl
 //@own: a group over the icon, in the order FinalizedIcon's is drawn in
 void SceneDrawer::Group(const IconGroup& group) {
     const double side = request.side, strength = year.refraction * std::clamp(group.refraction, -1.0, 1.0);
-    const bool lit = group.specular != IconGroup::Specular::Off, translucent = group.translucency > 0, refracts = strength != 0;
+    const bool lit = group.specular != IconGroup::Specular::Off, translucent = group.translucency > 0, refracts = strength != 0, blurs = group.blur > 0;
     const std::span<const EdgeLight> lights = year.Glyph(Lit());
     double reach = 0;
     for (const EdgeLight& light : lights) reach = lit ? std::max(reach, Reach(light)) : 0;
@@ -553,21 +554,24 @@ void SceneDrawer::Group(const IconGroup& group) {
         const double scale = group.place.scale * layer->place.scale, s = scale * k;
         const double x = ((kCanvas - box.width * scale) / 2 + group.place.scale * layer->place.x + group.place.x) * k, y = ((kCanvas - box.height * scale) / 2 + group.place.scale * layer->place.y + group.place.y) * k;
         ArtDrawer drawer{.steps = steps, .painter = painter, .art = layer->art, .toPixels = {s, 0, 0, s, x - s * box.x, y - s * box.y}, .paintsHidden = year.paintsHiddenFills};
+        Extent drawn;
+        if (layer->glass || layer->fill)
+            for (const ArtNode& node : read.art->nodes) AddExtent(drawn, node, drawer.toPixels, true);
+        if (drawn.Empty()) drawn.Add({x, y}), drawn.Add({x + s * box.width, y + s * box.height});
         if (layer->glass) {
-            Extent own;
-            for (const ArtNode& node : read.art->nodes) AddExtent(own, node, drawer.toPixels, true);
-            if (own.Empty()) own.Add({x, y}), own.Add({x + s * box.width, y + s * box.height});
             const auto within = [&](Point p) { return read.bitmap ? p : Point{std::clamp(p.x, 0.0, side), std::clamp(p.y, 0.0, side)}; };
-            const Point first = within({own.left, own.top}), last = within({own.right, own.bottom});
+            const Point first = within({drawn.left, drawn.top}), last = within({drawn.right, drawn.bottom});
             if (last.x > first.x && last.y > first.y) frame.Add(first), frame.Add(last);
         }
         if (!(layer->opacity > 0)) continue;
         std::optional<Paint> paint;
         Stops stops;
+        Rect over{};
         if (layer->fill && !read.bitmap) {
             stops = StopsOf(*layer->fill, year);
             const bool system = layer->fill->kind == IconFill::Kind::SystemLight || layer->fill->kind == IconFill::Kind::SystemDark, placed = layer->fill->kind == IconFill::Kind::LinearGradient;
-            const Rect over = system && year.systemFillsWholeCanvas ? Rect{0, 0, side, side} : Rect{x, y, s * box.width, s * box.height};
+            // A gradient goes over what is drawn, not over the canvas of the drawing.
+            over = system && year.systemFillsWholeCanvas ? Rect{0, 0, side, side} : Rect{drawn.left, drawn.top, drawn.right - drawn.left, drawn.bottom - drawn.top};
             const auto made = [&](const Stops& of) { return PaintOf(steps, of, placed ? layer->fill->start : Point{0, 0}, placed ? layer->fill->end : Point{0, 1}, over); };
             paint = made(stops);
             if (!paint) continue;
@@ -592,8 +596,8 @@ void SceneDrawer::Group(const IconGroup& group) {
                 Sheet cast = steps.Clear();
                 if (year.shadowOfOpaqueFill && translucentFill(*layer)) {
                     for (ArtGradient::Stop& stop : stops) stop.color.a = 1;
-                    const bool system = layer->fill->kind == IconFill::Kind::SystemLight || layer->fill->kind == IconFill::Kind::SystemDark, placed = layer->fill->kind == IconFill::Kind::LinearGradient;
-                    const std::optional<Paint> opaque = PaintOf(steps, stops, placed ? layer->fill->start : Point{0, 0}, placed ? layer->fill->end : Point{0, 1}, system && year.systemFillsWholeCanvas ? Rect{0, 0, side, side} : Rect{x, y, s * box.width, s * box.height});
+                    const bool placed = layer->fill->kind == IconFill::Kind::LinearGradient;
+                    const std::optional<Paint> opaque = PaintOf(steps, stops, placed ? layer->fill->start : Point{0, 0}, placed ? layer->fill->end : Point{0, 1}, over);
                     ArtDrawer again = drawer;
                     again.fill = &*opaque, again.Nodes(cast, read.art->nodes);
                 } else {
@@ -604,7 +608,7 @@ void SceneDrawer::Group(const IconGroup& group) {
             ++casts;
         }
         image.Add(steps, std::move(element), layer->opacity, image.count == 0 ? IconBlend::Normal : layer->blend);
-        if (!layer->glass || !(lit || translucent || refracts)) continue;
+        if (!layer->glass || !(lit || translucent || refracts || blurs)) continue;
         drawer.as = ArtDrawer::As::Silhouette;
         if (combined) {
             if (!joined) continue;
@@ -640,6 +644,13 @@ void SceneDrawer::Group(const IconGroup& group) {
         steps.Blur(cast, sharp, sigma, static_cast<int>(std::ceil(kVisible * sigma)), false);
         steps.BlendMoved(icon, cast, !neutral && brightness == LightSet::Dim ? year.shadowOnDim : year.shadowBlend, castOpacity, away, nullptr);
     }
+    if (field && framed && blurs) {
+        // The glass blurs the group's own shadow with what is beneath it.
+        const double sigma = std::min(group.blur, 1.0) * kBlur * k;
+        const Sheet seen = steps.Take();
+        steps.Blur(seen, icon, sigma, static_cast<int>(std::ceil(kVisible * sigma)), false);
+        steps.Behind(icon, seen, field);
+    }
     if (field && translucent) Translucent(image, field, std::min(group.translucency, 1.0), frame);
     const double opacity = image.opacity * group.opacity;
     if (clear) steps.BlendClear(icon, image.image, group.blend, opacity);
@@ -660,10 +671,12 @@ bool SceneDrawer::Draw(std::vector<std::uint8_t>& rgba, std::string* error) {
     icon = steps.Clear();
     const std::vector<Row> outline = PlateOutline();
     const bool plate = Background(outline);
+    const Sheet shape = steps.Clear(), ground = steps.Clear();
+    steps.Shape(shape, outline, false, {}, 1.0), steps.Blend(ground, icon, IconBlend::Normal, 1.0);
     for (auto group = scene.groups.rbegin(); group != scene.groups.rend(); ++group) Group(*group);
+    // No group shows outside the icon's own shape.
+    if (!request.whole) steps.Outside(icon, ground, shape);
     if (tintedDark && !year.tintsPlateLights) steps.Tint(icon, request.tint);
-    Sheet shape;
-    if (plate || !colors) shape = steps.Clear(), steps.Shape(shape, outline, false, {}, 1.0);
     if (plate) {
         const LightSet set = !year.plateByAppearance ? Lit() : request.look == IconLook::Dark || tintedDark ? LightSet::Dim : LightSet::Default;
         const Sheet field = steps.Field(shape);
@@ -677,7 +690,7 @@ bool SceneDrawer::Draw(std::vector<std::uint8_t>& rgba, std::string* error) {
     const double luma = 0.2126 * b.r + 0.7152 * b.g + 0.0722 * b.b, level = (through.high - through.low) * luma + through.low;
     const double blue = through.chroma * (-0.1146 * b.r - 0.3854 * b.g + 0.5 * b.b), red = through.chroma * (0.5 * b.r - 0.4542 * b.g - 0.0458 * b.b);
     const auto held = [](double value) { return static_cast<float>(std::clamp(value, 0.0, 1.0)); };
-    steps.Finish(icon, shape ? &shape : nullptr, colors ? PaintSteps::Over::Nothing : clear ? PaintSteps::Over::ClearGlass : PaintSteps::Over::Glass, b,
+    steps.Finish(icon, plate || !colors ? &shape : nullptr, colors ? PaintSteps::Over::Nothing : clear ? PaintSteps::Over::ClearGlass : PaintSteps::Over::Glass, b,
                  {held(level + 1.5748 * red), held(level - 0.1873 * blue - 0.4681 * red), held(level + 1.8556 * blue), 1});
     return painter.failure.empty() && steps.Run(*painter.context, rgba, error);
 }

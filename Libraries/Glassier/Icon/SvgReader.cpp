@@ -809,6 +809,8 @@ void AddExtent(Extent& extent, const ArtNode& node, const Affine& to, bool paint
                 extent.Add(at = end);
             }
         }
+    if (painted && shows(node.strokeFill))
+        for (const std::array<float, 4>& line : StrokedOutline(node.path, node.stroke, place)) extent.Add({line[0], line[1]}), extent.Add({line[2], line[3]});
     if (node.picture)
         for (const Point corner : {Point{0, 0}, Point{node.pictureSize.width, 0}, Point{0, node.pictureSize.height}, Point{node.pictureSize.width, node.pictureSize.height}}) extent.Add(place(corner));
     for (const ArtNode& child : node.children) AddExtent(extent, child, to, painted);
