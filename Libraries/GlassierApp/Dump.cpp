@@ -161,9 +161,10 @@ int DumpContent(const Arguments& arguments, const std::filesystem::path& resourc
         return true;
     };
     using Type = Platform::PointerEvent::Type;
+    Runtime::KeyModifiers held;   // from a "hold" to the next
     const auto pointer = [&](Type type, double x, double y, int button = 0, int clicks = 1) {
         Platform::PointerEvent event{};
-        event.type = type, event.position = {x, y}, event.button = button, event.clicks = clicks;
+        event.type = type, event.position = {x, y}, event.button = button, event.clicks = clicks, event.modifiers = held;
         if (content.pointer) content.pointer(event);
     };
     if (!run(0.5)) return fail();
@@ -180,19 +181,23 @@ int DumpContent(const Arguments& arguments, const std::filesystem::path& resourc
             std::string text;
             std::getline(words >> std::ws, text);
             if (content.text) content.text(text);
+        } else if (verb == "hold") {
+            held = {};
+            for (std::string name; words >> name;) held.control |= name == "Control", held.shift |= name == "Shift", held.option |= name == "Option";
         } else if (verb == "key") {
             std::string name;
             words >> name;
-            Runtime::KeyModifiers held;
-            if (name.starts_with("Control+")) held.control = true, name.erase(0, 8);
-            if (name.starts_with("Shift+")) held.shift = true, name.erase(0, 6);
+            Runtime::KeyModifiers with = held;
+            if (name.starts_with("Control+")) with.control = true, name.erase(0, 8);
+            if (name.starts_with("Shift+")) with.shift = true, name.erase(0, 6);
+            if (name.starts_with("Option+")) with.option = true, name.erase(0, 7);
             const std::optional<Runtime::Key> key = KeyNamed(name);
             if (!key) return error = "--do: no key " + name, fail();
-            if (content.key) content.key(*key, Runtime::KeyPhase::Down, held), content.key(*key, Runtime::KeyPhase::Up, held);
+            if (content.key) content.key(*key, Runtime::KeyPhase::Down, with), content.key(*key, Runtime::KeyPhase::Up, with);
         } else if (words >> x >> y) {
             if (verb == "wheel") {
                 Platform::ScrollEvent event;
-                event.position = {x, y};
+                event.position = {x, y}, event.modifiers = held;
                 words >> event.lines >> event.linesX;
                 if (content.scroll) content.scroll(event);
             } else if (verb == "pan" || verb == "panhold") {

@@ -31,6 +31,7 @@ struct DragValue {
     double time = 0.0;
     Point location{}, start{};
     Point velocity{};   // points a second
+    KeyModifiers modifiers = {};   // the keys held as the pointer came there
     Point Translation() const { return {location.x - start.x, location.y - start.y}; }
     // Where it would come to rest: a quarter of a second on.
     Point PredictedEnd() const { return {location.x + 0.25 * velocity.x, location.y + 0.25 * velocity.y}; }

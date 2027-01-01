@@ -105,7 +105,7 @@ void InputRouter::FollowResponders() {
 
 //@own: a point's value for a gesture
 DragValue InputRouter::ValueOf(const Recognizer& r, Point point) const {
-    return {time_, r.In(point), r.start, r.velocity.Velocity()};
+    return {time_, r.In(point), r.start, r.velocity.Velocity(), held_};
 }
 
 // The innermost view's first, a high priority one before all, the outermost first (AnyGestureResponder.isPrioritized(over:)). A control has its press

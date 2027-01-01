@@ -15,7 +15,7 @@ namespace Glassier::App {
 //   The script's steps are apart by semicolons: "wait s", "move x y", "press x y" (down and up), "double x y", "menu x y" (the
 //   right button), "drop x y file" (over the window and let go), "down x y", "up x y", "wheel x y lines across",
 //   "text words", "key Name" (Down, Up, Left, Right, Escape, Return, Tab, Space, Backspace, a letter,
-//   Comma; "Control+C" with Control held). Frames are drawn a sixtieth apart meanwhile, and
+//   Comma; "Control+C" with Control held), "hold Control Shift Option" (of them those held from there on, none to let go). Frames are drawn a sixtieth apart meanwhile, and
 //   for --settle (a second and a half unless given) after the last. --timing prints each frame longer than a sixtieth, how long they all took,
 //   and what the content's layers cost over 120 more at the end.
 //   --photo <file> is the picture behind the content, instead of the rainbow.

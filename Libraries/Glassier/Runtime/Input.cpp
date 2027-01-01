@@ -221,6 +221,7 @@ bool InputRouter::Route(PointerPhase phase, Point point, int clicks, KeyModifier
 //@own: an event to the gestures of the views around, the hover, and the control
 bool InputRouter::Pointer(PointerPhase phase, Point point, int clicks, KeyModifiers modifiers) {
     std::vector<Call> calls;
+    held_ = modifiers;
     const bool held = Pressing();
     bool controls = true;   // whether the event is the controls' too
     if (phase == PointerPhase::Down) {

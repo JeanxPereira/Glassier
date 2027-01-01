@@ -301,8 +301,8 @@ Element Leaf(LeafOptions options) {
 namespace {
 
 //@own: a layout over children, as an element
-Element MakeLayout(std::shared_ptr<const LayoutSpec> spec, std::vector<Element> children) {
-    return Element(std::make_shared<Detail::LayoutModel>(std::move(spec), std::move(children)));
+Element MakeLayout(std::shared_ptr<const LayoutSpec> spec, std::vector<Element> children, std::optional<std::size_t> modified = std::nullopt) {
+    return Element(std::make_shared<Detail::LayoutModel>(std::move(spec), std::move(children), modified));
 }
 
 } // namespace
@@ -390,10 +390,11 @@ namespace {
 //@own: a modifier that lays its element out
 Element Wrap(Element&& element, std::shared_ptr<const LayoutSpec> spec, std::vector<Element> before, std::vector<Element> after) {
     const Element own = element;
+    const std::size_t modified = before.size();
     std::vector<Element> children = std::move(before);
     children.push_back(std::move(element));
     for (Element& e : after) children.push_back(std::move(e));
-    return MakeLayout(std::move(spec), std::move(children)).Carrying(own);
+    return MakeLayout(std::move(spec), std::move(children), modified).Carrying(own);
 }
 
 } // namespace
@@ -850,12 +851,14 @@ void Graph::Impl::VisitDirty(Node& node) {
 //@own: each stack's layout takes its children again (HVStack.updateCache), the innermost first; leaving children take no part
 void Graph::Impl::RefreshStacks(Node& node, std::optional<Axis> enclosing, Size container) {
     const bool stack = node.model->GetKind() == Detail::ElementModel::Kind::Stack;
-    // A view or a modifier that is not a layout passes the enclosing stack's axis on (SpacerLayoutComputer's dynamicOrientation).
+    // A view or a modifier passes the enclosing stack's axis on (SpacerLayoutComputer's dynamicOrientation), to what it modifies when it lays that out
+    // (UnaryLayout.makeViewImpl 0x190ba5844 leaves stackOrientation as it is); a layout of several has none for its children (Layout.makeLayoutView).
     const bool layout = node.model->GetKind() == Detail::ElementModel::Kind::Layout;
     const std::optional<Axis> inner = stack ? std::optional<Axis>(static_cast<const Detail::StackModel&>(*node.model).axis) : layout ? std::nullopt : enclosing;
     const bool scrolled = layout && node.Spec().ScrolledBy() != nullptr;
     if (layout && node.Spec().ContainerRelative()) relative = true;
-    for (auto& child : node.children) RefreshStacks(*child, inner, scrolled ? node.shows.value_or(container) : container);
+    const std::optional<std::size_t> modified = layout ? static_cast<const Detail::LayoutModel&>(*node.model).modified : std::nullopt;
+    for (std::size_t i = 0; i < node.children.size(); ++i) RefreshStacks(*node.children[i], modified == i ? enclosing : inner, scrolled ? node.shows.value_or(container) : container);
     node.context.container = container, node.context.enclosingAxis = enclosing, node.context.direction = node.environment.Get<LayoutDirectionKey>(), node.sizes = {}, node.guides = {}, node.answered = {};
     if (node.model->GetKind() == Detail::ElementModel::Kind::Layout) {
         node.proxies.clear();

@@ -290,6 +290,7 @@ private:
     std::optional<DragLift> lifted_;
     std::vector<std::uint64_t> hoveredLinks_;   // the modifiers told the pointer is over them
     double time_ = 0.0;
+    KeyModifiers held_ = {};                    // with the pointer's last event
     std::optional<std::uint64_t> hovered_, pressed_, focused_;
     std::optional<std::uint64_t> lastHit_;   // the last press's control, kept after its release for a double click
     bool fullKeyboardAccess_ = false;

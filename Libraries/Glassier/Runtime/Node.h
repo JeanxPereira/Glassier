@@ -72,8 +72,8 @@ public:
 
 class LayoutModel final : public ElementModel {
 public:
-    //@own: a layout's description: what lays its children out, and the children
-    LayoutModel(std::shared_ptr<const LayoutSpec> spec, std::vector<Element> children) : spec(std::move(spec)), children(std::move(children)) {}
+    //@own: a layout's description: what lays its children out, and the children; `modified` is the one a modifier is around
+    LayoutModel(std::shared_ptr<const LayoutSpec> spec, std::vector<Element> children, std::optional<std::size_t> modified = std::nullopt) : spec(std::move(spec)), children(std::move(children)), modified(modified) {}
     //@own: see ElementModel
     Kind GetKind() const override { return Kind::Layout; }
     //@own: each layout is a type of its own
@@ -83,6 +83,7 @@ public:
     }
     std::shared_ptr<const LayoutSpec> spec;
     std::vector<Element> children;
+    std::optional<std::size_t> modified;
 };
 
 struct ScrollVisual;

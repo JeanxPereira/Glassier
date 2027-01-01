@@ -204,4 +204,8 @@ TEST_CASE("Divider: across in a VStack, upright in an HStack") {
     const DrawList upright = Draw(HStack({VerticalAlignment::Center, 0.0}, Box(10, 10), Components::Divider()), {100, 40});
     CHECK(upright[1].frame.width == doctest::Approx(1.0));
     CHECK(upright[1].frame.height == doctest::Approx(40.0));
+    // A modifier that lays it out leaves it the stack's axis.
+    const DrawList framed = Draw(HStack({VerticalAlignment::Center, 0.0}, Box(10, 10), Components::Divider().Frame({.height = 16.0})), {100, 40});
+    CHECK(framed[1].frame.width == doctest::Approx(1.0));
+    CHECK(framed[1].frame.height == doctest::Approx(16.0));
 }
