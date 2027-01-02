@@ -3,7 +3,7 @@ topics:
   - title: Opening a page
     symbols: [NavigationLink, Destination, NavigationPath, NavigationKey]
   - title: The page’s title and buttons
-    symbols: [.NavigationTitle, .WindowToolbar]
+    symbols: [.NavigationTitle, .WindowToolbar, .NavigationBarTitleDisplayMode, TitleDisplayMode]
   - title: Other ways to go around
     symbols: [NavigationSplitView, TabView]
 ---
@@ -45,3 +45,24 @@ Give the stack a `path`, a state with the values of the pages that are open. See
 ### Use one in a sheet
 
 A sheet has no title bar. A stack in it draws the title of the page itself, with a button that goes back.
+
+## On an iPhone
+
+In a view whose `InterfaceIdiomKey` is `Phone` each page has a bar of its own. The title is large over the first page and goes up with it as it scrolls, until it is small in the bar. What `WindowToolbar` gives is in glass at the bar's ends:
+
+```cpp picture="NavigationStackPhone" size="393x300" alt="An iPhone's page with a large bold title, Library, a round glass button with a plus over it at the right, and three rows: Harbour, Winter and Meadow."
+struct PhoneLibrary {
+    Element body() {
+        auto albums = VStack(Leading, 24, Text("Harbour"), Text("Winter"), Text("Meadow"));
+        auto list = HStack(Top, 0, std::move(albums), Spacer()).Padding(16);
+        auto page = Element(ScrollContainer{{}, std::move(list)})
+                        .NavigationTitle("Library")
+                        .WindowToolbar({ToolbarSymbolItem("plus"_symbol, [] {}, false, "Add")});
+        return Element(NavigationStack{.root = std::move(page)})
+            .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+            .Frame({.width = 393, .height = 300});
+    }
+};
+```
+
+A page that opens slides over the one it came from. The button at the left goes back, and so does a finger that goes to the right anywhere over the page. A page that wants its title small from the start says so with `NavigationBarTitleDisplayMode`.

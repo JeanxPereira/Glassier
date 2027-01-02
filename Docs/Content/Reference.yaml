@@ -216,6 +216,7 @@
   symbols:
     NavigationSplitView: A window of a sidebar, a list and a detail.
     NavigationStack: Pages that open one over another.
+    TitleDisplayMode: Whether the title of an iPhone’s page is large, over it, or small, in the bar.
     NavigationLink: Opens a page of the stack it is in.
     Destination: Says which page a value opens.
     NavigationPath: The values of the pages that are open.

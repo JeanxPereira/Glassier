@@ -82,6 +82,7 @@ enum class LabelStyle : std::uint8_t;
 enum class FillMaterial : std::uint8_t;
 enum class HierarchicalLevel : std::uint8_t;
 enum class DynamicTypeSize : std::uint8_t;
+enum class TitleDisplayMode : std::uint8_t;
 struct Font;
 } // namespace Glassier::Components
 
@@ -870,6 +871,8 @@ public:
     // view's. toolbar(content:): the toolbar's items, those of a NavigationStack's top page.
     Element NavigationTitle(std::string title) &&;
     Element WindowToolbar(std::vector<Components::WindowToolbarItem> items) &&;
+    // navigationBarTitleDisplayMode(_:): on an iPhone, whether the page's title is large until it scrolls.
+    Element NavigationBarTitleDisplayMode(Components::TitleDisplayMode mode) &&;
     // toolbar(id:content:): items the person chooses, in a sheet and by dragging them (Components/ToolbarCustomization.h).
     Element WindowToolbar(Components::ToolbarCustomization toolbar) &&;
 

@@ -256,6 +256,7 @@ using Components::NavigationLink;
 using Components::NavigationPath;
 using Components::NavigationSplitView;
 using Components::NavigationStack;
+using Components::TitleDisplayMode;
 using Components::OpenURLAction;
 using Components::OpenURLKey;
 using Components::OpenWindowAction;

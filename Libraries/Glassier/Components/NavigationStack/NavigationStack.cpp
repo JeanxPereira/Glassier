@@ -1,9 +1,12 @@
 // Addresses are SwiftUI's.
 #include <Glassier/Components/NavigationStack.h>
 
+#include "Components/Phone/PhoneNavigation.h"
+
 #include <Glassier/Components/ActionButton.h>
 #include <Glassier/Components/Button.h>
 #include <Glassier/Components/GroupedForm.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/PlainButton.h>
 #include <Glassier/Components/PressInput.h>
 #include <Glassier/Components/Primitives.h>
@@ -26,13 +29,21 @@ constexpr const char* TitleKind = "NavigationTitle";
 constexpr const char* ItemsKind = "WindowToolbarItems";
 constexpr const char* StackKind = "NavigationStack";
 
-//@own: a leaf without a size that says something to the window
-Runtime::Element Telling(const char* kind, std::shared_ptr<const void> what) {
-    Runtime::LeafOptions leaf;
-    leaf.kind = kind, leaf.payload = std::move(what);
-    leaf.sizing = [](const Runtime::ProposedSize&) { return Size{}; };
-    return Runtime::Leaf(std::move(leaf));
-}
+// A leaf without a size that says something to the window; an iPhone's page has a bar of its own, and its window hears nothing.
+struct Told {
+    const char* kind;
+    std::shared_ptr<const void> what;
+    //@own: see above
+    Runtime::Element body() const {
+        if (Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) return Runtime::HStack({}, std::vector<Runtime::Element>{});
+        Runtime::LeafOptions leaf;
+        leaf.kind = kind, leaf.payload = what;
+        leaf.sizing = [](const Runtime::ProposedSize&) { return Size{}; };
+        return Runtime::Leaf(std::move(leaf));
+    }
+};
+//@own: see above
+Runtime::Element Telling(const char* kind, std::shared_ptr<const void> what) { return Told{kind, std::move(what)}; }
 
 // The pages one over the other in the middle; only the last is shown.
 //@re D SwiftUI NavigationStackLayout
@@ -55,17 +66,6 @@ public:
             placed.push_back({{bounds.x + (bounds.width - size.width) * 0.5, bounds.y + (bounds.height - size.height) * 0.5, size.width, size.height}, proposal, i + 1 == children.size()});
         }
         return placed;
-    }
-};
-
-// NavigationTitleKey: the title of the views below, the last one's.
-struct TitleKey {
-    using Value = std::string;
-    //@own: no title
-    static Value DefaultValue() { return {}; }
-    //@own: the last that is one
-    static void Reduce(Value& value, const Value& next) {
-        if (!next.empty()) value = next;
     }
 };
 
@@ -114,9 +114,11 @@ struct StackKept {
     std::vector<NavigationPath::Step> steps;
     std::vector<std::uint64_t> ids;
     std::uint64_t next = 1;
+    std::size_t shown = 0;   // how many pages were pushed
     std::optional<Runtime::Binding<NavigationPath>> path;
     std::shared_ptr<const Navigation> navigation;
     std::shared_ptr<const std::function<void()>> back;
+    std::shared_ptr<PhoneStackState> phone;   // on an iPhone
 };
 
 // The body of a stack, with what it keeps.
@@ -126,6 +128,8 @@ struct StackView {
     std::vector<NavigationDestination> destinations;
     Runtime::State<NavigationPath> own = NavigationPath();
     Runtime::State<std::shared_ptr<StackKept>> state = std::make_shared<StackKept>();
+    Runtime::State<double> swiped = 0.0;   // how far a finger has the top page, a part of the width
+    Runtime::State<int> tick = 0;
 
     //@own: a step's page: its own view, or its type's destination
     Runtime::Element PageOf(const NavigationPath::Step& step) const {
@@ -138,6 +142,8 @@ struct StackView {
     Runtime::Element body() const {
         using namespace Runtime;
         StackKept& kept = **state;
+        const bool sheet = Env<InSheetKey>(), phone = !sheet && Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone;
+        if (phone != (kept.phone != nullptr)) kept.phone = phone ? std::make_shared<PhoneStackState>() : nullptr;
         kept.path = path ? *path : Binding<NavigationPath>(own);
         if (!kept.navigation) {
             // The binding of the last description is the one written.
@@ -146,7 +152,10 @@ struct StackView {
                 const std::shared_ptr<StackKept> stack = there.lock();
                 if (!stack) return;
                 NavigationPath now = stack->path->Get();
-                with(now), stack->path->Set(std::move(now));
+                with(now);
+                // A page of an iPhone's slides over the other by itself.
+                if (stack->phone) Runtime::WithAnimation(Runtime::Animation::Spring(0.3, 1.0), [&] { stack->path->Set(std::move(now)); });
+                else stack->path->Set(std::move(now));
             };
             const auto pop = [change] { change([](NavigationPath& now) { now.RemoveLast(); }); };
             kept.navigation = std::make_shared<const Navigation>(Navigation{[change](NavigationPath::Step step) { change([&](NavigationPath& now) { now.Append(std::move(step)); }); }, pop});
@@ -160,9 +169,16 @@ struct StackView {
             for (std::size_t k = i; k < steps.size(); ++k) kept.ids.push_back(kept.next++);
             break;
         }
-        kept.steps = steps, kept.ids.resize(steps.size());
+        if (phone && kept.shown != steps.size()) kept.phone->moving = true, kept.phone->until.reset();
+        kept.steps = steps, kept.ids.resize(steps.size()), kept.shown = steps.size();
+        if (phone) {
+            kept.phone->back = kept.navigation->pop;
+            std::vector<Element> pages = {root};
+            std::vector<std::string> names = {"root"};
+            for (std::size_t i = 0; i < steps.size(); ++i) pages.push_back(PageOf(steps[i]).Id({})), names.push_back(std::to_string(kept.ids[i]));
+            return PhonePages(kept.phone, std::move(pages), std::move(names), swiped, tick).Environment<NavigationKey>(kept.navigation);
+        }
 
-        const bool sheet = Env<InSheetKey>();
         const auto paged = [&](Element page, bool pushed) { return sheet ? Element(SheetPage{std::move(page), pushed, kept.back}) : page; };
         std::vector<Element> pages = {paged(root, false).ZIndex(0.0).Id("root")};
         for (std::size_t i = 0; i < steps.size(); ++i)
@@ -264,7 +280,10 @@ Element Element::NavigationTitle(std::string title) && {
 }
 //@re D SwiftUI View.toolbar(content:)
 Element Element::WindowToolbar(std::vector<Components::WindowToolbarItem> items) && {
-    return std::move(*this).Background(Components::Telling(Components::ItemsKind, std::make_shared<const std::vector<Components::WindowToolbarItem>>(std::move(items))));
+    const auto told = std::make_shared<const std::vector<Components::WindowToolbarItem>>(std::move(items));
+    return std::move(*this).Preference<Components::BarItemsKey>(told).Background(Components::Telling(Components::ItemsKind, told));
 }
+//@re D SwiftUI View.navigationBarTitleDisplayMode(_:)
+Element Element::NavigationBarTitleDisplayMode(Components::TitleDisplayMode mode) && { return std::move(*this).Preference<Components::TitleModeKey>(mode); }
 
 } // namespace Glassier::Runtime

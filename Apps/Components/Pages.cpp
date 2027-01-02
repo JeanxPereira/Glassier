@@ -387,6 +387,42 @@ struct TabBarPage {
     }
 };
 
+// An iPhone's screen of a stack of pages: the large title goes up with the page, and a finger to the right goes back.
+struct NavigationPage {
+    struct Album {
+        int number;
+        bool operator==(const Album&) const = default;
+    };
+    State<NavigationPath> path = NavigationPath();
+    static Color Tint(int i) {
+        const Color colours[] = {{0.95f, 0.36f, 0.42f, 1.0f}, {0.98f, 0.62f, 0.20f, 1.0f}, {0.20f, 0.70f, 0.48f, 1.0f}, {0.20f, 0.45f, 0.95f, 1.0f}, {0.62f, 0.32f, 0.90f, 1.0f}};
+        return colours[i % 5];
+    }
+    static Element Rows(std::vector<Element> rows) {
+        return Element(ScrollContainer{{}, VStack({.alignment = Leading, .spacing = 4.0}, std::move(rows)).Padding(Runtime::EdgeInsets{4.0, 16.0, 16.0, 16.0})}).ScrollIndicators(Runtime::ScrollIndicatorVisibility::Hidden);
+    }
+    static Element AlbumPage(const Album& album) {
+        std::vector<Element> rows;
+        rows.push_back(Shape(ShapeKind::RoundedRectangle, Tint(album.number), 16.0).Frame({.height = 220.0}).Id("cover"));
+        for (int i = 0; i < 12; ++i) rows.push_back(Text(std::format("Song {}", i + 1)).Padding(Runtime::EdgeInsets{10.0, 0.0, 10.0, 0.0}).Id(std::to_string(i)));
+        return Rows(std::move(rows)).NavigationTitle(std::format("Album {}", album.number + 1)).NavigationBarTitleDisplayMode(TitleDisplayMode::Inline)
+            .WindowToolbar({ToolbarSymbolItem("heart"_symbol, [] {}, false, "Love"), ToolbarMenuItem("ellipsis"_symbol, {Titled("Share"), Titled("Copy")}, false, "More")});
+    }
+    Element body() {
+        std::vector<Element> rows;
+        for (int i = 0; i < 20; ++i)
+            rows.push_back(NavigationLink(HStack(Center, 14, Shape(ShapeKind::RoundedRectangle, Tint(i), 12.0).Frame({.width = 64.0, .height = 64.0}), Text(std::format("Album {}", i + 1)), Spacer()).Padding(Runtime::EdgeInsets{6.0, 0.0, 6.0, 0.0}), Album{i}).Id(std::to_string(i)));
+        auto root = Rows(std::move(rows)).NavigationTitle("Library").WindowToolbar({ToolbarSymbolItem("plus"_symbol, [] {}, false, "Add")});
+        auto screen = Element(NavigationStack{.root = std::move(root), .path = path, .destinations = {Destination<Album>([](const Album& album) { return AlbumPage(album); })}})
+                          .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+                          .Frame({.width = 393.0, .height = 508.0});
+        // What an iPhone's status bar leaves over the buttons.
+        const bool dark = Runtime::Env<AppearanceKey>() == Appearance::Dark;
+        auto phone = std::move(screen).Padding(Runtime::EdgeInsets{12.0, 0.0, 0.0, 0.0}).Background(Shape(ShapeKind::Rectangle, dark ? Color{0.0f, 0.0f, 0.0f, 1.0f} : Color{1.0f, 1.0f, 1.0f, 1.0f}));
+        return Page(std::move(phone).ClipShape(ButtonBorderShape::RoundedRectangle(36.0)).Padding(1.0).Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.35f}, 37.0)));
+    }
+};
+
 // Cards go from one box to the other, texts and files come from other programs, and a card's name goes to them.
 struct DragPage {
     struct Card {
@@ -757,6 +793,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
     section("iPhone",
             {page("Controls", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
              page("Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
+             page("Navigation Bar", "inset.filled.topthird.rectangle"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(NavigationPage{}); }),
              page("Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); })});
     return all;
 }

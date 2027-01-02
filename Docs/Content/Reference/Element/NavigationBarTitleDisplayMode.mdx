@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Pages
+    symbols: [NavigationStack, TitleDisplayMode, .NavigationTitle]
+---
+
+## Overview
+
+The first page of an iPhone's stack has a large title, and a page that opens over it does as the one before. Give `Inline` to a page whose title is to be small in the bar:
+
+```cpp
+Text("Twelve songs").NavigationTitle("Harbour").NavigationBarTitleDisplayMode(TitleDisplayMode::Inline)
+```
+
+It does nothing on a Mac, where the title is the window's.

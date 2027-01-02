@@ -149,6 +149,7 @@ groups:
       Alert: Shows a message with buttons over the window.
       Inspector: Shows a column of details on the trailing side of a view.
       NavigationTitle: Sets the title of the window while a page shows.
+      NavigationBarTitleDisplayMode: Makes the title of an iPhone’s page large or small.
       ConfirmationDialog: Asks what is to be done, with a button for each answer.
       SheetToolbar: Puts the buttons at the foot of a sheet.
       FileImporter: Asks for a file to open.

@@ -29,6 +29,9 @@
 // and back, where the path is changed inside WithAnimation. The top page's NavigationTitle and WindowToolbar are the window's, and a button that
 // goes back stands before them (GlassierApp/ViewWindow.h). In a sheet, which has no toolbar, each page has the button and its title over it.
 //
+// On an iPhone (Idiom.h) the bar is the page's own: the button back and the items on glass, those that are not navigational at the trailing end, and the title,
+// large under them until the page scrolls. The pages slide by themselves, and fingers from left to right take the top one away.
+//
 // Open seams: LinkRowHighlight (what a list's row looks like while its link is pressed: here nothing changes), LinkLabelElsewhere (a link
 // with a view for its label outside a list or a form has the plain button's look), StackToolbarMotion (whether the toolbar's items move as
 // the page changes: here they are changed at once).
@@ -89,6 +92,10 @@ struct NavigationKey {
     using Value = std::shared_ptr<const Navigation>;
     static Value DefaultValue() { return nullptr; }
 };
+
+// NavigationBarItem.TitleDisplayMode, on an iPhone: a large title under the bar, which the page takes along as it scrolls, or a small one in it. Automatic is
+// as the page before has it, and large on the first. A Mac's title is its window's.
+enum class TitleDisplayMode : std::uint8_t { Automatic, Inline, Large };
 
 // Whether the views are a sheet's, told by what shows the sheet.
 struct InSheetKey {
