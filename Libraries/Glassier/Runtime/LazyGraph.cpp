@@ -105,6 +105,7 @@ void Graph::Impl::DescribeLazy(Node& node, const std::shared_ptr<const Detail::E
     if (!node.lazy) node.lazy = std::make_unique<Detail::LazyState>();
     Detail::LazyState& state = *node.lazy;
     state.added.clear(), state.removed.clear();
+    state.animation = transaction.animation;
     if (node.model && transaction.animation.Animates()) {
         const auto before = static_cast<const Detail::LazyModel&>(*node.model).Ids(), after = static_cast<const Detail::LazyModel&>(*model).Ids();
         if (before && after) {
@@ -135,11 +136,12 @@ Node& Graph::Impl::LazyItem(Node& node, std::size_t index) {
     });
     std::unique_ptr<Node> made;
     const Transaction outer = transaction;
-    // A row that comes to show is not an insertion; one the data gained is, in the layout's animation.
-    const bool inserted = element.ExplicitId() && layoutAnimation.Animates() && state.added.contains(*element.ExplicitId());
+    // A row that comes to show is not an insertion; one the data gained is, in the layout's animation, and so is what comes in a row that was there.
+    const Animation animation = state.animation.value_or(layoutAnimation);
+    const bool inserted = element.ExplicitId() && animation.Animates() && state.added.contains(*element.ExplicitId());
     const int around = making;
-    making = inserted ? 0 : making + 1;
-    transaction.animation = layoutAnimation;
+    making = inserted || match != node.children.end() ? 0 : making + 1;
+    transaction.animation = animation;
     if (match != node.children.end()) {
         made = std::move(*match);
         node.children.erase(match);
@@ -366,6 +368,7 @@ void Graph::Impl::PlaceLazy(Node& node, const Rect& bounds) {
         if (item.layer == 0) state.held.push_back({item.explicitId, p.index, p.along});
         if (const Detail::LazyModel::Item at = model.At(p.index); model.rows && at.role == Role::Row) model.rows->placed.push_back({at.section, at.row, p.along, Along(p.size, axis)});
     }
+    state.animation.reset();
 
     // makeAnchorTranslationIfNeeded: with another length before it, the row that shows first stays where it was; not at the content's ends.
     if (scrolls && (sized || longer) && from > 0.0 && to < extent && !held.empty()) {

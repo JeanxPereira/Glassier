@@ -156,6 +156,22 @@ private:
     std::shared_ptr<std::optional<std::size_t>> at_;
 };
 
+// A row and the line under it, from the row's guide to its end.
+class RowLine final : public Runtime::LayoutSpec {
+public:
+    //@own: the row's
+    Size SizeThatFits(const Runtime::ProposedSize& proposal, std::span<Runtime::LayoutChild* const> children, const Runtime::LayoutContext&) const override { return children.front()->SizeThatFits(proposal); }
+    //@own: the line at the row's foot
+    std::vector<Runtime::Placement> Place(const Rect& bounds, const Runtime::ProposedSize& proposal, std::span<Runtime::LayoutChild* const> children, const Runtime::LayoutContext&) const override {
+        const Size size{bounds.width, bounds.height};
+        const double from = std::clamp(children.front()->AlignmentValue(Runtime::AlignmentKey::Horizontal(ListRowSeparatorLeading()), size), 0.0, size.width);
+        const Rect line{bounds.x + from, bounds.y + size.height - 1.0, size.width - from, 1.0};
+        return {{bounds, proposal}, {line, {line.width, line.height}}};
+    }
+    //@own: the row's guides
+    std::optional<std::size_t> GuideChild(std::size_t) const override { return 0; }
+};
+
 struct PhoneListView {
     std::shared_ptr<const std::vector<Runtime::LazySection>> sections;
     std::function<std::string(std::size_t, std::size_t)> id;
@@ -218,7 +234,7 @@ struct PhoneListView {
         const double scale = look.points / 17.0, wide = kAccessory * scale;
         const auto symbol = [&](const char* named, const Color& color) { return SymbolImage(named, look.points, Symbol::LargeRegularScalars, color).Frame(wide, wide).Padding(EdgeSet::Top | EdgeSet::Bottom, kThin); };
         // The white under what a filled circle leaves open.
-        const auto filled = [&](const char* named, const Color& color) { return symbol(named, color).Background(Shape(ShapeKind::Circle, Color{1.0f, 1.0f, 1.0f, 1.0f}).Frame(look.points * 0.85, look.points * 0.85)); };
+        const auto filled = [&](const char* named, const Color& color) { return symbol(named, color).Background(Shape(ShapeKind::Circle, Color{1.0f, 1.0f, 1.0f, 1.0f}).Frame(look.points * 0.85, look.points * 0.85)).CompositingGroup(); };
         const auto link = std::make_shared<PhoneRowLink>();
         std::vector<Element> parts;
         if (look.selects)
@@ -245,10 +261,11 @@ struct PhoneListView {
             return *pressed == other || *swiped == other || ((look.single || look.selects) && look.chosen.contains(other));
         };
         const bool separates = (!last || !look.grouped) && !moved && !stands(row) && !stands(row + 1) && (line == nullptr || *line);
-        cell = std::move(cell).Overlay(Shape(ShapeKind::Rectangle, tint ? *tint : look.colors.separator).Frame(FlexFrameOptions{.maxWidth = kInfinity}).Frame(std::nullopt, 1.0).Opacity(separates ? 1.0 : 0.0)
-                                           .AlignmentGuide(ListRowSeparatorLeading(), [](const ViewDimensions&) { return 0.0; }),
-                                       {ListRowSeparatorLeading(), VerticalAlignment::Bottom});
-        cell = std::move(cell).Clipped().Padding(EdgeSet::Trailing, insets.trailing);
+        Element under = Shape(ShapeKind::Rectangle, tint ? *tint : look.colors.separator).Frame(FlexFrameOptions{.maxWidth = kInfinity}).Frame(std::nullopt, 1.0).Opacity(separates ? 1.0 : 0.0);
+        static const auto lined = std::make_shared<const RowLine>();
+        cell = CustomLayout(lined, {std::move(cell).Id("cell"), std::move(under).Id("line")});
+        // At the box, not at the margins: a control goes past its own frame as it is pressed.
+        cell = std::move(cell).Padding(EdgeSet::Trailing, insets.trailing).Clipped();
 
         const Color color = open ? look.colors.swiped : pressing || ((look.single || look.selects) && chosen) ? look.colors.selected : look.colors.cell;
         const double corner = look.inset || open ? kCorner : 0.0;
@@ -309,10 +326,10 @@ struct PhoneListView {
         const double top = !look->grouped && !sections->empty() && sections->front().header ? kHeaderGap : 0.0;
         Element list = ScrollContainer{{.model = *scroll}, LazyVStack({.alignment = HorizontalAlignment::Leading, .spacing = 0.0, .pinned = {!look->grouped, false}, .rows = *places}, std::move(shown)).Padding(EdgeSet::Top, top)};
         const bool moves = look->editing && std::ranges::any_of(*sections, [](const LazySection& s) { return static_cast<bool>(s.move); });
-        if (moves) {
-            const double handle = look->side + look->margin + kAccessory * look->points / 17.0 + kBeforeAccessory;
-            list = std::move(list).Overlay(Area(std::make_shared<MoveInput>(sections, *places, *scroll, top, handle, Env<LayoutDirectionKey>() == LayoutDirection::RightToLeft, move, swiped)));
-        }
+        const double handle = look->side + look->margin + kAccessory * look->points / 17.0 + kBeforeAccessory;
+        // Over it in both, so that it stays the same list as it begins to be edited.
+        list = std::move(list).Overlay(moves ? Area(std::make_shared<MoveInput>(sections, *places, *scroll, top, handle, Env<LayoutDirectionKey>() == LayoutDirection::RightToLeft, move, swiped)).Id("moves")
+                                             : Spacer(0.0).Frame(0.0, 0.0).Id("still"));
         if (options.indexLabel) list = std::move(list).Overlay(Index(proxy, size), Alignment::Trailing());
         list = std::move(list).Animation(ListAnimation(), options.editing).Accessibility({.role = AccessibilityRole::Outline});
         if (!options.background) return list;

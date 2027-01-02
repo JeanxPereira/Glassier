@@ -4,6 +4,8 @@
 
 #include <doctest/doctest.h>
 
+#include <algorithm>
+#include <map>
 #include <memory>
 #include <set>
 #include <string>
@@ -201,6 +203,36 @@ TEST_CASE("Lazy stack: a row the data gains comes with its transition, one it lo
         if (item.kind == "Row") coming += item.phaseValue == -1.0, going += item.leaving;
     CHECK(coming == 1);
     CHECK(going == 1);
+}
+
+TEST_CASE("Lazy stack: what comes and goes in its rows by an animation(_:value:) does so with it") {
+    const auto model = std::make_shared<C::ScrollModel>();
+    const R::Shared<bool> more(false);
+    struct List {
+        std::shared_ptr<C::ScrollModel> model;
+        R::Shared<bool> more;
+        R::Element body() const {
+            const auto row = [more = more.Get()](int n) {
+                std::vector<R::Element> parts{Row("own" + std::to_string(n), 20.0)};
+                if (more) parts.push_back(Row("more" + std::to_string(n), 20.0));
+                return R::VStack({.spacing = 0.0}, std::move(parts));
+            };
+            return R::Element(C::ScrollContainer{{.model = model}, R::LazyVStack({.spacing = 0.0}, {R::ForEach(std::vector<int>{0, 1}, [](int n) { return n; }, row)})}).Animation(R::Animation::Linear(1.0), more.Get());
+        }
+    };
+    C::ViewTree tree(R::Element(List{model, more}));
+    const auto moving = [&] {
+        tree.Layout({100.0, 100.0}, {});
+        return std::ranges::count_if(tree.Graph().Draw(), [](const R::DrawItem& item) { return item.kind == "Row" && item.phaseValue != 0.0 && !item.leaving; });
+    };
+    CHECK(moving() == 0);
+    more.Set(true);
+    CHECK(moving() == 2);
+    tree.Graph().Advance(1.1);
+    CHECK(moving() == 0);
+    more.Set(false);
+    tree.Layout({100.0, 100.0}, {});
+    CHECK(std::ranges::count_if(tree.Graph().Draw(), [](const R::DrawItem& item) { return item.leaving; }) == 2);
 }
 
 TEST_CASE("ForEach: its views are the container's children, and what follows them keeps its state when they change") {

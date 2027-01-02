@@ -235,6 +235,7 @@ struct LazyState {
         double along = 0.0;
     };
     std::unordered_set<std::string> added, removed;   // by the last description, one made with an animation
+    std::optional<Animation> animation;   // that one, until the rows are placed: they are described as they are measured, out of any animation(_:value:)
     std::vector<Held> held;   // the rows placed last, for the one that is held still
     double length = 0.0, viewport = 0.0;
 };
