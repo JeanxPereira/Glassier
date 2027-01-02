@@ -421,6 +421,7 @@ struct SettingsPane {
     std::shared_ptr<Stage> stage;
     std::string glassTitle;
     std::shared_ptr<WallpaperThumbnails> thumbnails;
+    std::shared_ptr<Components::WallpaperShelves> shelves;
     std::shared_ptr<StageChoices> shown;           // what the pane shows, kept for its surface
     std::function<void()> addPhoto;                // opens the file dialog
     std::function<void(ColourTarget)> pickColour;  // opens the colour dialog for a colour of the stage
@@ -452,6 +453,7 @@ struct SettingsPane {
         }
         // ContentView (0x100091708): VStack(spacing 0) { the top, Divider, GroupList padded 20 }.
         WallpaperActions actions;
+        actions.shelves = shelves;
         actions.chosen = [set, now, addPhoto = addPhoto](const std::string& id) {
             if (id == WallpaperAddPhotoId) {
                 if (addPhoto) addPhoto();
@@ -715,7 +717,7 @@ Components::HostingView& SettingsSurface::Detail() {
         std::function<void()> press;
         if (button_.popover) press = [asked = buttonAsked_] { *asked = true; };
         Runtime::Element body = chosen.detail ? chosen.detail()
-                                              : Runtime::Element(SettingsPane{chosen.builtIn, stage_, glassPicker_.Text(kLiquidGlassHeading), thumbnails_, shown_, std::move(addPhoto),
+                                              : Runtime::Element(SettingsPane{chosen.builtIn, stage_, glassPicker_.Text(kLiquidGlassHeading), thumbnails_, shelves_, shown_, std::move(addPhoto),
                                                                               std::move(pickColour), static_cast<ColourTarget>(pickingShown_), dark_, button_.title, std::move(press), stage_->Choices()});
         // The Form scrolls in its column, under the toolbar: the column's whole width, whatever the width of what is in it.
         body = std::move(body).Frame({.maxWidth = std::numeric_limits<double>::infinity(), .alignment = Runtime::Alignment::TopLeading()});
@@ -765,7 +767,7 @@ void SettingsSurface::Show(int pane) {
     pane_ = pane;
     if (detail_) detail_->ReleaseLayers();
     inspector_->Forget(), detail_.reset();
-    detailScroll_ = std::make_shared<Components::ScrollModel>();
+    detailScroll_ = std::make_shared<Components::ScrollModel>(), shelves_->clear();
 }
 
 // The cancel button and Escape empty the field (-[NSSearchFieldCell _searchFieldCancel:] 0x18a6c2b20: select all and delete, the

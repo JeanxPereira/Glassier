@@ -22,6 +22,7 @@
 #include <filesystem>
 #include <functional>
 #include <future>
+#include <map>
 #include <memory>
 #include <mutex>
 #include <optional>
@@ -171,6 +172,7 @@ private:
     bool fonts_ = false, moving_ = false;
     // The Form's position, kept while the pane is made again on another choice; a pane begins at its top.
     std::shared_ptr<Components::ScrollModel> detailScroll_ = std::make_shared<Components::ScrollModel>();
+    std::shared_ptr<std::map<std::string, std::shared_ptr<Components::ScrollModel>>> shelves_ = std::make_shared<std::map<std::string, std::shared_ptr<Components::ScrollModel>>>();
     // The Wallpaper pane: its thumbnails, its pictures and rings over the Form, Freeform's canvas in the tiles that show it, the choices
     // the pane was made on (made again when the stage's differ: another program's, or a file chosen on the dialog's thread), and
     // whether the file dialog is open.

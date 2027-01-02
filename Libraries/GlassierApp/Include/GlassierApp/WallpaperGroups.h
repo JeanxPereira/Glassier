@@ -1,10 +1,12 @@
 #pragma once
 
 #include <Glassier/Components/ControlParts.h>
+#include <Glassier/Components/ScrollContainer.h>
 #include <Glassier/Runtime/View.h>
 #include <Glassier/Types.h>
 
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
@@ -64,10 +66,14 @@ struct WallpaperTexts {
     double bodySize = 13.0;
 };
 
+// How far each group's row is scrolled, by the group's id.
+using WallpaperShelves = std::map<std::string, std::shared_ptr<ScrollModel>>;
+
 // What the groups tell their owner: an item chosen (by its id; the add-photo tile's is "add_photo"), a group shown all or less.
 struct WallpaperActions {
     std::function<void(const std::string& item)> chosen;
     std::function<void(const std::string& group)> toggled;
+    std::shared_ptr<WallpaperShelves> shelves = {};   // the owner's, where the rows outlive the view; none: each row's own
 };
 
 inline constexpr const char* WallpaperThumbnailLeaf = "WallpaperThumbnail";

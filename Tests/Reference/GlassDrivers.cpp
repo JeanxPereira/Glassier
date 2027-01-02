@@ -12,7 +12,6 @@
 #include <Glassier/Material/KeyValueArray.h>
 #include "Material/Filter/SdfBounds.h"
 #include <Glassier/Material/HighlightGroup.h>
-#include "Material/SdfEffect/UberSpec.h"
 #include "Material/Tint/TintDraw.h"
 #include <Glassier/Runtime/Timing.h>
 

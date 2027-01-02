@@ -123,10 +123,15 @@ Element GroupView(const WallpaperGroup& group, bool expanded, const WallpaperTex
     for (const WallpaperItem& item : group.items) items.push_back(ItemView(group, item, texts, actions));
     Element content = [&]() -> Element {
         if (!expanded) {
-            ScrollViewOptions scroll;
+            ScrollContainerOptions scroll;
             scroll.horizontal = true, scroll.vertical = false;
+            if (actions.shelves) {
+                std::shared_ptr<ScrollModel>& model = (*actions.shelves)[group.id];
+                if (!model) model = std::make_shared<ScrollModel>();
+                scroll.model = model;
+            }
             scroll.margins = EdgeInsets{0.0, WallpaperContentMargin, 0.0, WallpaperContentMargin};
-            return ScrollView(scroll, HStack({VerticalAlignment::Center, WallpaperItemSpacing}, std::move(items)).Padding(EdgeSet::Top, WallpaperItemSpacing))
+            return Element(ScrollContainer{std::move(scroll), HStack({VerticalAlignment::Center, WallpaperItemSpacing}, std::move(items)).Padding(EdgeSet::Top, WallpaperItemSpacing)})
                 .Padding(EdgeInsets{0.0, -WallpaperContentMargin, 0.0, -WallpaperContentMargin});
         }
         const bool colors = group.id == "colors";
@@ -200,12 +205,20 @@ Element WallpaperPreview(WallpaperItem shown) {
 //@re D WallpaperApp sub_10008D748
 void AppendWallpaperParts(const Runtime::DrawList& list, Point origin, Appearance appearance, std::vector<ControlOverlay>& parts) {
     for (const Runtime::DrawItem& draw : list) {
+        // What its row shows of it.
+        std::optional<Rect> clip;
+        if (draw.clip) clip = Rect{origin.x + draw.clip->frame.x, origin.y + draw.clip->frame.y, draw.clip->frame.width, draw.clip->frame.height};
+        const std::size_t first = parts.size();
+        const auto cut = [&] {
+            for (std::size_t i = first; i < parts.size(); ++i) parts[i].clip = clip;
+        };
         if (draw.kind == kAddPhotoGlyph) {
             ControlOverlay symbol;
             symbol.frame = {origin.x + draw.frame.x, origin.y + draw.frame.y, draw.frame.width, draw.frame.height};
             symbol.symbol = "photo.badge.plus"_symbol, symbol.pointSize = 26.0;
             symbol.color = HierarchicalColor(HierarchicalLevel::Tertiary, appearance);
             parts.push_back(symbol);
+            cut();
             continue;
         }
         const bool preview = draw.kind == WallpaperPreviewLeaf;
@@ -238,6 +251,7 @@ void AppendWallpaperParts(const Runtime::DrawList& list, Point origin, Appearanc
             break;
         }
         }
+        cut();
     }
 }
 

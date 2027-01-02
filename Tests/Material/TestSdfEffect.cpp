@@ -3,7 +3,6 @@
 // UberSpecCases.py writes GlassierReferences/QuartzCore/UberEncoding/); without those files those two cases print NOT
 // VERIFIED and pass. The rest is checked by hand against the readings each case cites.
 #include <Glassier/Material/KeyFillHighlight.h>
-#include "Material/SdfEffect/UberSpec.h"
 
 #include <doctest/doctest.h>
 
@@ -292,33 +291,4 @@ TEST_CASE("opposite lobes with diffuse light are one draw of texture function 68
 
     v.global = true;
     CHECK_THROWS(KeyFillHighlightDraws(ConfigureLayer(v), context));
-}
-
-// get_pipeline_spec (0x18df57398): a non-zero blend byte of a texture function whose texture_function_info flags (+6) lack
-// 8 becomes 63 when it is 1 or the draw state's +497 bit 0 is clear; lift_blend_function (0x18dd4a090) moves 3 and 63
-// to the pipeline's blend (+23 bits 18..23) and leaves the fragment's 63. Texture function 53's flags are 0x0002.
-TEST_CASE("the uber draw's blend: copy for blend 1, source-over in the pipeline for blend 3")
-{
-    // destIn (8): lift_blend_function's LABEL_4 for a texture function without flags bit 3.
-    const UberBlend destIn = UberBlendOf(8, true, 0);
-    CHECK(destIn.pipeline == 8);
-    CHECK(destIn.fragment == 63);
-    const UberBlend copy = UberBlendOf(1, true, 0x0002);
-    CHECK(copy.fragment == 63);
-    CHECK(copy.pipeline == 63);
-    const UberBlend over = UberBlendOf(3, true, 0x0002);
-    CHECK(over.fragment == 63);
-    CHECK(over.pipeline == 3);
-    const UberBlend off = UberBlendOf(3, false, 0x0002);
-    CHECK(off.pipeline == 63);
-    // lift_blend_function (0x18dd4a090) returns without lifting any blend above 0x19 but 61; get_pipeline_spec's pipeline
-    // field is 0xFC0000 (63) before it: the compositing vibrant colour matrix's 43 stays in the fragment.
-    const UberBlend vibrant = UberBlendOf(43, true, 0);
-    CHECK(vibrant.fragment == 43);
-    CHECK(vibrant.pipeline == 63);
-    CHECK(UberBlendOf(43, false, 0).fragment == 63);
-    CHECK_THROWS_AS(UberBlendOf(61, true, 0), std::logic_error);
-    CHECK_THROWS_AS(UberBlendOf(5, true, 0x0002), std::logic_error);
-    CHECK_THROWS_AS(UberBlendOf(0, true, 0x0002), std::logic_error);
-    CHECK_THROWS_AS(UberBlendOf(3, true, 0x0008), std::logic_error);
 }

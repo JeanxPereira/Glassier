@@ -1,6 +1,5 @@
 #include <doctest/doctest.h>
 
-#include "Material/SdfEffect/UberSpec.h"
 #include "Render/Blend.h"
 #include <Glassier/Render/Kernel.h>
 #include <Glassier/Render/PipelineSpec.h>
