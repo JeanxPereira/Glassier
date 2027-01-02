@@ -44,9 +44,12 @@ struct ScrollSettingsKey {
     static Value DefaultValue() { return {}; }
 };
 // Told of a scroll view at each frame it may have moved in.
+class ScrollModel;
 class ScrollObserver {
 public:
     virtual ~ScrollObserver() = default;
+    // Before it: the scroll view itself, for one that holds it somewhere.
+    virtual void Scrolls(ScrollModel&) {}
     virtual void Tell(const Runtime::ScrollGeometry& geometry, Runtime::ScrollMotion motion) = 0;
 };
 // What the nearest scroll view is told.
@@ -63,7 +66,7 @@ struct NearestScrollKey {
     static Value DefaultValue() { return {}; }
 };
 
-class ScrollModel final : public Runtime::Scroller {
+class ScrollModel final : public Runtime::Scroller, public std::enable_shared_from_this<ScrollModel> {
 public:
     // The views it may stop at near a point of its content (Graph::ScrollTargets).
     using Targets = std::function<std::vector<Runtime::ScrollTargetView>(const ScrollModel& model, Point about)>;
@@ -95,6 +98,8 @@ public:
     void SetTurns(bool turns) { turns_ = turns; }
     bool Turns() const { return turns_ && Scrolls(Axis::Horizontal) && Longer(Axis::Horizontal); }
     bool Longer(Axis axis) const { return Of(axis).Longer(); }   // than what shows of it
+    // Inside of another that scrolls: whether a scroll is this one's, which it is where its ends always give way too.
+    bool Takes(Axis axis) const { return Longer(axis) || (axis == Axis::Vertical ? settings_.bounceDown : settings_.bounceAcross) == Runtime::ScrollBounceBehavior::Always; }
     void OnScroll(const Runtime::ScrollEvent& event, double now, const Targets& targets = {});
     // Called at each of them: the person scrolls, not the program.
     void SetScrolled(std::function<void()> scrolled) { scrolled_ = std::move(scrolled); }
@@ -102,6 +107,9 @@ public:
     bool Step(double now, double pointsPerPixel);
     // To an offset at once, held to the content.
     void SetOffset(double offset, Axis axis = Axis::Vertical) { Of(axis).physics.SetOffset(offset); }
+    // Room over the content that it rests under (ScrollPhysics::SetTop), and the way back once it is gone.
+    void HoldTop(double room) { Of(Axis::Vertical).physics.SetTop(room); }
+    void ReleaseTop(double seconds, const Runtime::ValueAnimation& animation) { Of(Axis::Vertical).physics.ReleaseTop(seconds, animation); }
     double Offset(Axis axis = Axis::Vertical) const { return Of(axis).physics.Offset(); }
     Size Viewport() const { return viewport_; }
     // Where the room between the margins begins in the view's frame.

@@ -48,7 +48,7 @@ ButtonLayout LayoutOf(const SwipeAction& action, Size label, double tallest, dou
 class SwipeInput final : public Runtime::InputHandler {
 public:
     //@own: the swipe over one description of the row
-    SwipeInput(std::shared_ptr<SwipeModel> model, Runtime::State<int> tick, Runtime::State<std::string> open, std::string id)
+    SwipeInput(std::shared_ptr<SwipeModel> model, Runtime::State<int> tick, Runtime::Binding<std::string> open, std::string id)
         : model_(std::move(model)), tick_(std::move(tick)), open_(std::move(open)), id_(std::move(id)) {}
     //@own: a press goes to what is under it
     bool Contains(Point, Size) const override { return false; }
@@ -59,7 +59,7 @@ public:
         using Phase = Runtime::ScrollPhase;
         if (event.phase == Phase::Began) {
             if (!model_->Begin(event.pointsX, now)) return false;
-            if (*open_ != id_) open_ = id_;
+            if (open_.Get() != id_) open_.Set(id_);
         } else {
             if (event.pointsX != 0.0) model_->Move(event.pointsX, now);
             if (event.phase != Phase::Changed) model_->End(now);
@@ -70,9 +70,10 @@ public:
     //@own: a step for each frame while the row moves by itself
     std::optional<double> Wake(double now) override {
         const bool shown = model_->Shown();
-        if (shown && !model_->Tracking() && *open_ != id_) model_->Close();
+        if (shown && !model_->Tracking() && open_.Get() != id_) model_->Close();
+        if (!shown && !model_->Tracking() && !model_->Opening() && open_.Get() == id_) model_->Open();
         const bool moves = model_->Step(now);
-        if (shown && !model_->Shown() && *open_ == id_) open_ = std::string();
+        if (shown && !model_->Shown() && open_.Get() == id_) open_.Set(std::string());
         if (!moves && !std::exchange(stepped_, false)) return std::nullopt;
         stepped_ = moves;
         tick_ = *tick_ + 1;
@@ -82,7 +83,7 @@ public:
 private:
     std::shared_ptr<SwipeModel> model_;
     Runtime::State<int> tick_;
-    Runtime::State<std::string> open_;
+    Runtime::Binding<std::string> open_;
     std::string id_;
     bool stepped_ = false;
 };
@@ -91,7 +92,7 @@ struct SwipeRowView {
     Runtime::Element row;
     std::string id;
     RowSwipes swipes;
-    Runtime::State<std::string> open;
+    Runtime::Binding<std::string> open;
     double inset = 0.0;
     Runtime::State<std::shared_ptr<SwipeModel>> model = std::make_shared<SwipeModel>();
     Runtime::State<int> tick = 0;   // one more for each move
@@ -120,14 +121,14 @@ Runtime::Element ActionButton(const SwipeAction& action, const ButtonLayout& lay
 Runtime::Element SwipeRowView::body() {
     (void)*tick;
     const std::shared_ptr<SwipeModel> swipe = *model;
-    const std::string shown = *open;
+    const std::string shown = open.Get();
     const bool mirrored = Runtime::Env<Runtime::LayoutDirectionKey>() == Runtime::LayoutDirection::RightToLeft;
     // The model knows left and right.
     const std::vector<SwipeAction>&left = mirrored ? swipes.trailing : swipes.leading, &right = mirrored ? swipes.leading : swipes.trailing;
     const bool leftFull = mirrored ? swipes.trailingFull : swipes.leadingFull, rightFull = mirrored ? swipes.leadingFull : swipes.trailingFull;
     swipe->consumed = [left, right, open = open](bool leading) {
         const std::function<void()> act = (leading ? left : right).front().action;
-        open = std::string();
+        open.Set(std::string());
         if (act) act();
     };
     const auto measure = Runtime::Env<LabelMeasureKey>();
@@ -194,7 +195,7 @@ Runtime::Element SwipeRowView::body() {
 } // namespace
 
 //@own: a row in the view that swipes it
-Runtime::Element SwipingRow(Runtime::Element row, std::string id, RowSwipes swipes, Runtime::State<std::string> open, double inset) {
+Runtime::Element SwipingRow(Runtime::Element row, std::string id, RowSwipes swipes, Runtime::Binding<std::string> open, double inset) {
     return SwipeRowView{std::move(row), std::move(id), std::move(swipes), std::move(open), inset};
 }
 

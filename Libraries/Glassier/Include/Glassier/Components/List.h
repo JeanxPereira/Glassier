@@ -18,7 +18,12 @@ namespace Glassier::Components {
 
 // Inset is the automatic one: rows of 28 at the least, the selection rounded and 10 from the sides. Plain and Bordered are as wide as the list,
 // rows of 24 at the least; Bordered has a line around it.
-enum class ListStyle : std::uint8_t { Automatic, Inset, Plain, Bordered };
+// On an iPhone (Idiom.h) the automatic one is InsetGrouped: each section on a rounded box of its own. Grouped has the boxes as wide as the list, and the
+// others are Plain, whose headers stay while their rows show. On a Mac the two grouped ones are the automatic one.
+enum class ListStyle : std::uint8_t { Automatic, Inset, Plain, Bordered, InsetGrouped, Grouped };
+
+// HorizontalAlignment.listRowSeparatorLeading: where the line under a row begins on an iPhone, the row's content unless a view in it says so.
+Runtime::HorizontalAlignment ListRowSeparatorLeading();
 
 struct ListOptions {
     // The ids of the rows selected; without one a row is not selected. An id with no row stays until the selection changes.
@@ -35,6 +40,11 @@ struct ListOptions {
     std::optional<double> minRowHeight = {};   // environment(\.defaultMinListRowHeight)
     // What a row is found by when its first letters are typed; none: typing is not taken (SwiftUI looks for the row's texts itself).
     std::function<std::string(const std::string& id)> text = {};
+    // On an iPhone alone. While it is edited a row has a circle to choose it by where several may be selected, else a button that deletes it where
+    // `remove` is given, and a handle to move it by where its ForEach has OnMove.
+    bool editing = false;
+    // What stands for a section in the letters at the list's edge (sectionIndexLabel), which a finger goes along; none for an empty text.
+    std::function<std::string(std::size_t section)> indexLabel = {};
 };
 
 // List(selection:) { Section { ForEach } }: a section for each group of rows, a header above it that stays while its rows show. It has only the

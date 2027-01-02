@@ -221,21 +221,44 @@ bool MomentumCalculator::IsRubberBandingAfter(double seconds) const {
 }
 
 //@own: the most the offset can be: the content past the viewport, 0 when it fits
-double ScrollPhysics::MaxOffset() const {
+double ScrollPhysics::End() const {
     return std::max(content_ - viewport_, 0.0);
 }
 
 //@own: the geometry of the scroll view; the offset is held to it
 void ScrollPhysics::SetGeometry(double viewport, double content) {
     viewport_ = viewport;
-    content_ = content;
-    offset_ = std::clamp(offset_, 0.0, MaxOffset());
+    content_ = content + top_;
+    offset_ = std::clamp(offset_, 0.0, End());
 }
 
 //@own: a direct offset (a test, a dump), held to the content, with no stretch
-void ScrollPhysics::SetOffset(double offset) {
+void ScrollPhysics::SetOffset(double offset) { Hold(offset + top_); }
+
+// What shows stays where it is: the place it goes back to is another.
+//@own: the inset of a UIScrollView as its refresh control has it
+void ScrollPhysics::SetTop(double top) {
+    const double by = top - std::exchange(top_, top), at = At() + by;
+    if (by == 0.0) return;
+    content_ += by, approach_.reset(), overflow_ = 0.0;
+    Place(at);
+    if (coast_) coast_->Adjust(by, End());
+    if (momentum_) momentum_.emplace(at, momentum_->VelocityAfter(std::max(advanced_ - momentumStart_, 0.0)), End(), pointsPerPixel_), momentumStart_ = advanced_;
+}
+
+//@own: an animated change of the inset: the way is over what would be a stretch without it
+void ScrollPhysics::ReleaseTop(double seconds, const Runtime::ValueAnimation& animation) {
+    SetTop(0.0);
+    momentum_.reset(), coast_.reset();
+    const double from = At();
+    approach_ = Approach{from, std::clamp(from, 0.0, End()), seconds, Runtime::AnimatedValue(0.0), std::nullopt, std::nullopt};
+    approach_->value->SetTarget(1.0, animation);
+}
+
+//@own: a place at once, with no stretch
+void ScrollPhysics::Hold(double offset) {
     approach_.reset(), momentum_.reset(), coast_.reset();
-    offset_ = std::clamp(offset, 0.0, MaxOffset());
+    offset_ = std::clamp(offset, 0.0, End());
     stretch_ = 0.0;
     overflow_ = 0.0;
 }
@@ -243,13 +266,13 @@ void ScrollPhysics::SetOffset(double offset) {
 //@own: see the header; the content's own length comes with the next SetGeometry
 void ScrollPhysics::Adjust(double delta) {
     content_ += delta;
-    offset_ = std::clamp(offset_ + delta, 0.0, MaxOffset());
+    offset_ = std::clamp(offset_ + delta, 0.0, End());
     if (approach_) approach_->from += delta, approach_->to += delta;
     if (approach_ && approach_->glides) approach_->value.emplace(offset_), approach_->value->SetTarget(approach_->to, Runtime::ValueAnimation::Spring(0.24, 1.0));
-    if (coast_) coast_->Adjust(delta, MaxOffset());
+    if (coast_) coast_->Adjust(delta, End());
     if (!momentum_) return;
     const double velocity = momentum_->VelocityAfter(std::max(advanced_ - momentumStart_, 0.0));
-    momentum_.emplace(offset_ + stretch_, velocity, MaxOffset(), pointsPerPixel_), momentumStart_ = advanced_;
+    momentum_.emplace(offset_ + stretch_, velocity, End(), pointsPerPixel_), momentumStart_ = advanced_;
 }
 
 //@own: a discrete event moves the offset by DiscreteScrollDelta, held to the content (_scrollTo:animate:NO), and ends a stretch
@@ -257,7 +280,7 @@ void ScrollPhysics::ScrollLines(double lines) {
     approach_.reset(), momentum_.reset(), coast_.reset();
     stretch_ = 0.0;
     overflow_ = 0.0;
-    offset_ = std::clamp(offset_ + DiscreteScrollDelta(lines), 0.0, MaxOffset());
+    offset_ = std::clamp(offset_ + DiscreteScrollDelta(lines), 0.0, End());
 }
 
 // A Mac's wheel sends small lines many times, which AppKit does not animate; Windows sends three at once for a notch, and the content would jump.
@@ -266,9 +289,9 @@ void ScrollPhysics::GlideLines(double lines) { GlideTo((approach_ && approach_->
 
 //@own: one that glides turns to the new place as fast as it goes
 void ScrollPhysics::GlideTo(double to) {
-    to = std::clamp(to, 0.0, MaxOffset());
+    to = std::clamp(to, 0.0, End());
     if (!approach_ || !approach_->glides) {
-        SetOffset(offset_);
+        Hold(offset_);
         approach_ = Approach{offset_, to, 0.0, Runtime::AnimatedValue(offset_), std::nullopt, std::nullopt, true};
     }
     approach_->to = to, approach_->value->SetTarget(to, Runtime::ValueAnimation::Spring(0.24, 1.0));
@@ -278,7 +301,7 @@ void ScrollPhysics::GlideTo(double to) {
 //@re D AppKit -[NSScrollingBehaviorConcurrentVBL _scrollView:smoothScrollWithEvent:]
 void ScrollPhysics::ScrollSmooth(double points) {
     if (approach_ && approach_->glides) return GlideTo(approach_->to + points);
-    SetOffset(offset_ + points);
+    Hold(offset_ + points);
 }
 
 //@own: the vertical axis of the rubber band filter's addDelta:velocity: over the offset and the stretch (the filter's horizontal axis, the direction lock and the pixel rounding are not carried)
@@ -288,12 +311,12 @@ void ScrollPhysics::Pull(double points) {
     overflow_ = 0.0;
     if (stretch_ == 0.0) {
         const double target = offset_ + delta;
-        if (target >= 0.0 && target <= MaxOffset()) {
+        if (target >= 0.0 && target <= End()) {
             offset_ = target;
             return;
         }
         // The part up to the end scrolls; the rest is the pull.
-        const double edge = delta > 0.0 ? MaxOffset() : 0.0;
+        const double edge = delta > 0.0 ? End() : 0.0;
         const double rest = target - edge;
         offset_ = edge;
         if (!elastic_) return;
@@ -309,7 +332,7 @@ void ScrollPhysics::Pull(double points) {
     const bool crossed = (pull < 0.0) != (stretch_ < 0.0) || std::abs(pull) < 1.0e-9;
     if (crossed) {
         stretch_ = 0.0;
-        offset_ = std::clamp(offset_ + pull, 0.0, MaxOffset());
+        offset_ = std::clamp(offset_ + pull, 0.0, End());
         return;
     }
     stretch_ = RubberbandStretch(pull, viewport_);
@@ -339,12 +362,12 @@ void ScrollPhysics::EndGesture(double now) {
     const double speed = velocity_.Filtered();
     overflow_ = 0.0;
     if (speed == 0.0 && stretch_ == 0.0) return;
-    momentum_.emplace(offset_ + stretch_, speed, MaxOffset(), pointsPerPixel_);
+    momentum_.emplace(offset_ + stretch_, speed, End(), pointsPerPixel_);
     momentumStart_ = now, liftVelocity_ = speed;
 }
 
 //@own: a position past an edge is that edge and a stretch
-void ScrollPhysics::Place(double position) { offset_ = std::clamp(position, 0.0, MaxOffset()), stretch_ = elastic_ ? position - offset_ : 0.0; }
+void ScrollPhysics::Place(double position) { offset_ = std::clamp(position, 0.0, End()), stretch_ = elastic_ ? position - offset_ : 0.0; }
 
 //@own: a new touch stops what was moving where it is
 void ScrollPhysics::BeginTouch(double now) {
@@ -358,7 +381,7 @@ void ScrollPhysics::BeginTouch(double now) {
 void ScrollPhysics::ScrollTouch(double points, double now) {
     gesture_ = true;
     finger_.Add(points, now);
-    const double to = offset_ + (stretch_ != 0.0 ? RubberbandInput(stretch_, viewport_) : 0.0) + points, edge = std::clamp(to, 0.0, MaxOffset());
+    const double to = offset_ + (stretch_ != 0.0 ? RubberbandInput(stretch_, viewport_) : 0.0) + points, edge = std::clamp(to, 0.0, End());
     offset_ = edge, stretch_ = elastic_ && to != edge ? RubberbandStretch(to - edge, viewport_) : 0.0;
 }
 
@@ -367,7 +390,7 @@ void ScrollPhysics::EndTouch(bool goesOn, double now) {
     gesture_ = false;
     liftVelocity_ = goesOn ? finger_.At(now) : 0.0;
     if (liftVelocity_ == 0.0 && stretch_ == 0.0) return;
-    coast_.emplace(Position(), liftVelocity_, MaxOffset(), elastic_), momentumStart_ = now;
+    coast_.emplace(At(), liftVelocity_, End(), elastic_), momentumStart_ = now;
 }
 
 //@re D UIKitCore -[UIScrollView _endPanNormal:]
@@ -379,8 +402,9 @@ bool TouchGoesOn(double across, double down) {
 //@own: a lift with no speed has a momentum to it too
 void ScrollPhysics::Retarget(double destination, double now) {
     if (stretch_ != 0.0) return;
+    destination += top_;
     if (coast_) return coast_->Reach(destination);
-    if (!momentum_) momentum_.emplace(offset_, 0.0, MaxOffset(), pointsPerPixel_), momentumStart_ = now, liftVelocity_ = 0.0;
+    if (!momentum_) momentum_.emplace(offset_, 0.0, End(), pointsPerPixel_), momentumStart_ = now, liftVelocity_ = 0.0;
     momentum_->Reach(destination);
 }
 
@@ -391,10 +415,10 @@ void ScrollPhysics::Page(double width, double now) {
     if (viewport_ <= 0.0) return;
     const double at = Position() / viewport_, speed = LiftVelocity();
     const double page = speed > kTurns ? std::ceil(at) : speed < -kTurns ? std::floor(at) : std::floor(at + 0.5);
-    const double to = std::clamp(page * viewport_, 0.0, MaxOffset());
-    if (!coast_ && to == Position()) return;
+    const double to = std::clamp(page * viewport_ + top_, 0.0, End());
+    if (!coast_ && to == At()) return;
     momentum_.reset();
-    coast_.emplace(Position(), speed, MaxOffset(), elastic_), momentumStart_ = now;
+    coast_.emplace(At(), speed, End(), elastic_), momentumStart_ = now;
     coast_->Page(to, width);
 }
 
@@ -424,8 +448,8 @@ double EaseInOut(double progress) {
 // A change on the way keeps how fast it goes: past the middle it is as far before it. The start is the one that has it where it is now.
 //@re D AppKit -[NSScrollAnimationHelper changeDestinationToPoint:]
 void ScrollPhysics::GoTo(double to) {
-    to = std::clamp(to, 0.0, MaxOffset());
-    if (to == Heading()) return;
+    to = std::clamp(to + top_, 0.0, End());
+    if (to == (approach_ ? approach_->to : offset_)) return;
     if (approach_ && !approach_->value && approach_->began && approach_->seconds > 0.0) {
         Approach& a = *approach_;
         const double done = std::clamp((*a.last - *a.began) / a.seconds, 0.0, 1.0), progress = done <= 0.5 ? done : 1.0 - done, value = EaseInOut(progress);
@@ -435,8 +459,8 @@ void ScrollPhysics::GoTo(double to) {
         return;
     }
     const double from = offset_;
-    SetOffset(to);
-    ComeFrom(from, SecondsFor(to - from), std::nullopt);
+    Hold(to);
+    ComeFrom(from - top_, SecondsFor(to - from), std::nullopt);
 }
 
 //@own: the way that is under way at `now`, by its own animation or by the scroll's
@@ -452,7 +476,7 @@ void ScrollPhysics::StepApproach(double now) {
     } else if (const double progress = a.seconds > 0.0 ? (now - *a.began) / a.seconds : 1.0; progress < 1.0) {
         part = EaseInOut(progress), done = false;
     }
-    offset_ = std::clamp(done ? a.to : a.glides ? std::round(part / pointsPerPixel_) * pointsPerPixel_ : a.from + (a.to - a.from) * part, 0.0, MaxOffset());
+    Place(done ? std::clamp(a.to, 0.0, End()) : a.glides ? std::clamp(std::round(part / pointsPerPixel_) * pointsPerPixel_, 0.0, End()) : a.from + (a.to - a.from) * part);
     if (done) approach_.reset();
 }
 
@@ -471,7 +495,7 @@ void ScrollPhysics::Advance(double now) {
         double position = momentum_->PositionAfter(elapsed);
         const bool done = elapsed >= momentum_->DurationUntilStop();
         if (done) position = momentum_->DestinationOrigin();
-        offset_ = std::clamp(position, 0.0, MaxOffset());
+        offset_ = std::clamp(position, 0.0, End());
         stretch_ = done || !elastic_ ? 0.0 : position - offset_;
         if (done) momentum_.reset();
         return;

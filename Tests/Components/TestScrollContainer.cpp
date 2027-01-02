@@ -243,9 +243,10 @@ TEST_CASE("Scroll container: a scroll goes to the innermost container under it t
     std::vector<int> presses(10), few(10);
     const auto page = std::make_shared<C::ScrollModel>(), list = std::make_shared<C::ScrollModel>(), strip = std::make_shared<C::ScrollModel>();
     double tall = 100.0;
+    auto gives = R::ScrollBounceBehavior::Automatic;
     const auto scrolled = [&](Point at, double across, double down) {
         std::vector<R::Element> column;
-        column.push_back(R::Element(C::ScrollContainer{{.model = list}, Rows(presses)}).Frame(100.0, tall));
+        column.push_back(R::Element(C::ScrollContainer{{.model = list}, Rows(presses)}).ScrollBounceBehavior(gives).Frame(100.0, tall));
         column.push_back(R::Element(C::ScrollContainer{{.model = strip, .horizontal = true, .vertical = false}, R::HStack({}, R::Spacer()).Frame(300.0, 40.0)}).Frame(100.0, 40.0));
         column.push_back(Rows(few));
         C::ViewTree tree(R::Element(C::ScrollContainer{{.model = page}, R::VStack({.spacing = 0.0}, std::move(column))}));
@@ -262,6 +263,9 @@ TEST_CASE("Scroll container: a scroll goes to the innermost container under it t
     CHECK(scrolled({50.0, 60.0}, 0.0, -3.0) == page);
     page->SetOffset(0.0), tall = 400.0;                  // all of the list shows: the page scrolls
     CHECK(scrolled({50.0, 50.0}, 0.0, -3.0) == page);
+    // One whose ends always give takes it however short it is, and with its end out of sight.
+    gives = R::ScrollBounceBehavior::Always;
+    CHECK(scrolled({50.0, 50.0}, 0.0, -3.0) == list);
 }
 
 TEST_CASE("Drag autoscroll: a drag held near an edge scrolls after a wait, more the nearer it is and the longer it lasts") {

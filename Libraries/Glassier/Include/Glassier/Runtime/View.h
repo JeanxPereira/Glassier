@@ -660,6 +660,9 @@ public:
     // onScrollGeometryChange(for:of:action:) of the scroll view: `of` answers a value of its ScrollGeometry, and the action has the last one and the new.
     template <class F, class A>
     Element OnScrollGeometryChange(F of, A action) &&;
+    // refreshable(action:): an iPhone's scroll view pulled down runs it, and shows that it waits until `done` is called, on the window's thread. A Mac's is
+    // left as it is.
+    Element Refreshable(std::function<void(std::function<void()> done)> action) &&;
     // onScrollPhaseChange(_:) of the scroll view.
     Element OnScrollPhaseChange(std::function<void(ScrollMotion from, ScrollMotion to)> action) &&;
     // ignoresSafeArea(edges:): over what insets the safe area too, a window's toolbar, at the edges where the view meets it.

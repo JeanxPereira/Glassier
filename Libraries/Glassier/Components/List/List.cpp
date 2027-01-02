@@ -1,5 +1,8 @@
 #include <Glassier/Components/List.h>
 
+#include "RowTraits.h"
+
+#include "../Phone/PhoneList.h"
 #include "../SwipeActions/SwipeRow.h"
 #include "../Table/RowsInput.h"
 
@@ -7,6 +10,7 @@
 #include <Glassier/Components/ColorPalettes.h>
 #include <Glassier/Components/ControlArt.h>
 #include <Glassier/Components/HierarchicalColors.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/NavigationStack.h>
 #include <Glassier/Components/PressInput.h>
 #include <Glassier/Components/Primitives.h>
@@ -27,16 +31,6 @@ using namespace GlassierWords;
 namespace {
 
 using RowIds = std::set<std::string>;
-
-struct RowInsetsKey {
-    using Value = Runtime::EdgeInsets;
-};
-struct RowSeparatorKey {
-    using Value = bool;
-};
-struct RowSeparatorTintKey {
-    using Value = Color;
-};
 
 // A row of an outline as it stands among those that show.
 struct OutlinePlace {
@@ -317,6 +311,8 @@ Runtime::Element Row(const ListRows& rows, std::size_t section, std::size_t row,
 
 //@own: the list in a reader, which brings its rows into view
 Runtime::Element ListView::body() {
+    if (!outline && Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone)
+        return PhoneList({rows, &rows->sections}, [rows = rows](std::size_t section, std::size_t row) { return rows->Id(section, row); }, options);
     // The reader asks these later than the body, and a program's own value tells only the views whose bodies read it.
     if (options.selection) (void)options.selection->Get();
     if (options.expanded) (void)options.expanded->Get();
@@ -340,7 +336,7 @@ Runtime::Element InsertionLine(double y, double contentInset, const Color& color
 // NSTableViewStyle 2 for an inset list, 1 (as wide as the list) for a plain or a bordered one, which SwiftUI strokes with a rounded rectangle of 3.
 //@re D SwiftUI InsetListStyle.Body.body
 Runtime::Element ListView::Rows(const Runtime::ScrollViewProxy& proxy) {
-    const bool inset = options.style == ListStyle::Automatic || options.style == ListStyle::Inset;
+    const bool inset = options.style != ListStyle::Plain && options.style != ListStyle::Bordered;
     const Appearance appearance = Runtime::Env<AppearanceKey>();
     auto style = std::make_shared<RowStyle>();
     if (outline) {

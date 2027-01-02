@@ -2,6 +2,8 @@
 #include "PhoneNavigation.h"
 
 #include "PhoneControl.h"
+#include "PhoneList.h"
+#include "PhoneRefresh.h"
 #include "PhoneStage.h"
 
 #include <Glassier/Components/ButtonBorderShape.h>
@@ -123,7 +125,9 @@ struct PhonePage {
     Runtime::State<TitleDisplayMode> mode = TitleDisplayMode::Automatic;
     Runtime::State<std::shared_ptr<TitleWatch>> watch = std::make_shared<TitleWatch>();
     Runtime::State<double> offset = 0.0, height = 0.0;
+    Runtime::State<std::optional<Color>> under = std::optional<Color>();   // the page's own ground
     Runtime::State<bool> away = false, edge = false;   // the large title is, and the page is from its top
+    Runtime::State<bool> refreshes = false;
 
     //@re D UIKitCore sub_1848B30D0
     Runtime::Element body() const {
@@ -146,9 +150,12 @@ struct PhonePage {
             mode = now;
             if (stack->modes[name] != now) stack->modes[name] = now, tick = *tick + 1;
         };
-        const Color ground = PhoneSystemColor(Env<PhoneElevatedKey>() ? PhoneColor::ElevatedBackground : PhoneColor::SystemBackground, Env<AppearanceKey>());
+        const Color ground = under->has_value() ? **under : PhoneSystemColor(Env<PhoneElevatedKey>() ? PhoneColor::ElevatedBackground : PhoneColor::SystemBackground, Env<AppearanceKey>());
         return Element(page).Environment<NearestScrollKey>(std::move(nearest)).Environment<ScrollSettingsKey>(std::move(settings))
             .OnPreferenceChange<TitleKey>([title = title](const std::string& now) { title = now; })
+            .Environment<PhoneTitleRoomKey>(big ? PhoneLargeTitle : 0.0)
+            .OnPreferenceChange<PhoneRefreshesKey>([refreshes = refreshes](const bool& now) { refreshes = now; })
+            .OnPreferenceChange<PhoneGroundKey>([under = under](const std::optional<Color>& now) { under = now; })
             .OnPreferenceChange<BarItemsKey>([items = items](const BarItemsKey::Value& now) { items = now; })
             .OnPreferenceChange<TitleModeKey>(chose)
             .Frame(FlexFrameOptions{.maxWidth = kInfinity, .maxHeight = kInfinity})
@@ -167,7 +174,7 @@ struct PhonePage {
             const double points = TextStyleSize(TextStyle::LargeTitle, InterfaceIdiom::Phone, Env<DynamicTypeSizeKey>()), scale = Env<DisplayScaleKey>();
             const double width = measure ? measure->MeasureIn(*title, points, {.weight = FontWeight::Bold}, scale).width : 0.0, at = *offset;
             const double room = stack->width > 0.0 ? stack->width - 2.0 * kMargin : kInfinity;
-            const double grown = LargeTitleScale(-at, scale, *height, width, room);
+            const double grown = LargeTitleScale(*refreshes ? 0.0 : -at, scale, *height, width, room);
             FlexFrameOptions wide{.maxWidth = kInfinity, .alignment = Alignment::BottomLeading()};
             wide.minHeight = wide.maxHeight = PhoneLargeTitle;
             parts.push_back(Text(*title).Font(Font::LargeTitle()).FontWeight(FontWeight::Bold).LineLimit(1)

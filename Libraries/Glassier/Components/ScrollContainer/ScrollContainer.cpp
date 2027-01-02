@@ -127,7 +127,7 @@ void ScrollModel::Settle(double now, const Targets& targets) {
     for (const Axis axis : kAxes) {
         Way& way = Of(axis);
         const double at = axis == Axis::Vertical ? to.y : to.x, was = axis == Axis::Vertical ? proposed.y : proposed.x;
-        if (way.scrolls && at != was) way.physics.Retarget(std::clamp(at, 0.0, way.physics.MaxOffset()), now);
+        if (way.scrolls && at != was) way.physics.Retarget(std::clamp(at, -way.physics.Top(), way.physics.MaxOffset()), now);
     }
 }
 
@@ -158,7 +158,7 @@ Runtime::ScrollMotion ScrollModel::Motion() const {
 void ScrollModel::Tell(const Targets& targets) {
     const Runtime::ScrollGeometry geometry = Geometry();
     // One may take itself away as it is told.
-    for (const std::shared_ptr<ScrollObserver>& observer : std::vector(nearest_.observers)) observer->Tell(geometry, Motion());
+    for (const std::shared_ptr<ScrollObserver>& observer : std::vector(nearest_.observers)) observer->Scrolls(*this), observer->Tell(geometry, Motion());
     if (!nearest_.position || !personal_ || !targets) return;
     const Runtime::UnitPoint anchor = nearest_.anchor.value_or(Runtime::UnitPoint::TopLeading());
     const Rect shows{geometry.offset.x, geometry.offset.y, viewport_.width, viewport_.height};
@@ -323,8 +323,10 @@ std::shared_ptr<ScrollModel> ScrolledAt(std::span<const ScrollArea> areas, Point
         if (at.x < s.x || at.y < s.y || at.x >= s.x + s.width || at.y >= s.y + s.height || (!anyway && !area.model->Scrolls(axis))) continue;
         if (found != nullptr) {
             const Rect& around = found->frame;
-            if (s.x < around.x - kEven || s.y < around.y - kEven || s.x + s.width > around.x + around.width + kEven || s.y + s.height > around.y + around.height + kEven) continue;
-            if (!anyway && !area.model->Longer(axis)) continue;
+            // One in it may be partly out of sight, the way it scrolls.
+            const bool inAcross = s.x >= around.x - kEven && s.x + s.width <= around.x + around.width + kEven, inDown = s.y >= around.y - kEven && s.y + s.height <= around.y + around.height + kEven;
+            if ((!inAcross && !found->model->Scrolls(Axis::Horizontal)) || (!inDown && !found->model->Scrolls(Axis::Vertical))) continue;
+            if (!anyway && !area.model->Takes(axis)) continue;
         }
         found = &area;
     }

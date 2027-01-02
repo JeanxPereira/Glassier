@@ -1,0 +1,33 @@
+---
+topics:
+  - title: What is pulled
+    symbols: [List, ScrollView]
+  - title: The screen
+    symbols: [PhoneScreen]
+---
+
+## Overview
+
+Put it on a `List` or a `ScrollView` in a `PhoneScreen`. A finger that pulls the content down far enough runs your function, and a spinner turns over
+the content until you call `done`:
+
+```cpp
+struct Inbox {
+    State<std::vector<std::string>> mail = std::vector<std::string>{"Ana", "Rui"};
+
+    Element body() {
+        auto self = [](const std::string& from) { return from; };
+        auto row = [](const std::string& from) { return Text(from); };
+        auto fetch = [*this](std::function<void()> done) {
+            mail.Update([](std::vector<std::string>& all) { all.insert(all.begin(), "Bea"); });
+            done();
+        };
+        return PhoneScreen{.content = List({ForEach(*mail, self, row)}).Refreshable(fetch)};
+    }
+};
+```
+
+Work that takes time goes on a thread of its own. Call `done` on the window's thread once it is over. Until then another pull does not run the function
+again.
+
+A Mac's scroll view is left as it is.

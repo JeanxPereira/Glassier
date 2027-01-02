@@ -7,7 +7,7 @@
 // Which of Apple's systems a view is drawn after, and how large the person reads: two words of the environment that the texts and the controls
 // under them take their measures from. A Mac's view is `.Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)` away from an iPhone's.
 //
-// The texts, the switch, the slider, the stepper, the segmented control and the buttons have an iPhone's form (Notes: UIKit\Controls24B156.md); the other
+// The texts, the switch, the slider, the stepper, the segmented control, the buttons and the list have an iPhone's form (Notes: UIKit\Controls24B156.md, List24B156.md); the other
 // controls are the Mac's in both.
 namespace Glassier::Components {
 

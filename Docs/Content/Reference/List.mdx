@@ -1,9 +1,11 @@
 ---
 topics:
   - title: Its look
-    symbols: [ListStyle, .ListRowInsets, .ListRowSeparator, .ListRowSeparatorTint]
+    symbols: [ListStyle, .ListRowInsets, .ListRowSeparator, .ListRowSeparatorTint, ListRowSeparatorLeading]
   - title: Its rows
     symbols: [ForEach, Move, OutlineItems, OutlineItem]
+  - title: On an iPhone
+    symbols: [PhoneScreen, .Refreshable, .SwipeActions]
   - title: Other lists
     symbols: [Table, SidebarList, LazyVStack]
 ---
@@ -110,3 +112,36 @@ Give it `OutlineItems` in place of a `ForEach`. A row with others in it has a tr
 - Right opens the selected rows and Left closes them. Left on a row that is closed goes to the row it is in.
 - With Alt held, a row opens or closes with all that is inside it.
 - `expanded` is the set of the rows that are open. Without it, the list keeps the set itself.
+
+### Have an iPhone's list
+
+In a `PhoneScreen` the same list has an iPhone's form: each section is on a rounded box, a row with a `NavigationLink` has an arrow at its end, and
+where you give `remove` a finger across a row brings out Delete.
+
+`editing` puts a button before each row that deletes it, and a handle after it to move it by, where you gave `remove` and `OnMove`. With a set for the
+selection, the button chooses the row in its place:
+
+```cpp picture="ListEditing" size="393x420" alt="An iPhone's list of three songs on a white rounded box. Each row has a red circle with a minus before it and three grey lines after it."
+struct Queue {
+    State<std::vector<std::string>> songs = std::vector<std::string>{"Morning Light", "Paper Boats", "Slow Tide"};
+    State<bool> editing = true;
+
+    Element body() {
+        auto self = [](const std::string& song) { return song; };
+        auto row = [](const std::string& song) { return Text(song); };
+        auto move = [*this](const std::vector<std::size_t>& from, std::size_t to) {
+            songs.Update([&](std::vector<std::string>& all) { Move(all, from, to); });
+        };
+        auto remove = [*this](const std::set<std::string>& gone) {
+            songs.Update([&](std::vector<std::string>& all) { std::erase_if(all, [&](const std::string& s) { return gone.contains(s); }); });
+        };
+        return PhoneScreen{.content = List({ForEach(*songs, self, row).OnMove(move)}, {.remove = remove, .editing = *editing}).Frame(393, 420),
+                           .safeArea = {24, 0, 20, 0}};
+    }
+};
+```
+
+`ListStyle::Plain` has no boxes, and its headers stay in sight. With `indexLabel` a list of many sections has letters at its edge, and a finger along
+them goes to the section. `Refreshable` gives the list something to do when it is pulled down.
+
+These options change nothing on a Mac.

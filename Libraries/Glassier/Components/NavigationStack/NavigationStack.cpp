@@ -1,6 +1,7 @@
 // Addresses are SwiftUI's.
 #include <Glassier/Components/NavigationStack.h>
 
+#include "Components/Phone/PhoneList.h"
 #include "Components/Phone/PhoneNavigation.h"
 
 #include <Glassier/Components/ActionButton.h>
@@ -214,6 +215,16 @@ struct LinkView {
         const auto go = [navigation, step = step] {
             if (navigation) navigation->push(step);
         };
+        // An iPhone's row is pressed itself.
+        if (const std::shared_ptr<PhoneRowLink> phone = Env<PhoneRowKey>()) {
+            phone->go = enabled ? std::function<void()>(go) : nullptr;
+            FlexFrameOptions wide;
+            wide.maxWidth = std::numeric_limits<double>::infinity(), wide.alignment = Alignment::Leading();
+            const double points = TextStyleSize(TextStyle::Body, InterfaceIdiom::Phone, Env<DynamicTypeSizeKey>());
+            return HStack({.spacing = 8.0}, (title.empty() ? Element(label) : Text(title)).Environment<IsEnabledKey>(true).Opacity(enabled ? 1.0 : 0.5).Frame(wide),
+                          LevelSymbol("chevron.forward"_symbol, points, Symbol::SmallSemiboldScalars, HierarchicalLevel::Tertiary))
+                .Accessibility({.role = AccessibilityRole::Button, .enabled = enabled});
+        }
         if (row.place == LinkPlace::Elsewhere) return title.empty() ? PlainButton(label, go).Disabled(!enabled) : PushButton(title, go).Disabled(!enabled);
         // The label is told it is enabled: a Text would halve itself again.
         Element shown = (title.empty() ? Element(label) : Text(title)).Environment<IsEnabledKey>(true).Opacity(enabled ? 1.0 : 0.5);

@@ -34,6 +34,8 @@ public:
     bool Begin(double points, double now);
     void Move(double points, double now);
     void End(double now);
+    // The trailing buttons shown without a finger, at the next step.
+    void Open() { opens_ = true; }
     // Closed at the next step, on the spring of a press elsewhere.
     void Close() { closes_ = true; }
     // To `now`; true while something moves.
@@ -44,6 +46,7 @@ public:
     bool Leading() const { return leading_; }
     bool Shown() const { return at_ > 0.0; }
     bool Tracking() const { return tracking_; }
+    bool Opening() const { return release_ && release_->to > 0.0; }
     // How much of the buttons shows, which past their width follows at a quarter.
     double GroupShown() const;
     // A button's place from the outer edge and its width.
@@ -71,7 +74,7 @@ private:
 
     double row_ = 0.0;
     SwipeSide leadingSide_, trailingSide_;
-    bool leading_ = false, tracking_ = false, closes_ = false, consuming_ = false;
+    bool leading_ = false, tracking_ = false, closes_ = false, opens_ = false, consuming_ = false;
     double at_ = 0.0;       // in widths of the side's buttons
     double start_ = 0.0, amount_ = 0.0;
     double speed_ = 0.0, moved_ = 0.0;   // the fingers', in points a second, and when they moved last

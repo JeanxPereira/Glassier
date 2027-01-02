@@ -423,6 +423,102 @@ struct SheetsPage {
     }
 };
 
+// An iPhone's lists: the sections on boxes with links, switches and a count; one that is edited; and names under letters.
+// Stands for what a program would fetch: what waits is called after two seconds.
+struct Fetching final : Runtime::InputHandler {
+    std::function<void()> done;
+    std::optional<double> due;
+    bool Contains(Point, Size) const override { return false; }
+    std::optional<double> Wake(double now) override {
+        if (!done) return std::nullopt;
+        if (!due) due = now + 2.0;
+        if (now < *due) return due;
+        due.reset(), std::exchange(done, nullptr)();
+        return std::nullopt;
+    }
+};
+
+struct PhoneListsPage {
+    struct Topic {
+        std::string name;
+        bool operator==(const Topic&) const = default;
+    };
+    State<int> shown = 0;
+    State<NavigationPath> path = NavigationPath();
+    State<bool> airplane = false, editing = false, choosing = false;
+    State<std::vector<std::string>> songs = std::vector<std::string>{"Morning Light", "Paper Boats", "Slow Tide", "Northbound", "Glass Garden", "Second Sun"};
+    State<std::set<std::string>> chosen = std::set<std::string>{};
+    State<std::shared_ptr<Fetching>> fetching = std::make_shared<Fetching>();
+    static Element Icon(const std::string& symbol, const Color& color) {
+        return SymbolImage(symbol, 16.0, Color{1.0f, 1.0f, 1.0f, 1.0f}).Frame({.width = 30.0, .height = 30.0}).Background(Shape(ShapeKind::RoundedRectangle, color, 8.0)).Padding(Runtime::EdgeInsets{-4.0, 0.0, -4.0, 0.0});
+    }
+    static Element Titled(const std::string& symbol, const Color& color, const std::string& title, std::vector<Element> after = {}) {
+        std::vector<Element> parts{Icon(symbol, color).Id("icon"), Text(title).AlignmentGuide(ListRowSeparatorLeading(), [](const Runtime::ViewDimensions&) { return 0.0; }).Id("title"), Spacer().Id("room")};
+        for (Element& e : after) parts.push_back(std::move(e));
+        return HStack({.alignment = Center, .spacing = 14.0}, std::move(parts));
+    }
+    Element Settings() const {
+        const Color orange{1.0f, 0.58f, 0.0f, 1.0f}, blue{0.0f, 0.48f, 1.0f, 1.0f}, green{0.2f, 0.78f, 0.35f, 1.0f}, grey{0.56f, 0.56f, 0.58f, 1.0f};
+        const auto link = [](const std::string& symbol, const Color& color, const std::string& title, const std::string& value = {}) {
+            std::vector<Element> after;
+            if (!value.empty()) after.push_back(Text(value).ForegroundStyle(HierarchicalLevel::Secondary).Id("value"));
+            return NavigationLink(Titled(symbol, color, title, std::move(after)), Topic{title});
+        };
+        const auto section = [](std::vector<Element> rows, std::optional<Element> header = {}, std::optional<Element> footer = {}) {
+            const std::size_t count = rows.size();
+            return Runtime::LazySection{.header = std::move(header), .count = count, .row = [rows = std::move(rows)](std::size_t i) { return rows[i]; }, .footer = std::move(footer)};
+        };
+        return List({section({Titled("airplane"_symbol, orange, "Airplane Mode", {Switch(airplane).Id("switch")}), link("wifi"_symbol, blue, "Wi-Fi", "Home"), link("antenna.radiowaves.left.and.right"_symbol, green, "Cellular")}),
+                     section({link("gearshape"_symbol, grey, "General"), link("hand.raised"_symbol, blue, "Privacy")}, Text("Device"), Text("What the phone knows of you stays on it.")),
+                     section({link("bell"_symbol, Color{1.0f, 0.23f, 0.19f, 1.0f}, "Notifications"), link("speaker.wave.2"_symbol, Color{1.0f, 0.18f, 0.33f, 1.0f}, "Sounds"), link("moon"_symbol, Color{0.35f, 0.34f, 0.84f, 1.0f}, "Focus")})})
+            .NavigationTitle("Settings");
+    }
+    Element Songs() const {
+        ListOptions options{.allowsMultipleSelection = true, .style = ListStyle::InsetGrouped, .editing = *editing};
+        if (*choosing) options.selection = chosen;
+        else options.remove = [songs = songs](const std::set<std::string>& ids) mutable {
+            std::vector<std::string> left = *songs;
+            std::erase_if(left, [&](const std::string& s) { return ids.contains(s); });
+            songs = left;
+        };
+        return List({Runtime::ForEach(*songs, [](const std::string& s) { return s; }, [](const std::string& s) {
+                        return Text(s).SwipeActions(HorizontalEdge::Leading, {{.title = "Play", .symbol = "play.fill"_symbol, .tint = Color{0.35f, 0.34f, 0.84f, 1.0f}}});
+                    }).OnMove([songs = songs](const std::vector<std::size_t>& from, std::size_t to) mutable {
+                        std::vector<std::string> next = *songs;
+                        Runtime::Move(next, from, to);
+                        songs = next;
+                    })}, std::move(options))
+            .Overlay(Area(*fetching))
+            .Refreshable([own = *fetching](std::function<void()> done) { own->done = std::move(done); })
+            .NavigationTitle("Songs")
+            .WindowToolbar({ToolbarSymbolItem("checklist"_symbol, [choosing = choosing]() mutable { choosing = !*choosing; }, false, "Select"), ToolbarSymbolItem("pencil"_symbol, [editing = editing]() mutable { editing = !*editing; }, false, "Edit")});
+    }
+    static Element Names() {
+        static const std::vector<std::string> all{"Ada", "Alan", "Anton", "Bea", "Bruno", "Carla", "Cleo", "Dario", "Dora", "Edith", "Elio", "Flora", "Gael", "Greta", "Hugo", "Ines", "Ivo", "Jonas", "Julia", "Karin", "Lena", "Luca", "Mara", "Milo", "Nina", "Otto", "Paula", "Quim", "Rosa", "Sofia", "Theo", "Uma", "Vera", "Walter", "Xenia", "Yara", "Zeno"};
+        std::vector<Runtime::LazySection> sections;
+        std::vector<std::string> letters;
+        for (std::size_t i = 0; i < all.size();) {
+            std::vector<std::string> names;
+            for (const char letter = all[i][0]; i < all.size() && all[i][0] == letter; ++i) names.push_back(all[i]);
+            letters.push_back(names.front().substr(0, 1));
+            sections.push_back(Runtime::ForEach(std::move(names), [](const std::string& s) { return s; }, [](const std::string& s) { return Text(s); }).Section(Text(letters.back())));
+        }
+        return List(std::move(sections), {.style = ListStyle::Plain, .indexLabel = [letters](std::size_t i) { return letters[i]; }}).NavigationTitle("Names").NavigationBarTitleDisplayMode(TitleDisplayMode::Inline);
+    }
+    Element body() {
+        const bool dark = Runtime::Env<AppearanceKey>() == Appearance::Dark;
+        Element root = *shown == 0 ? Settings().Id("settings") : *shown == 1 ? Songs().Id("songs") : Names().Id("names");
+        auto screen = Element(NavigationStack{.root = std::move(root), .path = path, .destinations = {Destination<Topic>([](const Topic& topic) {
+                                  return List({Runtime::ForEach(std::vector<std::string>{"First", "Second", "Third"}, [](const std::string& s) { return s; }, [](const std::string& s) { return Text(s); })}).NavigationTitle(topic.name).NavigationBarTitleDisplayMode(TitleDisplayMode::Inline);
+                              })}})
+                          .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+                          .Frame({.width = 393.0, .height = 560.0});
+        auto phone = std::move(screen).Padding(Runtime::EdgeInsets{12.0, 0.0, 0.0, 0.0}).Background(Shape(ShapeKind::Rectangle, dark ? Color{0.0f, 0.0f, 0.0f, 1.0f} : *shown == 2 ? Color{1.0f, 1.0f, 1.0f, 1.0f} : Color{0.949f, 0.949f, 0.969f, 1.0f}));
+        return Page(VStack(Center, 14, SegmentedControl({"Settings", "Songs", "Names"}, shown).Frame({.width = 260.0}),
+                           std::move(phone).ClipShape(ButtonBorderShape::RoundedRectangle(36.0)).Padding(1.0).Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.35f}, 37.0))));
+    }
+};
+
 // An iPhone's screen of a stack of pages: the large title goes up with the page, and a finger to the right goes back.
 struct NavigationPage {
     struct Album {
@@ -829,6 +925,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
     section("iPhone",
             {page("Controls", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
              page("Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
+             page("Grouped Lists", "list.bullet"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(PhoneListsPage{}); }),
              page("Navigation Bar", "inset.filled.topthird.rectangle"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(NavigationPage{}); }),
              page("Sheets", "inset.filled.bottomhalf.rectangle"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(SheetsPage{}); }),
              page("Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); })});

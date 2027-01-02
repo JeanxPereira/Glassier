@@ -167,6 +167,7 @@
   symbols:
     List: A column of rows that may be selected.
     ListStyle: How a list looks.
+    ListRowSeparatorLeading: Where the line under an iPhone's row begins.
     OutlineItems: The rows of a list that opens in levels.
     OutlineItem: A row that has others in it.
     Table: Rows in columns, with a header that sorts them.

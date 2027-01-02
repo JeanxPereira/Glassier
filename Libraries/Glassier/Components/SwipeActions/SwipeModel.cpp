@@ -138,6 +138,7 @@ void SwipeModel::Release(double to, double stiffness, double velocity, double no
 //@own: what moves by itself taken to a time
 bool SwipeModel::Step(double now) {
     now_ = now;
+    if (std::exchange(opens_, false) && !tracking_ && !leaves_ && at_ <= 0.0 && trailingSide_.count > 0 && trailingSide_.width > 0.0) leading_ = false, popped_.clear(), Release(1.0, kOpenStiffness, 0.0, now);
     if (std::exchange(closes_, false) && !tracking_ && !leaves_ && at_ > 0.0 && (!release_ || release_->to != 0.0)) Release(0.0, kCloseStiffness, 0.0, now);
     if (catchUp_) {
         consumed_ = std::clamp(catchUp_->At(now), 0.0, 1.0);

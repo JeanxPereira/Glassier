@@ -150,7 +150,7 @@ public:
     // The fingers lift (phase Ended): the momentum of the velocity read, or the snap back from a stretch.
     void EndGesture(double now);
     // Just after EndGesture: where it is going, and how fast it was let go; and another place to go to (scrollViewBeganMomentum:withVelocity:targetContentOffset:).
-    double Destination() const { return coast_ ? coast_->Destination() : momentum_ ? momentum_->DestinationOrigin() : Position(); }
+    double Destination() const { return (coast_ ? coast_->Destination() : momentum_ ? momentum_->DestinationOrigin() : At()) - top_; }
     double LiftVelocity() const { return momentum_ || coast_ ? liftVelocity_ : 0.0; }
     void Retarget(double destination, double now);
     // Or to the start of a page, as UIScrollView.isPagingEnabled has it: the next one over 300 points a second, else the nearest. `width` is the scroll view's, on either axis.
@@ -177,17 +177,22 @@ public:
     // from as far as it is.
     void GoTo(double to);
     // Where it is on its way to, or is.
-    double Heading() const { return approach_ ? approach_->to : offset_; }
+    double Heading() const { return (approach_ ? approach_->to : offset_) - top_; }
     // The seconds that way takes over a distance.
     static double SecondsFor(double distance);
+    // Room over the content that it rests under, as a refresh's (UIScrollView.contentInset): the least offset is so much under 0. What shows stays.
+    void SetTop(double top);
+    // The room is gone, and the content goes back from where it was under it.
+    void ReleaseTop(double seconds, const Runtime::ValueAnimation& animation);
+    double Top() const { return top_; }
     // The offset held to [0, content - viewport].
-    double Offset() const { return offset_; }
+    double Offset() const { return offset_ - top_; }
     // The stretch past an end: negative above the top, positive below the end.
     double Stretch() const { return stretch_; }
     // What the content is drawn at: the offset and the stretch.
-    double Position() const { return offset_ + stretch_; }
+    double Position() const { return At() - top_; }
     // The most the offset can be.
-    double MaxOffset() const;
+    double MaxOffset() const { return End() - top_; }
     // Whether the stretch is held or snapping back, so the frames go on.
     bool Animating() const { return stretch_ != 0.0 || momentum_.has_value() || coast_.has_value() || approach_.has_value(); }
     // Whether the fingers are down.
@@ -201,13 +206,18 @@ private:
         bool glides = false;   // the wheel's: the value is the offset itself
     };
 
+    // Inside, every place counts from the room's top.
+    double At() const { return offset_ + stretch_; }
+    double End() const;
+    void Hold(double offset);
     void StepApproach(double now);
     void Place(double position);
     void Pull(double points);
     void GlideTo(double to);
 
     double viewport_ = 0.0;
-    double content_ = 0.0;
+    double content_ = 0.0;     // with the room over it
+    double top_ = 0.0;
     std::optional<Approach> approach_;
     double offset_ = 0.0;
     double stretch_ = 0.0;

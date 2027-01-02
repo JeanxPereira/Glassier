@@ -248,6 +248,7 @@ using Components::CollectionHighlight;
 using Components::CollectionItemState;
 using Components::CollectionSection;
 using Components::List;
+using Components::ListRowSeparatorLeading;
 using Components::ListStyle;
 using Components::MenuButton;
 using Components::MenuItem;

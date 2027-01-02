@@ -108,6 +108,7 @@ groups:
       ContentMargins: Leaves room between a scroll view and its content.
       ScrollTransition: Changes how a view is drawn as it is scrolled in and out.
       VisualEffect: Draws a view by where it is.
+      Refreshable: Brings what an iPhone's scroll view shows up to date as it is pulled down.
       OnScrollGeometryChange: Tells how far a scroll view is scrolled.
       OnScrollPhaseChange: Tells when a scroll begins and ends.
       OnScrollVisibilityChange: Tells when a view is scrolled into sight and out of it.
