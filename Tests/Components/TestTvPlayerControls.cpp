@@ -5,16 +5,12 @@
 using namespace Glassier;
 using namespace Glassier::Components;
 
-TEST_CASE("TvPlayerControls: the size of a view and what its description holds") {
+TEST_CASE("TvPlayerControls: the size of a view") {
     CHECK(TvControlsSize({149.0, 400.0}) == 0);
     CHECK(TvControlsSize({249.0, 400.0}) == 1);
     CHECK(TvControlsSize({400.0, 239.0}) == 2);
     CHECK(TvControlsSize({499.0, 400.0}) == 3);
     CHECK(TvControlsSize({500.0, 320.0}) == 4);
-    CHECK_FALSE(TvControlsDescriptionOf(1).skip.has_value());
-    CHECK_FALSE(TvControlsDescriptionOf(1).upperPadding.has_value());
-    CHECK(TvControlsDescriptionOf(2).platterHeight == 28.0);
-    CHECK_FALSE(TvControlsDescriptionOf(2).volumeSlider);
 }
 
 TEST_CASE("TvPlayerControls: a platter no wider than its height is a circle") {

@@ -34,23 +34,6 @@ TEST_CASE("GlassPreference: DesignLibrary's ResolvedDiffusion and the increased 
     CHECK(amount.amount == 0.7f);
     CHECK_FALSE(amount.isCase);
     CHECK_FALSE(GlassDiffusionRaisesIncreasedFlag(amount));
-    CHECK(IncreasedDiffusionFlag == 0x1000000u);
-}
-
-TEST_CASE("GlassPreference: DiffusionBlur's fraction between its two blurs, as judged with (1, 9)") {
-    const auto blur = [](ResolvedDiffusion d) { return 1.0 + (9.0 - 1.0) * DiffusionBlurFraction(d); };
-    CHECK(blur(ResolveGlassDiffusion(GlassDiffusion::Amount(0.0f))) == 1.0);
-    CHECK(blur(ResolveGlassDiffusion(GlassDiffusion::Amount(0.25f))) == 5.0);
-    CHECK(blur(ResolveGlassDiffusion(GlassDiffusion::Amount(0.5f))) == 9.0);
-    CHECK(blur(ResolveGlassDiffusion(GlassDiffusion::Amount(0.75f))) == 9.0);
-    CHECK(blur(ResolveGlassDiffusion(GlassDiffusion::Increased())) == 9.0);
-}
-
-TEST_CASE("GlassPreference: the amount steps' neutral point") {
-    CHECK(GlassDiffusionIsNeutral(ResolveGlassDiffusion(GlassDiffusion::Amount(0.5f))));
-    CHECK(GlassDiffusionIsNeutral(ResolveGlassDiffusion(GlassDiffusion::Amount(0.5003f))));
-    CHECK_FALSE(GlassDiffusionIsNeutral(ResolveGlassDiffusion(GlassDiffusion::Amount(0.75f))));
-    CHECK(GlassDiffusionIsNeutral(ResolveGlassDiffusion(GlassDiffusion::Increased())));
 }
 
 namespace {

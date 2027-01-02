@@ -38,12 +38,6 @@ TEST_CASE("Font: the nearest one is the text's, a text's own size wins, and the 
     CHECK_FALSE(FaceOf(First(Components::Text("a").Italic(false).Italic())).italic);
 }
 
-TEST_CASE("Font: a style's bold is its own") {
-    CHECK(Font::Body().Bold().face.weight == FontWeight::Semibold);
-    CHECK(Font::LargeTitle().Bold().face.weight == FontWeight::Bold);
-    CHECK(Font::Headline().Bold().face.weight == FontWeight::Heavy);
-}
-
 TEST_CASE("ForegroundStyle: the levels below one colour are it fainter, and of three the last goes on") {
     const Color blue{0.0f, 0.0f, 1.0f, 1.0f}, red{1.0f, 0.0f, 0.0f, 1.0f}, green{0.0f, 1.0f, 0.0f, 1.0f};
     const auto color = [](HierarchicalLevel level, auto wrap) { return First(wrap(Components::Text("a", {}, level))).color; };

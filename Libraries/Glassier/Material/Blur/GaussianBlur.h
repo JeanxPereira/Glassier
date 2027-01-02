@@ -28,9 +28,6 @@ inline constexpr std::uint8_t kTextureFunctionSinglePassBlur = 45;
 // pairs 4, 5 and 6 also when `width` is under 19, 23 and 27; the dropped mass goes to the centre pair.
 void NarrowBlurParameters(float variance, int width, bool horizontal, float (&offsets)[16], float (&weights)[8]);
 
-// blur_downsample_alignment: the downsample the planner's first step takes for a variance (8, 4, 2 or 0).
-std::int64_t BlurDownsampleAlignment(double variance, bool fixedThresholds);
-
 // The width of the narrow kernel for a pass's weights: 7, then 4 more for each pair from the third on whose weight is not 0
 // (create_blur_surface_internal), at most `limit` (27 on Metal).
 int NarrowBlurWidth(const float (&weights)[8], int limit);

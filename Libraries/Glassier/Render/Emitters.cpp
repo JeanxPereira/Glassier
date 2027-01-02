@@ -865,23 +865,6 @@ void FillRect(Frame& c, const F::RectState& state) {
     d.fragment_shader = 0;
 }
 
-//@re D QuartzCore __ZN2CA3OGL15fill_color_rectERNS0_7ContextERKNS0_9RectStateEj
-void FillColorRect(Frame& c, const F::RectState& state, std::uint32_t rgba) {
-    F::DrawState& d = c.draw_state;
-    std::uint64_t word = 0;
-    for (int i = 0; i < 4; ++i) {
-        const auto byte = static_cast<std::uint8_t>(rgba >> (24 - 8 * i));
-        word |= std::uint64_t {HalfOf(static_cast<float>(byte) * 0.003921569f)} << (16 * i);
-    }
-    const std::uint64_t savedWord = d.vertex_word;
-    const std::uint8_t savedBlend = d.blend, savedFlags = d.blend_flags;
-    d.vertex_word = word;
-    d.blend = 3;
-    if (!((rgba & 0xFF) == 0xFF && state.bits == 0)) d.blend_flags = static_cast<std::uint8_t>(d.blend_flags | 1u);
-    FillRect(c, state);
-    d.vertex_word = savedWord, d.blend = savedBlend, d.blend_flags = savedFlags;
-}
-
 //@re D QuartzCore __ZN2CA3OGL13fill_rect_texERNS0_7ContextERKNS0_9RectStateEPKf
 void FillRectTex(Frame& c, const F::RectState& state, const float q[4]) {
     F::DrawState& d = c.draw_state;

@@ -70,22 +70,6 @@ void NarrowBlurParameters(float variance, int width, bool horizontal, float (&of
     weights[7] = 0.0f;
 }
 
-// Thresholds (3.5, 5.5, 20) up to a variance of 100, (5.5, 9.5, 20) above, each one more above 3600 and again above 10000;
-// (3.5, 5.5, 20) when asked for fixed thresholds. Then 8 above the third squared, 4 above the second, 2 above the first.
-//@re D QuartzCore __ZN2CA3OGL25blur_downsample_alignmentEdb
-std::int64_t BlurDownsampleAlignment(double variance, bool fixedThresholds) {
-    double a = 3.5, b = 5.5, c = 20.0;
-    if (!fixedThresholds) {
-        if (variance > 100.0) a = 5.5, b = 9.5;
-        if (variance > 3600.0) a += 1.0, b += 1.0, c = 21.0;
-        if (variance > 10000.0) a += 1.0, b += 1.0, c += 1.0;
-    }
-    if (variance > c * c) return 8;
-    if (variance > b * b) return 4;
-    if (variance <= a * a) return 0;
-    return 2;
-}
-
 // After narrowBlurParameters (0x18de28918..): the width starts at 7 with the weight index 2 and grows by 4 while the weight
 // is not 0, a count of ((n - 8) & ~3) + 4 down by 4 a step; when the count runs out the width is ((n - 8) & ~3) + 11.
 //@re D QuartzCore __ZN2CA3OGL7Context28create_blur_surface_internalEfPNS0_7SurfaceEfRKNS1_10BlurParamsEPfPK10__CFString

@@ -119,17 +119,6 @@ TEST_CASE("GlassConfiguration: the identity option raises context flag 0x200") {
     CHECK(std::memcmp(plain.Bytes, identity.Bytes, sizeof plain.Bytes) == 0);
 }
 
-// Style flag 8 (resolveLayers, 0x195f471a4..0x195f4723c): the identity option without forceColorResolution gets it;
-// the materialize's start glass, with both, does not.
-TEST_CASE("GlassConfiguration: style flag 8 of the identity option, unless forceColorResolution") {
-    GlassConfiguration configuration;
-    CHECK(GlassIdentityStyleFlag(configuration) == 0);
-    configuration.Options = GlassOptionIdentity;
-    CHECK(GlassIdentityStyleFlag(configuration) == 8);
-    configuration.Options = GlassOptionIdentity | GlassOptionForceColorResolution;
-    CHECK(GlassIdentityStyleFlag(configuration) == 0);
-}
-
 // The identity glass resolved whole: the regular capsule's layers drawn from the identity Parameters (no blur, no
 // refraction, a key highlight of opacity 0), with no seam.
 TEST_CASE("ResolveGlass: the identity glass of the regular capsule") {

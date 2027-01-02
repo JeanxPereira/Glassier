@@ -81,30 +81,6 @@ TEST_CASE("NarrowBlurParameters writes the offsets and weights Apple's narrowBlu
     CHECK(differing == 0);
 }
 
-TEST_CASE("BlurDownsampleAlignment answers what Apple's blur_downsample_alignment answers") {
-    const auto file = BlurCases("BlurDownsampleAlignment.txt");
-    if (file.empty()) {
-        Unverified() << "NOT VERIFIED: no GlassierReferences/QuartzCore/GaussianBlur/BlurDownsampleAlignment.txt\n";
-        return;
-    }
-    std::ifstream stream(file);
-    std::string line;
-    int cases = 0;
-    while (std::getline(stream, line)) {
-        if (line.empty()) continue;
-        std::istringstream words(line);
-        std::string bits;
-        int fixed = 0;
-        std::int64_t apple = 0;
-        words >> bits >> fixed >> apple;
-        const double variance = std::bit_cast<double>(std::uint64_t(std::stoull(bits, nullptr, 16)));
-        INFO(line);
-        CHECK(BlurDownsampleAlignment(variance, fixed != 0) == apple);
-        ++cases;
-    }
-    CHECK(cases > 0);
-}
-
 TEST_CASE("PlanGaussianBlur: the passes of Notes/QuartzCore/GaussianBlur26B131.md's table, sigma 0.25 to 20 pixels") {
     struct Row {
         float sigma;

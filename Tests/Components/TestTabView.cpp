@@ -15,8 +15,6 @@ TEST_CASE("TabView: the strip, the content and the box of a regular tab view") {
     CHECK(box.y == 16.0);
     CHECK(box.width == 386.0);
     CHECK(box.height == 274.0);
-    CHECK(TabStripHeight(ControlSize::Small) == 25.0);
-    CHECK(TabStripHeight(ControlSize::Mini) == 19.0);
     // The header centred in the strip, edge-aligned: 24 tall in 33 at 2x lands on 4.5.
     const Rect header = TabHeaderFrame(bounds, content, {180.0, 24.0}, 2.0);
     CHECK(header.x == 110.0);

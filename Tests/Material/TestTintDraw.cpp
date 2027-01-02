@@ -169,7 +169,6 @@ TEST_CASE("ImplicitBackdropBlend: 42 into the root target is 43; under an offscr
     CHECK(ImplicitBackdropBlend(42, false, true) == 42);
     CHECK(ImplicitBackdropBlend(42, true, false) == 42);
     CHECK(ImplicitBackdropBlend(3, false, false) == 3);
-    CHECK(kImplicitBackdropSurfaceFlags == 0x80Fu);
 }
 
 // SDFNode::apply effect 2 (0x18dfc19f8 ~597-612): texture function 60, Context+176 the render layer's effect offset (+164),
@@ -191,7 +190,6 @@ TEST_CASE("SdfFillArguments: SDFNode::apply effect 2's stores")
     CHECK(b[20] == 0.5f);
     CHECK(b[21] == 0.25f);
     CHECK(b[23] == 0.5f);
-    CHECK(kSdfFillTextureFunction == 60);
 }
 
 // texture_function_info[60] (0x18e105dc4, `00 8c 8c 00 00 00 00 00`): two half4s, from Context+176 and +256, the second

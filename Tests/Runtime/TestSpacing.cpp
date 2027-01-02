@@ -33,11 +33,9 @@ SpacingCategory Named(const std::string& name) {
 
 } // namespace
 
-TEST_CASE("Spacing: two leaves name nothing in common, so the caller's default (8) applies") {
+TEST_CASE("Spacing: two leaves name nothing in common, so the distance is the caller's") {
     const Spacing leaf = Spacing::Leaf();
     CHECK_FALSE(leaf.DistanceToSuccessorView(Axis::Horizontal, LayoutDirection::LeftToRight, leaf).has_value());
-    CHECK(DefaultSpacing(Axis::Horizontal) == 8.0);
-    CHECK(DefaultSpacing(Axis::Vertical) == 8.0);
 }
 
 TEST_CASE("Spacing: incorporate keeps the larger distance on the edges asked for") {

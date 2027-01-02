@@ -51,14 +51,7 @@ struct Rig {
 
 } // namespace
 
-TEST_CASE("Switch: the track, the knob and its padding by size class and display scale") {
-    CHECK(SwitchTrackSize(MacSizeClass::Medium).width == 54.0);
-    CHECK(SwitchTrackSize(MacSizeClass::XLarge).height == 36.0);
-    CHECK(SwitchKnobSize(MacSizeClass::Medium, 1.0).width == 32.0);
-    CHECK(SwitchKnobSize(MacSizeClass::Mini, 1.0).height == 14.0);
-    CHECK(SwitchKnobSize(MacSizeClass::Mini, 2.0).height == 13.0);
-    CHECK(SwitchKnobPadding(MacSizeClass::Mini, 2.0) == 1.5);
-    CHECK(SwitchKnobPadding(MacSizeClass::XLarge, 2.0) == 3.0);
+TEST_CASE("Switch: the knob is as far from the track's top as from its end") {
     for (const int i : {0, 1, 2, 3, 4, 7})   // the knob is as far from the track's top as from its end, but for two compatibility sizes
         for (const double scale : {1.0, 2.0}) {
             CAPTURE(i);

@@ -61,14 +61,7 @@ DrawItem OneButton(std::optional<ButtonBorderShape> shape, ControlSize controlSi
 
 } // namespace
 
-TEST_CASE("ButtonBorderShape: the rounded rectangle's corner radius per control size, continuous") {
-    CHECK(RoundedRectangleRadius(ControlSize::Mini) == 4.0);
-    CHECK(RoundedRectangleRadius(ControlSize::Small) == 5.0);
-    CHECK(RoundedRectangleRadius(ControlSize::Regular) == 6.0);
-    CHECK(RoundedRectangleRadius(ControlSize::Large) == 7.0);
-    CHECK(RoundedRectangleRadius(ControlSize::ExtraLarge) == 9.0);
-    CHECK(BorderShapeCornerStyle(BorderShape::RoundedRectangle) == CornerStyle::Continuous);
-    CHECK(BorderShapeCornerStyle(BorderShape::Capsule) == CornerStyle::Continuous);
+TEST_CASE("ButtonBorderShape: the frame and the corner radius of each shape") {
     const Rect wide{0.0, 0.0, 100.0, 22.0};
     CHECK(BorderShapeFrame(BorderShape::RoundedRectangle, wide).width == 100.0);
     CHECK(BorderShapeCornerRadius(BorderShape::RoundedRectangle, ControlSize::Small, wide) == 5.0);

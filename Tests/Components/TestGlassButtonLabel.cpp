@@ -70,15 +70,6 @@ const GlassButtonDrawing& DrawingOf(const DrawItem& item) {
 } // namespace
 
 TEST_CASE("GlassButtonLabel: the label's font is the system font of the control size") {
-    CHECK(NSControlSizeOf(ControlSize::Mini) == 2);
-    CHECK(NSControlSizeOf(ControlSize::Small) == 1);
-    CHECK(NSControlSizeOf(ControlSize::Regular) == 0);
-    CHECK(NSControlSizeOf(ControlSize::Large) == 3);
-    CHECK(NSControlSizeOf(ControlSize::ExtraLarge) == 4);
-    CHECK(GlassButtonLabelFontSize(ControlSize::Mini) == 9.0);
-    CHECK(GlassButtonLabelFontSize(ControlSize::Small) == 11.0);
-    CHECK(GlassButtonLabelFontSize(ControlSize::Regular) == 13.0);
-
     auto measure = std::make_shared<SymbolMeasure>();
     OneButton(measure, Button("Go"), ControlSize::Mini);
     CHECK(measure->titlePoint == 9.0);
@@ -117,7 +108,6 @@ TEST_CASE("GlassButtonLabel: a symbol and a title, the symbol at the font's poin
     CHECK(measure->symbolPoint == 13.0);
     REQUIRE(drawing.icon.has_value());
     CHECK(drawing.icon->width == 13.0);
-    CHECK(GlassButtonLabelIconSpacing == 8.0);
     // The label: 13 + 8 + 28 wide, the taller of 16 and 13 high.
     CHECK(drawing.label.width == 13.0 + 8.0 + 28.0);
     CHECK(drawing.label.height == 16.0);

@@ -14,13 +14,6 @@
 using namespace Glassier;
 using namespace Glassier::Material::Recipe;
 
-TEST_CASE("GlassAdaptation: the sample times sit on the quarter-second grid") {
-    CHECK(NextBackdropLumaTime(0.0, 0.25) == doctest::Approx(0.25));
-    CHECK(NextBackdropLumaTime(1.1, 0.25) == doctest::Approx(1.25));
-    // A rate of nothing still moves to the next quarter.
-    CHECK(NextBackdropLumaTime(1.0, 0.0) == doctest::Approx(1.25));
-}
-
 TEST_CASE("GlassAdaptation: the scheme is held inside the range the environment chooses") {
     const HysteresisRange range {0.1f, 0.3f, 0.7f, 0.9f};
     bool dark = true;

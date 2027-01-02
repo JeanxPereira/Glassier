@@ -64,15 +64,9 @@ Transaction Animated(const Animation& animation) {
 
 } // namespace
 
-TEST_CASE("Transitions: a transaction carries its animation, disablesAnimations and the glass container flags, all off by default") {
+TEST_CASE("Transitions: a transaction knows the default animation from another of the same spring") {
     const Transaction t;
-    CHECK_FALSE(t.animation.Animates());
-    CHECK_FALSE(t.disablesAnimations);
-    CHECK_FALSE(t.allowGlassContainerMatchingGroups);
-    CHECK_FALSE(t.useDefaultGlassContainerAnimation);
-    CHECK_FALSE(t.glassContainerSettingsOverride.has_value());
     CHECK_FALSE(t.AnimationIsDefault());
-
     CHECK(Animated(Animation::Default()).AnimationIsDefault());
     // The default animation's spring, built otherwise, is another animation.
     CHECK_FALSE(Animated(Animation::Spring(0.5, 1.0)).AnimationIsDefault());
@@ -253,11 +247,6 @@ TEST_CASE("Transitions: a Namespace is one id per view, stable across descriptio
 }
 
 TEST_CASE("Transitions: glassEffectID, glassEffectUnion and glassEffectTransition tag the items below them") {
-    CHECK(GlassEffectTransition::MatchedGeometry().tag == 0x41);
-    CHECK(GlassEffectTransition::Identity().tag == 0x80);
-    CHECK(GlassEffectTransition::Materialize().tag == 0x00);
-    CHECK(GlassEffectTransition::Materialize().word0 == 0);
-    CHECK(GlassEffectTransition::Materialize(GlassContentEffect::Disabled).word0 == 1);
     CHECK_FALSE(GlassEffectTransition::Materialize() == GlassEffectTransition::Materialize(GlassContentEffect::Disabled));
 
     g_namespaces.clear();

@@ -7,12 +7,6 @@
 
 namespace Glassier::Material::Recipe {
 
-// t' = round((t + rate) * 4) * 0.25, never before ceil(t * 4 + 0.04) * 0.25.
-//@re D QuartzCore CA::OGL::update_backdrop_luma
-double NextBackdropLumaTime(double time, double rate) {
-    return std::max(std::round((time + rate) * 4.0) * 0.25, std::ceil(time * 4.0 + 0.04) * 0.25);
-}
-
 // v = round(a2 * 64) * 0.015625 (the blend with the region's earlier samples is not here: BackdropLuma26B131).
 //@re D QuartzCore ___ZN2CA3OGL20update_backdrop_lumaERNS0_8RendererE_block_invoke
 float QuantizeBackdropLuma(float luma) {

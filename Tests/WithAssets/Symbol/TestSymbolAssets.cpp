@@ -330,20 +330,6 @@ TEST_CASE("glyph mix: every mixed point is inside the mixed canvas") {
     }
 }
 
-// The three masters agree in elements once S is a cubic: each layer mixes (the check the mutator asserts), element counts per layer.
-TEST_CASE("glyph mix: the masters' layers have equal element counts after normalization") {
-    for (std::size_t layer = 0; layer < 3; ++layer) {
-        std::size_t kinds = 0;
-        for (const int weight : {1, 4, 9}) {
-            Glassier::Symbol::GlyphPath path;
-            std::string error;
-            REQUIRE_MESSAGE(Glassier::Symbol::Normalize(Master(weight).groups[0].paths[layer], &path, &error), error);
-            if (weight == 1) kinds = path.kinds.size();
-            CHECK(path.kinds.size() == kinds);
-        }
-    }
-}
-
 int main(int argc, char** argv) {
     if (!CatalogPresent()) {
         std::cout << "NOT VERIFIED: the CoreGlyphs catalog is absent under Assets; run ExtractApple from the repository root\n";

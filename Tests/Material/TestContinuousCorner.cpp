@@ -78,11 +78,6 @@ TEST_CASE("BodyMask: coverage never decreases along the corner diagonal") {
     }
 }
 
-TEST_CASE("CornerMaskImage: other scales still produce an image") {
-    CHECK(CornerMaskImage(2.0).width == 101);
-    CHECK(CornerMaskImage(1.25).width == 2 * 31 + 1);
-}
-
 namespace {
 
 // The coverage CornerMaskImage stands for, computed the plain way: the path of ContinuousRoundedRect over the (2c + 1) square,

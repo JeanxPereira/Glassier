@@ -2,7 +2,7 @@
 
 // Core Animation's rectangle emitters as 26B131 has them (Glassier-Evidence Notes/QuartzCore/NinePartRect26B131.md,
 // RenderLayerGraph26B131.md §Fractional positions): the nine-part and n-part grids with their edge antialiasing and
-// skipped corners, the centre drawn apart, fill_rect, fill_color_rect, fill_rect_tex's one-quad and translation paths,
+// skipped corners, the centre drawn apart, fill_rect, fill_rect_tex's one-quad and translation paths,
 // and the filter bits that pick between them. They write into the frame's vertex array and draw through its flush.
 
 #include "Material/Filter/OnePartRect.h"
@@ -52,9 +52,8 @@ void EmitStrokeRing(F::GlassDrawContext& context, const F::RectState& state, con
 // rect_nine_part_source_xy: edge cells two target pixels wide; returns the rectangle's area in target pixels.
 double RectNinePartSourceXy(const F::Rect& rect, const F::Transform& transform, double xs[4], double ys[4]);
 
-// fill_rect: the colour form; fill_color_rect: `rgba` as 0xRRGGBBAA, not premultiplied, under blend 3.
+// fill_rect: the colour form.
 void FillRect(Frame& context, const F::RectState& state);
-void FillColorRect(Frame& context, const F::RectState& state, std::uint32_t rgba);
 
 // fill_rect_tex: the texture bound on unit 0 over the rectangle, `q` its coordinates (x0, y0, x1, y1).
 void FillRectTex(Frame& context, const F::RectState& state, const float q[4]);

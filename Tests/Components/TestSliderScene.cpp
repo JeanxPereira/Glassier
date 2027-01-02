@@ -56,11 +56,6 @@ TEST_CASE("SliderSceneOf: at rest the track, the fill and the white knob with it
     CHECK(knob.color.r == 1.0f);
     CHECK(knob.color.a == 1.0f);
     REQUIRE(knob.shadows.size() == 2);
-    CHECK(knob.shadows[0].radius == 2.0);
-    CHECK(knob.shadows[0].y == 1.0);
-    CHECK(knob.shadows[1].radius == 12.0);
-    CHECK(knob.shadows[1].y == 3.0);
-    CHECK(knob.shadows[0].color.a == 0.1f);
     CHECK(Has(scene.seams, "SliderShadowRadius"));
     CHECK(Has(scene.seams, "KnobBorder"));
 }

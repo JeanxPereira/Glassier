@@ -126,10 +126,6 @@ inline constexpr std::uint64_t GlassOptionBoostWhitePoint = 0x2000;
 inline constexpr std::uint64_t GlassOptionIdentity = 0x20000;
 inline constexpr std::uint64_t GlassOptionForceColorResolution = 0x2000000;
 
-// The style flag 8 resolveLayers adds for the identity option unless forceColorResolution (the flag the foreground
-// styles read): 8 or 0.
-std::uint32_t GlassIdentityStyleFlag(const GlassConfiguration& configuration);
-
 // One input of a CAFilter, as -[DLCAFilter setInput:forInput:] names it. Values: Float, Double and
 // Bool in Value[0]; Size (width, height) in Value[0..1]; Color (red, green, blue, alpha) in
 // Value[0..3]; NilColor none. SublayerIndex is CAFilterContext.sdfSublayerName(at:) of the index in

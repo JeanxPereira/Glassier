@@ -324,13 +324,4 @@ void IdentityRecipeModifier(Parameters& parameters, const ParametersContext& con
     std::memcpy(parameters.Bytes, p, ParametersSize);
 }
 
-// resolveLayers (0x195f471a4..0x195f4723c): forced = the options hold forceColorResolution; a glass whose base is not 1
-// and not a mix gets style flag 8 when its options hold identity and it is not forced.
-//@re D DesignLibrary DesignLibrary.GlassMaterialProvider.resolveLayers
-std::uint32_t GlassIdentityStyleFlag(const GlassConfiguration& configuration) {
-    const bool forced = (configuration.Options & GlassOptionForceColorResolution) == GlassOptionForceColorResolution;
-    const bool identity = (configuration.Options & GlassOptionIdentity) == GlassOptionIdentity;
-    return identity && !forced ? 8u : 0u;
-}
-
 } // namespace Glassier::Material::Recipe

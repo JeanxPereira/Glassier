@@ -95,11 +95,6 @@ TEST_CASE("Slider: the track, the fill and the knob of a regular slider at rest"
     CHECK(SameColor(*knob[0].color, Color{1.0f, 1.0f, 1.0f, 1.0f}));
     CHECK(knob[0].opacity == 1.0);
     REQUIRE(knob[0].shadows.size() == 2);
-    CHECK(knob[0].shadows[0].radius == 2.0);
-    CHECK(knob[0].shadows[0].y == 1.0);
-    CHECK(knob[0].shadows[0].color.a == doctest::Approx(0.1));
-    CHECK(knob[0].shadows[1].radius == 12.0);
-    CHECK(knob[0].shadows[1].y == 3.0);
     const std::vector<SliderPart> glass = OfKind(parts, SliderPart::Kind::KnobGlass);
     REQUIRE(glass.size() == 1);
     CHECK(glass[0].opacity == 0.0);

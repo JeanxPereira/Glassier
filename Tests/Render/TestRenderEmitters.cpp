@@ -205,9 +205,20 @@ Ref::Rgba Over(const Ref::Rgba& c, double k, const Ref::Rgba& d) {
     return out;
 }
 
+// fill_rect under blend 3 with `rgba` as 0xRRGGBBAA, not premultiplied.
+void Fill(Frame& f, const F::RectState& state, std::uint32_t rgba) {
+    F::DrawState& d = f.State();
+    const auto word = d.vertex_word;
+    const auto blend = d.blend, flags = d.blend_flags;
+    d.vertex_word = 0, d.blend = 3, d.blend_flags |= 1u;
+    for (int i = 0; i < 4; ++i) d.vertex_word |= std::uint64_t {Ref::ToHalf(static_cast<float>((rgba >> (24 - 8 * i)) & 0xFF) / 255.0f)} << (16 * i);
+    FillRect(f, state);
+    d.vertex_word = word, d.blend = blend, d.blend_flags = flags;
+}
+
 } // namespace
 
-TEST_CASE("Render::Emitters: fill_color_rect at a fractional rectangle covers each pixel by its area") {
+TEST_CASE("Render::Emitters: fill_rect at a fractional rectangle covers each pixel by its area") {
     std::shared_ptr<Platform::GpuDevice> gpu;
     std::unique_ptr<Context> context = MakeContext(gpu);
     if (!context) return;
@@ -221,7 +232,7 @@ TEST_CASE("Render::Emitters: fill_color_rect at a fractional rectangle covers ea
     state.bits = RectFilterBits(rect, at, TransformFilterBits(at, 1, 1), 1, 1);
     state.edge_mask = 15;
     CHECK(state.bits == 9);
-    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { FillColorRect(f, state, 0x3366CCFFu); });
+    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { Fill(f, state, 0x3366CCFFu); });
     const Ref::Rgba c {0x33 / 255.0f, 0x66 / 255.0f, 0xCC / 255.0f, 1.0f};
     int wx = 0, wy = 0;
     const int worst = WorstLevel(gpuPixels, [&](int x, int y) { return Over(c, Area(rect, x, y), Texel(dest, x, y)); }, wx, wy);
@@ -230,7 +241,7 @@ TEST_CASE("Render::Emitters: fill_color_rect at a fractional rectangle covers ea
     CHECK(Platform::GetValidationCounts().errors == 0);
 }
 
-TEST_CASE("Render::Emitters: fill_color_rect with no edge mask snaps to whole pixels") {
+TEST_CASE("Render::Emitters: fill_rect with no edge mask snaps to whole pixels") {
     std::shared_ptr<Platform::GpuDevice> gpu;
     std::unique_ptr<Context> context = MakeContext(gpu);
     if (!context) return;
@@ -241,7 +252,7 @@ TEST_CASE("Render::Emitters: fill_color_rect with no edge mask snaps to whole pi
     F::RectState state;
     state.rect = &rect;
     state.transform = &at;
-    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { FillColorRect(f, state, 0x80FF40FFu); });
+    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { Fill(f, state, 0x80FF40FFu); });
     const Ref::Rgba c {0x80 / 255.0f, 1.0f, 0x40 / 255.0f, 1.0f};
     int wx = 0, wy = 0;
     const int worst = WorstLevel(gpuPixels, [&](int x, int y) { return Over(c, Area(rect, x, y), Texel(dest, x, y)); }, wx, wy);
@@ -249,7 +260,7 @@ TEST_CASE("Render::Emitters: fill_color_rect with no edge mask snaps to whole pi
     CHECK(worst <= 1);
 }
 
-TEST_CASE("Render::Emitters: fill_color_rect under a rotation covers its inside and leaves its outside") {
+TEST_CASE("Render::Emitters: fill_rect under a rotation covers its inside and leaves its outside") {
     std::shared_ptr<Platform::GpuDevice> gpu;
     std::unique_ptr<Context> context = MakeContext(gpu);
     if (!context) return;
@@ -263,7 +274,7 @@ TEST_CASE("Render::Emitters: fill_color_rect under a rotation covers its inside 
     state.transform = &turn;
     state.bits = RectFilterBits(rect, turn, TransformFilterBits(turn, 1, 1), 1, 1);
     state.edge_mask = 15;
-    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { FillColorRect(f, state, 0x3366CCFFu); });
+    const std::vector<float> gpuPixels = DrawOn(*context, target, [&](Frame& f) { Fill(f, state, 0x3366CCFFu); });
     const Ref::Rgba colour {0x33 / 255.0f, 0x66 / 255.0f, 0xCC / 255.0f, 1.0f};
     int inside = 0, outside = 0, between = 0, wrong = 0;
     for (int y = 0; y < kSide; ++y)

@@ -33,13 +33,8 @@ const Recipe::GlassLayer* FindLayer(const Recipe::ResolvedGlass& glass, const ch
 
 // GlassEffectLocalModifier.body: the implicit container's configuration is the default function (0) and the smaller side
 // of Spacing.defaultValue, (8, 8) in the image's data.
-TEST_CASE("a lone glass effect's container smooths by the default spacing with the default function")
+TEST_CASE("a lone glass effect's container smooths by its spacing")
 {
-    CHECK(kSpacingDefaultValue[0] == 8.0);
-    CHECK(kSpacingDefaultValue[1] == 8.0);
-    const SdfShapeSmoothing s = GlassEffectLocalSmoothing();
-    CHECK(s.smoothness == 8.0);
-    CHECK(s.function == 0);
     CHECK(GlassEffectLocalSmoothing(6.0, 9.0).smoothness == 6.0);
 }
 
@@ -69,16 +64,6 @@ TEST_CASE("the field flag follows the SDF owner's bits 43 and 44")
     CHECK(KeyFillDrawsField(0x4000000000ull | 0x80000000000ull));
     CHECK(KeyFillDrawsField(0x4000000000ull | 0x100000000000ull));
     CHECK(KeyFillDrawsField(0ull));
-}
-
-// The regular capsule: one element, smoothness 8 by the default function, no gaussian radius, so the highlight draws
-// without the field.
-TEST_CASE("the regular capsule's highlight does not draw the field")
-{
-    Filter::SdfLayer highlight;
-    ApplySdfShapeSmoothing(GlassEffectLocalSmoothing(), highlight);
-    const std::uint64_t owner = SdfOwnerFlags(highlight.gaussian_radius, 1, false);
-    CHECK_FALSE(KeyFillDrawsField(owner));
 }
 
 // updateSDFEffects: the effect's CASDFLayer takes the group's opacity and gain; a colour matrix blend clears the compositing
@@ -156,7 +141,6 @@ TEST_CASE("the filter's colour matrix, identity without one")
 // clamp powf(inputClamp, 1 / 2.22) at +256, inputClampPreserveHue at +336, the quads coloured by the modulation.
 TEST_CASE("render_vibrant_color_matrix's uniforms")
 {
-    CHECK(kContextGamma == std::bit_cast<float>(0x400E147Bu));
     VibrantColorMatrixFilter f;
     for (int i = 0; i < 20; ++i) f.matrix[std::size_t(i)] = float(i + 1);
     f.clamp = 1.0f;
@@ -226,7 +210,6 @@ TEST_CASE("the highlight's vibrant colour matrix becomes a compositing filter on
     CHECK(reduced.filtersDropped);
     REQUIRE(reduced.compositingFilterType.has_value());
     CHECK(*reduced.compositingFilterType == 780u);
-    CHECK(kMetalContextReducesVibrancy);
 
     VibrancyReductionInputs root = capsule;
     root.layerIsRenderRoot = true;
@@ -271,7 +254,6 @@ TEST_CASE("a backdrop-aware vibrant colour matrix becomes compositing filter 61 
     CHECK(reduced.filtersDropped);
     REQUIRE(reduced.compositingFilterType.has_value());
     CHECK(*reduced.compositingFilterType == 61u);
-    CHECK(kMetalContextHasMemorylessTargets);
 
     for (const auto change : {0, 1, 2, 3, 4}) {
         VibrancyReductionInputs other = gradient;

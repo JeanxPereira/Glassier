@@ -11,10 +11,6 @@
 
 namespace Glassier::Material::Recipe {
 
-// CA::OGL::update_backdrop_luma: the time of a backdrop layer's next sample after one at `time`, `rate` its lumaUpdateRate (0.25 by
-// default): on a grid of a quarter of a second.
-double NextBackdropLumaTime(double time, double rate);
-
 // The sample as the render server sends it (steps of 1/64) and as SDFLayer keeps it (steps of 1/32).
 float QuantizeBackdropLuma(float luma);
 float QuantizeLayerLuma(float luma);

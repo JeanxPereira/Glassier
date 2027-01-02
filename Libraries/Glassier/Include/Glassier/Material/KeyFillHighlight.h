@@ -21,7 +21,7 @@
 // group node's cached surface needs two portal copies (SDFState::update_cache_eligible, init_debug's 2.0), so the
 // capsule's highlight inlines its one element (LayerNode::try_inline_sdf_element_layer), LayerNode::retain_surface
 // returns no surface for effect type 8, and SDFNode::apply draws through emit_sdf_bounds with image function 20, 21 or 22
-// (UberSpec.h AnalyticSdfEffectSpec, UberSdfEffect.glsl).
+// (UberSdfEffect.glsl).
 
 #include <array>
 #include <cstdint>

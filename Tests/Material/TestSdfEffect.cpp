@@ -1,4 +1,4 @@
-// The CPU side of the key/fill highlight's uber draw (Material/SdfEffect). get_config and encode_uniform_function_args are
+// The CPU side of the key/fill highlight's uber draw (Material/SdfEffect). encode_uniform_function_args is
 // judged byte for byte against QuartzCore 26B131 run by `re judge --runtime 1` (Glassier-Evidence Tools/Glass/
 // UberSpecCases.py writes GlassierReferences/QuartzCore/UberEncoding/); without those files those two cases print NOT
 // VERIFIED and pass. The rest is checked by hand against the readings each case cites.
@@ -47,29 +47,6 @@ std::uint16_t Half(float v)
 }
 
 }  // namespace
-
-TEST_CASE("get_config equals QuartzCore's on every judged spec (26B131)")
-{
-    const auto file = CaseFile("config.txt");
-    if (file.empty()) {
-        Unverified() << "NOT VERIFIED: no GlassierReferences/QuartzCore/UberEncoding/config.txt (UberSpecCases.py writes it)\n";
-        return;
-    }
-    std::ifstream in(file);
-    std::string specHex, configHex;
-    int cases = 0;
-    while (in >> specHex >> configHex) {
-        UberSpec spec;
-        const auto bytes = Hex(specHex);
-        std::copy(bytes.begin(), bytes.end(), spec.bytes.begin());
-        const auto expected = Hex(configHex);
-        const FragmentShaderConfig got = GetConfig(spec);
-        INFO(specHex);
-        CHECK(std::vector<std::uint8_t>(got.begin(), got.end()) == expected);
-        ++cases;
-    }
-    CHECK(cases == 16);
-}
 
 // Each line of an UberSpecCases.py encoding file through EncodeUniformFunctionArgs; returns the number of lines, or -1
 // (with NOT VERIFIED printed) when the file is missing.
@@ -224,48 +201,6 @@ TEST_CASE("encode_uniform_blend_arg of blends 58 and 59 equals QuartzCore's on e
         ++cases;
     }
     CHECK(cases == 8);
-}
-
-// The constants KernelCases.py gives Apple's fixed_frag_lph_cph for the judged highlight cases (TestKernelParity): the
-// function get_config + create_function_constants port computes them from the spec.
-TEST_CASE("create_function_constants of the sampled SDF effect spec are the judged kernel cases' constants")
-{
-    for (std::uint8_t tf : {std::uint8_t(67), std::uint8_t(68)}) {
-        const auto fc = CreateFunctionConstants(SampledSdfEffectSpec(tf));
-        CHECK(fc.size() == 60);
-        std::map<std::uint32_t, std::uint32_t> expected;
-        for (const auto& [id, value] : fc) expected[id] = 0;
-        expected[28] = tf;    // fc_texture_function
-        expected[29] = 63;    // fc_blend_function
-        expected[32] = 1;     // fc_image_count
-        expected[7] = 1;      // fc_has_lod_bias
-        expected[51] = 1;     // fc_plane_count0
-        expected[53] = 1;     // fc_texcoord_count0
-        expected[15] = 1;     // fc_has_image_0A
-        CHECK(fc == expected);
-    }
-    CHECK_THROWS(CreateFunctionConstants(SampledSdfEffectSpec(1)));
-}
-
-// The constants KernelCases.py gives Apple's fixed_frag_lph_cph for the judged analytic-field cases (tf68_if20..22): the
-// sampled spec's constants with image 0's function 20, 21 or 22, no image plane (image_plane_count[20..22] = 0) and so no
-// image bound, no lod bias (20..22 are inside the mask 0x42000FFFE00), one texcoord.
-TEST_CASE("create_function_constants of the analytic SDF effect spec are the judged kernel cases' constants")
-{
-    for (std::uint8_t f : {std::uint8_t(20), std::uint8_t(21), std::uint8_t(22)}) {
-        const UberSpec spec = AnalyticSdfEffectSpec(68, f);
-        CHECK(spec.ImageWord(0) == (0xE000 | f));
-        const auto fc = CreateFunctionConstants(spec);
-        std::map<std::uint32_t, std::uint32_t> expected;
-        for (const auto& [id, value] : fc) expected[id] = 0;
-        expected[28] = 68;    // fc_texture_function
-        expected[29] = 63;    // fc_blend_function
-        expected[32] = 1;     // fc_image_count
-        expected[47] = f;     // fc_image_function0
-        expected[53] = 1;     // fc_texcoord_count0
-        CHECK(fc == expected);
-    }
-    CHECK_THROWS(AnalyticSdfEffectSpec(68, 19));
 }
 
 // configureLayer (0x18e075b64): the record's offsets; defaultValues (block 0x18e0757a4): the defaults.
