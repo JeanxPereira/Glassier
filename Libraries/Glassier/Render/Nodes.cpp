@@ -453,8 +453,10 @@ void Graph::ApplyLayer(Frame& frame, Node& node) {
     const GraphLayer& layer = *node.layer;
     if ((layer.flags & kNothingDrawn) != 0) return;
     if ((layer.flags & (kSdfElement | kSdfSubclass)) == (kSdfElement | kSdfSubclass)) ApplySdfElement(frame, node);
-    // The buffer's filtered surface, or the capture itself for a layer without filters; nothing for a captureOnly layer (0x18dd97fb8).
-    const bool draws = layer.backdrop && (layer.fields->backdrop.flags & BackdropRecord::kCaptureOnly) == 0 && (layer.filteredBackdrop || layer.fields->filters.empty());
+    // The buffer's filtered surface, or the capture itself for a layer without filters and for one a variableBlur reads under an opacity, whose
+    // capture is not handed on as it is (RetainSurface); nothing for a captureOnly layer (0x18dd97fb8).
+    const bool read = layer.fields->filters.empty() || std::ranges::any_of(layer.fields->filters, [](const auto& f) { return f->type == Filter::kVariableBlur; });
+    const bool draws = layer.backdrop && (layer.fields->backdrop.flags & BackdropRecord::kCaptureOnly) == 0 && (layer.filteredBackdrop || read);
     const BackdropBuffer* const under = draws && backdrops_ != nullptr ? backdrops_->Find(layer.tree->backdrop.get()) : nullptr;
     Surface* const drawn = under == nullptr ? nullptr : layer.filteredBackdrop ? under->filtered : under->capture;
     if ((layer.flags & (kShadow | kBackground | kContents)) != 0 || drawn != nullptr) {
