@@ -52,6 +52,7 @@ struct SidebarPane {
     Color enclosureLight, enclosureDark;
     std::function<Runtime::Element()> detail;
     int builtIn = -1;
+    std::string section = {};   // the sidebar's section it is in: a header over the first of those that follow one another with the same one
 };
 // What a program's button in a pane opens over the settings window. All calls from the window's thread.
 class ButtonPopover {
@@ -71,7 +72,7 @@ struct WallpaperButton {
 // The settings window's panes: Appearance and Wallpaper.
 std::vector<SidebarPane> SettingsPanes();
 
-// The panes the sidebar lists for a query: every pane when it is empty, else those whose title holds it, case ignored.
+// The panes the sidebar lists for a query: every pane when it is empty, else those whose title or section holds it, case ignored.
 std::vector<int> SettingsSearchMatches(const std::string& query);
 std::vector<int> SettingsSearchMatches(const std::string& query, const std::vector<SidebarPane>& panes);
 

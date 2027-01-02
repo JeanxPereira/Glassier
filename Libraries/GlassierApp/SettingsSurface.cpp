@@ -139,8 +139,10 @@ struct SettingsSurface::Chrome {
             };
             const bool dark = Runtime::Env<AppearanceKey>() == Appearance::Dark;
             SidebarListView list;
+            std::string section;
             for (const int pane : content->listed) {
                 const SidebarPane& p = chrome->panes[static_cast<std::size_t>(pane)];
+                if (p.section != section && !(section = p.section).empty()) list.rows.push_back({{}, section, Runtime::HStack({}, std::vector<Runtime::Element>{}), {}, {}, true});
                 list.rows.push_back({std::to_string(pane), p.title, GraphicIcon(p.symbol, dark ? p.enclosureDark : p.enclosureLight, 24.0)});
             }
             list.selection = std::to_string(content->pane), list.focused = content->focused;
@@ -507,7 +509,7 @@ SettingsSearchState SettingsSearchStateOf(bool presented, const std::string& que
 //@own: Glassier's panes matched by their titles in place of the Settings index
 std::vector<int> SettingsSearchMatches(const std::string& query) { return SettingsSearchMatches(query, SettingsPanes()); }
 
-//@own: the panes whose titles hold the text, case ignored
+//@own: the panes whose titles or sections hold the text, case ignored
 std::vector<int> SettingsSearchMatches(const std::string& query, const std::vector<SidebarPane>& list) {
     const auto lower = [](std::string text) {
         for (char& c : text) c = c >= 'A' && c <= 'Z' ? static_cast<char>(c - 'A' + 'a') : c;
@@ -515,7 +517,7 @@ std::vector<int> SettingsSearchMatches(const std::string& query, const std::vect
     };
     std::vector<int> panes;
     for (std::size_t i = 0; i < list.size(); ++i)
-        if (query.empty() || lower(list[i].title).find(lower(query)) != std::string::npos) panes.push_back(static_cast<int>(i));
+        if (query.empty() || lower(list[i].title).find(lower(query)) != std::string::npos || lower(list[i].section).find(lower(query)) != std::string::npos) panes.push_back(static_cast<int>(i));
     return panes;
 }
 

@@ -725,27 +725,38 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
         made.title = std::move(title), made.symbol = std::move(symbol), made.enclosureLight = light, made.enclosureDark = dark, made.detail = std::move(detail);
         return made;
     };
-    return {page("Buttons", "button.horizontal.top.press"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(ButtonsPage{}); }),
-            page("Switches and Sliders", "switch.2"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(SwitchesPage{}); }),
-            page("Choices and Menus", "list.bullet.rectangle"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(ChoicesPage{}); }),
-            page("Steppers and Progress", "plusminus"_symbol, colour(255, 59, 48), colour(255, 69, 58), [] { return Runtime::Element(ProgressPage{}); }),
-            page("Gauges and Links", "gauge.with.dots.needle.67percent"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(GaugesPage{}); }),
-            page("Tables", "tablecells"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(TablesPage{}); }),
-            page("iPhone", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
-            page("iPhone Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
-            page("iPhone Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); }),
-            page("Gestures", "hand.tap"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(GesturesPage{}); }),
-            page("Drag and Drop", "arrow.up.and.down.and.arrow.left.and.right"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(DragPage{}); }),
-            page("Groups", "rectangle.split.2x1"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(GroupsPage{}); }),
-            page("Grids", "square.grid.3x2"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(GridsPage{}); }),
-            page("Lists", "list.bullet"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(ListsPage{}); }),
-            page("Columns", "rectangle.split.3x1"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(ColumnsPage{}); }),
-            page("Scrolling", "scroll"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(ScrollingPage{}); }),
-            page("Dates", "calendar"_symbol, colour(255, 59, 48), colour(255, 69, 58), [] { return Runtime::Element(DatesPage{}); }),
-            page("Text", "character.cursor.ibeam"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(TextPage{}); }),
-            page("Fonts and Labels", "textformat"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(FontsPage{}); }),
-            page("Effects", "wand.and.sparkles"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(EffectsPage{}); }),
-            page("Shortcuts", "keyboard"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(ShortcutsPage{}); }),
-            page("Colour", "paintpalette"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(ColourPage{}); }),
-            page("Liquid Glass", "drop"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(LiquidGlassPage{}); })};
+    std::vector<App::SidebarPane> all;
+    const auto section = [&all](const char* title, std::vector<App::SidebarPane> pages) {
+        for (App::SidebarPane& page : pages) page.section = title, all.push_back(std::move(page));
+    };
+    section("Controls",
+            {page("Buttons", "button.horizontal.top.press"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(ButtonsPage{}); }),
+             page("Switches and Sliders", "switch.2"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(SwitchesPage{}); }),
+             page("Choices and Menus", "list.bullet.rectangle"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(ChoicesPage{}); }),
+             page("Steppers and Progress", "plusminus"_symbol, colour(255, 59, 48), colour(255, 69, 58), [] { return Runtime::Element(ProgressPage{}); }),
+             page("Gauges and Links", "gauge.with.dots.needle.67percent"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(GaugesPage{}); }),
+             page("Dates", "calendar"_symbol, colour(255, 59, 48), colour(255, 69, 58), [] { return Runtime::Element(DatesPage{}); }),
+             page("Colour", "paintpalette"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(ColourPage{}); })});
+    section("Lists and Layout",
+            {page("Lists", "list.bullet"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(ListsPage{}); }),
+             page("Tables", "tablecells"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(TablesPage{}); }),
+             page("Columns", "rectangle.split.3x1"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(ColumnsPage{}); }),
+             page("Grids", "square.grid.3x2"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(GridsPage{}); }),
+             page("Groups", "rectangle.split.2x1"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(GroupsPage{}); }),
+             page("Scrolling", "scroll"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(ScrollingPage{}); })});
+    section("Text",
+            {page("Text", "character.cursor.ibeam"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(TextPage{}); }),
+             page("Fonts and Labels", "textformat"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(FontsPage{}); })});
+    section("Input",
+            {page("Gestures", "hand.tap"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(GesturesPage{}); }),
+             page("Drag and Drop", "arrow.up.and.down.and.arrow.left.and.right"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(DragPage{}); }),
+             page("Shortcuts", "keyboard"_symbol, colour(142, 142, 147), colour(152, 152, 157), [] { return Runtime::Element(ShortcutsPage{}); })});
+    section("Appearance",
+            {page("Liquid Glass", "drop"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(LiquidGlassPage{}); }),
+             page("Effects", "wand.and.sparkles"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(EffectsPage{}); })});
+    section("iPhone",
+            {page("Controls", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
+             page("Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
+             page("Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); })});
+    return all;
 }
