@@ -26,6 +26,28 @@ struct OptionsView {
 
 It fills the room it is offered, and the content begins at its top left corner. The left and right arrows change the tab while the tabs have the keyboard.
 
+## On an iPhone
+
+Give the tabs with their symbols and their pages, and a view whose `InterfaceIdiomKey` is `Phone` has them in a bar of glass at its foot. What scrolls goes under the bar:
+
+```cpp picture="TabViewPhone" size="393x300" alt="A bar of glass at the foot of a page, with four tabs: Home, Library, Radio and Profile. Home is blue, on a grey capsule, and Library has a red badge with the number 3."
+struct PhoneScreen {
+    State<int> tab = 0;
+
+    Element body() {
+        return TabView({{"Home", "house.fill"_symbol, Text("Home")}, {"Library", "square.stack.fill"_symbol, Text("Library"), "3"},
+                        {"Radio", "dot.radiowaves.left.and.right"_symbol, Text("Radio")}, {"Profile", "person.fill"_symbol, Text("Profile")}},
+                       tab, {.minimize = TabBarMinimizeBehavior::OnScrollDown})
+            .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+            .Frame({.width = 393, .height = 300});
+    }
+};
+```
+
+A finger on the bar takes the capsule with it, and the tab under it is chosen as the finger lifts. With `OnScrollDown` the bar becomes a small circle as the page scrolls down. `TabViewOptions::accessory` is a view that stays over the bar, and goes beside the circle when the bar is small.
+
+Each page is made when its tab is first chosen, and keeps its state after that. On a Mac the same tabs are in the box above, without their symbols.
+
 <Aside kind="tip">
 Tabs are for a few pages of the same kind, such as those of a settings window. For the places of a whole program use a `NavigationSplitView`.
 </Aside>

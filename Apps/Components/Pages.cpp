@@ -363,6 +363,30 @@ struct PagesPage {
     }
 };
 
+// A screen as an iPhone has it, with a bar of tabs at its foot that becomes small as the page under it scrolls down.
+struct TabBarPage {
+    State<int> tab = 0;
+    State<bool> accessory = false;
+    Element Rows(int first) {
+        std::vector<Element> rows;
+        const Color colours[] = {{0.95f, 0.36f, 0.42f, 1.0f}, {0.98f, 0.62f, 0.20f, 1.0f}, {0.20f, 0.70f, 0.48f, 1.0f}, {0.20f, 0.45f, 0.95f, 1.0f}, {0.62f, 0.32f, 0.90f, 1.0f}};
+        for (int i = 0; i < 20; ++i)
+            rows.push_back(HStack(Center, 14, Shape(ShapeKind::RoundedRectangle, colours[(i + first) % 5], 12.0).Frame({.width = 64.0, .height = 64.0}), Text(std::format("Row {}", i + 1)), Spacer())
+                               .Padding(10.0).Id(std::to_string(i)));
+        return Element(ScrollContainer{{}, VStack({.alignment = Leading, .spacing = 4.0}, std::move(rows)).Padding(10.0)}).ScrollIndicators(Runtime::ScrollIndicatorVisibility::Hidden);
+    }
+    Element body() {
+        TabViewOptions options{.minimize = TabBarMinimizeBehavior::OnScrollDown};
+        if (*accessory) options.accessory = HStack(Center, 10, SymbolImage("music.note"_symbol), Text("Now playing").LineLimit(1), Spacer(), SymbolImage("play.fill"_symbol));
+        auto screen = TabView({{"Home", "house.fill"_symbol, Rows(0)}, {"Library", "square.stack.fill"_symbol, Rows(1), "3"}, {"Radio", "dot.radiowaves.left.and.right"_symbol, Rows(2)}, {"Profile", "person.fill"_symbol, Rows(3)}},
+                              tab, std::move(options))
+                          .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+                          .Frame({.width = 393.0, .height = 480.0});
+        return Page(VStack(Leading, 14, HStack(Center, 10, Switch(accessory), Text("Accessory")),
+                           std::move(screen).ClipShape(ButtonBorderShape::RoundedRectangle(36.0)).Border(Color{0.5f, 0.5f, 0.5f, 0.35f}, 1.0)));
+    }
+};
+
 // Cards go from one box to the other, texts and files come from other programs, and a card's name goes to them.
 struct DragPage {
     struct Card {
@@ -709,6 +733,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
             page("Tables", "tablecells"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(TablesPage{}); }),
             page("iPhone", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
             page("iPhone Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
+            page("iPhone Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); }),
             page("Gestures", "hand.tap"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(GesturesPage{}); }),
             page("Drag and Drop", "arrow.up.and.down.and.arrow.left.and.right"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(DragPage{}); }),
             page("Groups", "rectangle.split.2x1"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(GroupsPage{}); }),

@@ -224,6 +224,9 @@
     SidebarSection: A titled part of a sidebar's list.
     SidebarItem: A row of a sidebar's list.
     TabView: Shows one of several pages, chosen by tabs.
+    Tab: A page of a tab view, with its name, its symbol and a count.
+    TabViewOptions: When an iPhone's bar of tabs becomes small, and what is over it.
+    TabBarMinimizeBehavior: The way of a scroll that makes the bar of tabs small.
     PagedTabView: Shows one page at a time; a scroll across brings the next.
     PageIndexDisplay: Whether the dots of a paged tab view show.
     PageControl: A dot for each page, and which of them is shown.

@@ -80,6 +80,26 @@ inline Runtime::Element TabView(std::vector<std::string> titles, Runtime::Bindin
     return TabView(std::move(titles), *selection, selection.Setter(), std::move(content));
 }
 
+// A page of a tab view, by its name, its symbol and a count at the symbol's corner (Tab(_:systemImage:value:), badge(_:)).
+struct Tab {
+    std::string title;
+    std::string symbol = {};
+    Runtime::Element content;
+    std::string badge = {};
+};
+
+// TabBarMinimizeBehavior: whether an iPhone's bar becomes a small circle as what is over it scrolls.
+enum class TabBarMinimizeBehavior : std::uint8_t { Automatic, OnScrollDown, OnScrollUp, Never };
+
+struct TabViewOptions {
+    TabBarMinimizeBehavior minimize = TabBarMinimizeBehavior::Automatic;
+    std::optional<Runtime::Element> accessory = {};   // tabViewBottomAccessory(content:): over the bar, and beside it once it is small
+};
+
+// TabView(selection:content:): on an iPhone (InterfaceIdiomKey) a bar of glass over the foot of the page, which scrolls under it (Notes:
+// UIKit\TabBar24B156.md); on a Mac the box of tabs above, without the symbols. A page is made when its tab is first chosen and keeps its state.
+Runtime::Element TabView(std::vector<Tab> tabs, Runtime::Binding<int> selection, TabViewOptions options = {});
+
 // The box's nine-slice picture, the header's background shape cut from it (the NSTabViewBezel-mask, destOut).
 void AppendTabPanes(Runtime::DrawSpan list, Point origin, double scale, std::vector<ControlOverlay>& parts);
 
