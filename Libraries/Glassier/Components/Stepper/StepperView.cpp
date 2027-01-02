@@ -113,6 +113,8 @@ namespace {
 // The stepper's pointer: the halves are the two buttons' frames; hover gives a half rollover, as SwiftUI's own tracking does.
 class StepperInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: the input over the view's model and tracker
     StepperInput(StepperModel model, std::function<void(double)> action, std::shared_ptr<StepperTracker> tracker, Runtime::State<int> hovered,
                  Runtime::State<int> tick, StepperMetrics metrics, bool enabled)

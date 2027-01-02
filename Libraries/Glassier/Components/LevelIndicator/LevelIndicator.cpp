@@ -118,6 +118,8 @@ struct Drawing {
 // A press and a drag set the value where the pointer is, the keys a unit or a tenth of the range more or less.
 class LevelInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: what changes a level, at the value it was described with
     LevelInput(double value, LevelIndicatorOptions options, std::function<void(double)> action) : value_(value), options_(std::move(options)), action_(std::move(action)) {}
 

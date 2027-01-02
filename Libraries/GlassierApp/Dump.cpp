@@ -3,6 +3,7 @@
 #include <GlassierApp/TrafficLightsDriver.h>
 #include <GlassierApp/WindowFrame.h>
 
+#include <Glassier/Runtime/Touch.h>
 #include <Glassier/Material/ContinuousCorner.h>
 #include <Glassier/Render/GpuDevice.h>
 #include <Glassier/Platform/ImageIo.h>
@@ -215,6 +216,27 @@ int DumpContent(const Arguments& arguments, const std::filesystem::path& resourc
                 }
                 event.phase = Platform::ScrollPhase::Ended, event.pointsX = event.points = 0.0;
                 if (verb == "pan" && content.scroll) content.scroll(event);
+            } else if (verb == "finger") {
+                // One on a screen: how far it goes across and down, over how long (Runtime/Touch.h).
+                double across = 0.0, down = 0.0, lasts = 0.1;
+                words >> across >> down >> lasts;
+                Runtime::TouchRouter fingers({content.touch,
+                                              [&](Runtime::PointerPhase phase, Point at, int clicks, Runtime::KeyModifiers) {
+                                                  using Phase = Runtime::PointerPhase;
+                                                  pointer(phase == Phase::Down ? Type::Down : phase == Phase::Up ? Type::Up : phase == Phase::Leave ? Type::Leave : phase == Phase::Cancel ? Type::Cancel : Type::Move, at.x, at.y, 0, clicks);
+                                              },
+                                              [&](Point at, Runtime::KeyModifiers) { pointer(Type::Down, at.x, at.y, 1), pointer(Type::Up, at.x, at.y, 1); },
+                                              content.scroll ? content.scroll : [](const Platform::ScrollEvent&) {}, content.transform});
+                const double from = Seconds();
+                fingers.Touch({0, Runtime::TouchPhase::Began, {x, y}, from, held});
+                for (double part = 0.0; part < 1.0;) {
+                    if (!run(0.008)) return fail();
+                    const double now = Seconds();
+                    part = std::min((now - from) / lasts, 1.0);
+                    fingers.Step(now);
+                    fingers.Touch({0, Runtime::TouchPhase::Moved, {x + across * part, y + down * part}, now, held});
+                }
+                fingers.Touch({0, Runtime::TouchPhase::Ended, {x + across, y + down}, Seconds(), held});
             } else if (verb == "double") {
                 pointer(Type::Move, x, y);
                 for (int click = 1; click <= 2; ++click) pointer(Type::Down, x, y, 0, click), pointer(Type::Up, x, y, 0, click);

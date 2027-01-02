@@ -12,6 +12,7 @@
 
 #include "DropTarget.h"
 #include "Input.h"
+#include "TouchInput.h"
 
 #include <windows.h>
 #include <ole2.h>
@@ -37,7 +38,7 @@ namespace {
 
 constexpr wchar_t kClass[] = L"GlassierOverlayHost", kPictureClass[] = L"GlassierOverlayPicture";
 constexpr UINT kFrameMessage = WM_APP + 1, kCloseMessage = WM_APP + 2, kSummonMessage = WM_APP + 3, kBarMessage = WM_APP + 4, kPlaceMessage = WM_APP + 5, kArrivedMessage = WM_APP + 6, kLiveMessage = WM_APP + 7, kOrderMessage = WM_APP + 8, kPressedMessage = WM_APP + 9, kColorMessage = WM_APP + 10;
-constexpr UINT_PTR kWake = 1;
+constexpr UINT_PTR kWake = 1, kTouchTimer = 2;
 constexpr std::size_t kParts = 6;        // the most updates of the overlay's surface in a frame
 constexpr std::int64_t kWaste = 16384;   // the pixels drawn again for nothing that cost less than another update
 constexpr double kAsked = 0.1;   // seconds at rest between two questions to a caller that does not say when
@@ -71,6 +72,7 @@ double Seconds() {
 struct OverlayHost::Impl {
     Options options;
     OverlayCallbacks callbacks;
+    TouchInput touch;
     // The system gives a press to a window by its region alone, which cuts what the window shows too: the window that takes the input shows
     // nothing, and what is shown is in one of its own, over it, that the pointer goes through.
     HWND window = nullptr, picture = nullptr;
@@ -240,6 +242,7 @@ LRESULT OverlayHost::Impl::Answer(HWND window, UINT message, WPARAM wp, LPARAM l
         if (!self->SetLive(wp != 0, &self->failure)) self->failed = self->closing = true;
         return 0;
     case WM_TIMER:
+        if (wp == kTouchTimer) return self->touch.OnTimer(), 0;
         if (wp != kWake) break;
         KillTimer(window, kWake);
         self->Queue();
@@ -283,6 +286,10 @@ LRESULT OverlayHost::Impl::Answer(HWND window, UINT message, WPARAM wp, LPARAM l
         }
         self->Pointer(PointerEvent::Type::Move, lp, 0);
         return 0;
+    case WM_POINTERDOWN:
+    case WM_POINTERUPDATE:
+    case WM_POINTERUP:
+    case WM_POINTERCAPTURECHANGED: return self->touch.OnMessage(message, wp) ? 0 : DefWindowProcW(window, message, wp, lp);
     case WM_MOUSELEAVE:
         self->tracking = false;
         if (!self->pressed) self->Pointer(PointerEvent::Type::Leave, MAKELPARAM(-1, -1), 0);
@@ -555,6 +562,11 @@ bool OverlayHost::Impl::Create(std::string* error) {
                              options.name.c_str(), WS_POPUP, 0, 0, 1, 1, nullptr, nullptr, GetModuleHandleW(nullptr), nullptr);
     if (window == nullptr) return FailWin32(error, "CreateWindowExW");
     SetWindowLongPtrW(window, GWLP_USERDATA, reinterpret_cast<LONG_PTR>(this));
+    touch.Attach(window, kTouchTimer, [this] { return scale; },
+                 {[this](Point at) { return callbacks.touch ? callbacks.touch(at) : Runtime::TouchTarget{}; },
+                  [this](const PointerEvent& event) { if (callbacks.pointer) callbacks.pointer(event), Ask(); },
+                  [this](const ScrollEvent& event) { if (callbacks.scroll) callbacks.scroll(event), Ask(); },
+                  [this](const Runtime::TransformEvent& event) { if (callbacks.transform) callbacks.transform(event), Ask(); }});
     // Owned by the other, it stays right over it. Layered and transparent, the pointer goes through it to any program's window.
     picture = CreateWindowExW(WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP | WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE, kPictureClass, options.name.c_str(), WS_POPUP, 0, 0,
                               1, 1, window, nullptr, GetModuleHandleW(nullptr), nullptr);

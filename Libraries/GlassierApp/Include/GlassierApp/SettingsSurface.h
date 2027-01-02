@@ -123,6 +123,7 @@ private:
     bool CancelDrag();
     Runtime::DropOperation Drop(Runtime::DropPhase phase, Point point, const Runtime::Transfer& transfer);
     void Scroll(const Platform::ScrollEvent& event);
+    Runtime::TouchTarget Touched(Point point);
     bool Key(Runtime::Key key, Runtime::KeyPhase phase, Runtime::KeyModifiers modifiers);
     bool Text(const std::string& utf8);
     bool OverText(Point point);

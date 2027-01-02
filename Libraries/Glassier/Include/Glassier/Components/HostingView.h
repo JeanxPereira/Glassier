@@ -11,6 +11,7 @@
 #include <Glassier/Components/Menu.h>
 #include <Glassier/Components/ViewTree.h>
 #include <Glassier/Runtime/Input.h>
+#include <Glassier/Runtime/Touch.h>
 #include <Glassier/Runtime/View.h>
 
 #include <filesystem>
@@ -92,6 +93,9 @@ public:
     // A scroll at a body point, `now` on the host's clock: an open combo box list's, then the front scroll container's there; true when one
     // took it.
     bool OnScroll(const Runtime::ScrollEvent& event, double now);
+    // What there is for a finger at a body point, and two fingers over the body: true when a view has a gesture for them.
+    Runtime::TouchTarget Touched(Point point) const;
+    bool OnTransform(const Runtime::TransformEvent& event, double now);
 
     // Whether a grouped Form's boxes and dividers are drawn under the controls, as they are by default; false for an owner that draws them
     // itself (AppendGroupedFormParts) to put something between.

@@ -200,6 +200,17 @@ public:
         return std::nullopt;
     }
     void Scroll(const Platform::ScrollEvent& event, double now) { At(event.position).OnScroll(event, now); }
+    //@own: the toolbar's and the dividers' presses are theirs at once
+    Runtime::TouchTarget Touched(Point point) {
+        if (toolbar_.Input().Takes(point) || window_.ResizeAt(point)) return {};
+        return At(point).Touched(point);
+    }
+    //@own: two fingers are the column's they began over
+    void Transform(const Runtime::TransformEvent& event, double now) {
+        if (event.phase == Runtime::TouchPhase::Began) transformed_ = &At(event.center);
+        for (Components::HostingView* view : Columns())
+            if (view == transformed_) view->OnTransform(event, now);
+    }
 
     //@own: the columns whose states were written laid out again; whether one was
     bool Describe(Size body, const Components::HostingEnvironment& environment) {
@@ -398,6 +409,7 @@ private:
 
     std::shared_ptr<const Components::NavigationSplit> split_;
     SplitWindow window_;
+    const Components::HostingView* transformed_ = nullptr;   // the column two fingers are over
     Components::HostingView* whole_ = nullptr;
     std::vector<std::unique_ptr<Components::HostingView>> own_;   // the panes', in their order
     std::vector<std::optional<bool>> asked_;                      // what each pane's binding last held
@@ -609,6 +621,18 @@ public:
         else view_.OnScroll(event, Now());
     }
 
+    //@own: what an open menu or a sheet leaves to it
+    Runtime::TouchTarget Touched(Point point) {
+        if (const std::optional<Runtime::TouchTarget> over = presenter_.Touched(point)) return *over;
+        if (menus_.Open()) return {};
+        return columns_ ? columns_->Touched(point) : view_.Touched(point);
+    }
+    void Transform(const Runtime::TransformEvent& event) {
+        if (presenter_.Transform(event) || menus_.Open()) return;
+        if (columns_) columns_->Transform(event, Now());
+        else view_.OnTransform(event, Now());
+    }
+
     void Text(const std::string& utf8) {
         if (presenter_.TakesKeys()) return presenter_.Text(utf8);
         if (menus_.Open()) return;
@@ -739,6 +763,8 @@ WindowContent ContentOf(const std::shared_ptr<ViewSurface>& surface) {
     content.composition = [surface](const std::string& utf8, std::size_t caret) { surface->Compose(utf8, caret); };
     content.caret = [surface] { return surface->Caret(); };
     content.scroll = [surface](const Platform::ScrollEvent& event) { surface->Scroll(event); };
+    content.touch = [surface](Point point) { return surface->Touched(point); };
+    content.transform = [surface](const Runtime::TransformEvent& event) { surface->Transform(event); };
     content.overText = [surface](Point point) { return surface->OverText(point); };
     content.columnResize = [surface](Point point) { return surface->ResizeAt(point); };
     content.takesPointer = [surface](Point point) { return surface->TakesPointer(point); };

@@ -103,6 +103,8 @@ std::vector<std::string> ReferenceTexts(const DateSubfield& f, const std::vector
 // letters to the day period; separators and Tab advance.
 class DateInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: the input over the picker's state
     DateInput(std::shared_ptr<DatePickerState> state, Runtime::State<int> tick, std::vector<Segment> segments, DateValue value,
               std::function<void(DateValue)> action, std::vector<std::string> periods, bool enabled)

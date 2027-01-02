@@ -92,6 +92,7 @@ std::size_t LineIndexAt(const TextFieldLook& look, double x);
 // The input of a field that edits a line, for the host of its scene.
 class TextFieldInput : public Runtime::InputHandler {
 public:
+    bool KeepsTouch() const override { return true; }
     virtual const TextFieldLook& Look() const = 0;
     // The field placed at `frame` as parts, of which `shown` is what shows; and its caret's rectangle there.
     virtual void Append(const Rect& frame, const std::optional<Rect>& shown, double caretOpacity, std::vector<ControlOverlay>& parts) const;

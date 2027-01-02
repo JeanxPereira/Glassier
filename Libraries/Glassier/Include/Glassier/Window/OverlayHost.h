@@ -72,6 +72,8 @@ struct OverlayCallbacks {
     // window (seam OverlayComposition), and a precision touchpad's pan comes as a precise wheel.
     std::function<void(const std::string& utf8)> text;
     std::function<void(const ScrollEvent&)> scroll;
+    std::function<Runtime::TouchTarget(Point position)> touch;   // as HostCallbacks has them
+    std::function<void(const Runtime::TransformEvent&)> transform;
     std::function<bool(Point position)> overText;
     // The pointer's shape at a point, asked before overText: a resize along the vertical or horizontal, or none to fall back to it.
     enum class Cursor { Default, ResizeUpDown, ResizeLeftRight };

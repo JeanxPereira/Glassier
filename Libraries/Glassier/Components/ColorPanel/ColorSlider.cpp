@@ -18,6 +18,8 @@ namespace {
 // A press anywhere on the slider follows the drag; the value is x over the width, held between 0 and 1 (NSColorSlider, sub_18B29416C).
 class ColorSliderInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     ColorSliderInput(std::function<void(double, bool)> changed, double value, double step, bool enabled, std::shared_ptr<Runtime::State<bool>> pressed,
                      std::shared_ptr<ColorSliderMotion> motion)
         : changed_(std::move(changed)), value_(value), step_(step), enabled_(enabled), pressed_(std::move(pressed)), motion_(std::move(motion)) {}

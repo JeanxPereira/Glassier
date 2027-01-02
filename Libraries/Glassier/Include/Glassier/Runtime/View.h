@@ -681,6 +681,7 @@ public:
     // gesture(_:), highPriorityGesture(_:) and simultaneousGesture(_:) (Gesture.h). A view is hit where what it draws is; ContentShape, contentShape(
     // Rectangle()), makes it its whole frame.
     Element Gesture(Runtime::Gesture gesture) &&;
+    Element Gesture(TransformGesture gesture) &&;
     Element HighPriorityGesture(Runtime::Gesture gesture) &&;
     Element SimultaneousGesture(Runtime::Gesture gesture) &&;
     // onTapGesture(count:perform:) and onLongPressGesture(minimumDuration:maximumDistance:perform:onPressingChanged:).

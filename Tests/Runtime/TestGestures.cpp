@@ -204,3 +204,26 @@ TEST_CASE("Gestures: scales and turns in one another go on from the inside, and 
     CHECK(where->at[0].x == doctest::Approx(20.0));
     CHECK(where->at[0].y == doctest::Approx(2.0));
 }
+
+TEST_CASE("Gestures: two fingers turn and magnify once past the least change, each told the whole way since they began") {
+    std::vector<double> scales, turns;
+    double ended = 0.0;
+    Point start{};
+    Rig rig(Tile(100.0, 100.0)
+                .Gesture(MagnifyGesture(0.1).OnChanged([&](const TransformValue& v) { scales.push_back(v.magnification), start = v.startLocation; }).OnEnded([&](const TransformValue& v) { ended = v.magnification; }))
+                .Gesture(RotateGesture(10.0).OnChanged([&](const TransformValue& v) { turns.push_back(v.rotation); }))
+                .Padding(10.0));
+    const auto at = [&](TouchPhase phase, double scale, double turn) { return rig.router.Transform({phase, {30.0, 40.0}, scale, turn}); };
+    CHECK(at(TouchPhase::Began, 1.0, 0.0));
+    at(TouchPhase::Moved, 1.05, 0.1);
+    CHECK((scales.empty() && turns.empty()));
+    at(TouchPhase::Moved, 1.2, 0.1);
+    at(TouchPhase::Moved, 1.02, 0.3);   // back under the least change: it goes on
+    CHECK(scales == std::vector<double>{1.2, 1.02});
+    REQUIRE(turns.size() == 1);
+    CHECK(turns[0] == doctest::Approx(0.3 * 180.0 / 3.14159265358979));
+    CHECK((start.x == 20.0 && start.y == 30.0));
+    at(TouchPhase::Ended, 1.5, 0.3);
+    CHECK(ended == 1.5);
+    CHECK_FALSE(rig.router.Transform({TouchPhase::Began, {5.0, 5.0}, 1.0, 0.0}));
+}

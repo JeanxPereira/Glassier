@@ -33,6 +33,7 @@ struct EdgeInsets;   // Layout.h
 struct DrawItem;
 struct DragValue;
 struct Responder;
+class VelocitySampler;
 struct ResponderLink;
 using DrawList = std::vector<DrawItem>;
 using DrawSpan = std::span<const DrawItem>;   // a part of one
@@ -71,6 +72,16 @@ struct ScrollEvent {
     double points = 0.0;
     KeyModifiers modifiers = {};
     double linesX = 0.0, pointsX = 0.0;   // the same across (positive: the content moves right)
+    bool touch = false;                   // a finger's on the screen: the content goes on as an iPhone's does (TouchDeceleration.h)
+};
+
+// Two fingers: the middle between them, and how far they have come since they began.
+enum class TouchPhase : std::uint8_t { Began, Moved, Ended, Cancelled };
+struct TransformEvent {
+    TouchPhase phase = TouchPhase::Moved;
+    Point center{};
+    double magnification = 1.0;   // their distance over the first one
+    double rotation = 0.0;        // radians, clockwise on the screen
 };
 
 // Who holds a scroll view's position: told what it scrolls after each layout, asked where it is when the tree is drawn.
@@ -145,6 +156,10 @@ public:
     // Fingers going across over the leaf (a touchpad's two), which no scroll view is then told of: true to Began for a pan it takes, whose
     // rest it is told wherever it goes. Asked wherever the pan begins over the leaf's frame, whatever Contains says.
     virtual bool OnPan(const ScrollEvent& event, double now);
+    // Whether it may take one, for a finger that has not moved yet.
+    virtual bool TakesPan() const { return false; }
+    // Whether a finger that presses it is its until it lifts, though it goes along a scroll view: what UIKit has as a UIControl that is dragged.
+    virtual bool KeepsTouch() const { return false; }
     // The caret of a text being edited, in the leaf's coordinates: an input method's window goes there.
     virtual std::optional<Rect> Caret(Size size) const;
 };
@@ -161,6 +176,14 @@ public:
     // True when a handler was told. Points are the body's.
     bool Pointer(PointerPhase phase, Point point, int clicks = 1, KeyModifiers modifiers = {});
     bool KeyEvent(Key key, KeyPhase phase, KeyModifiers modifiers = {});
+    // Two fingers over the body: true when a view has a gesture for them. They are its from the beginning to the end.
+    bool Transform(const TransformEvent& event);
+    // What there is for a finger at a point of the body, but for what scrolls there: whether the press keeps it, whether the leaf there takes a
+    // pan across, and whether a view has a gesture for two.
+    struct TouchedAt {
+        bool keeps = false, pans = false, transforms = false, menu = false;   // and whether it has something for the other button
+    };
+    TouchedAt Touched(Point point) const;
     // The views' own shortcuts (Element::KeyboardShortcut), whoever has the focus: true when the first enabled one with these keys was done.
     // KeyEvent asks them itself; a window of several routers asks them all before it.
     bool KeyEquivalent(Key key, KeyPhase phase, KeyModifiers modifiers);
@@ -280,6 +303,16 @@ private:
     };
     std::vector<Equivalent> equivalents_;
     std::vector<Recognizer> recognizers_;       // the press's, the first that may be recognized first
+    // A view's gesture of two fingers that goes on.
+    struct Transforming {
+        std::uint64_t node;
+        Rect frame;
+        std::shared_ptr<const Responder> responder;
+        Point start;
+        bool begun;
+        std::shared_ptr<VelocitySampler> velocity;
+    };
+    std::vector<Transforming> transforming_;
     std::vector<Spot> drops_;                   // the drop destinations, whole, in the list's order
     std::optional<std::uint64_t> targeted_;     // the one a drag is over
     struct Dragging {

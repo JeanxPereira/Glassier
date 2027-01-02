@@ -30,6 +30,8 @@ Rect Scaled(const Rect& r, double sx, double sy, double dx, double dy) {
 // The switch's input on the Runtime: NSSwitch's tracking and key actions.
 class SwitchInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: the input of one description of a switch, sharing its node's tracker and states
     SwitchInput(const SwitchView& view, std::shared_ptr<SwitchTracker> tracker, bool enabled)
         : view_(view), tracker_(std::move(tracker)), enabled_(enabled) {}

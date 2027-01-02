@@ -32,6 +32,8 @@ namespace {
 // NSSegmentedCell tracks from one segment to another under Solarium is not read (seam SegmentTracking).
 class Input final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: a segmented control's input at its drawing
     Input(const SegmentedControlView& view, const SegmentedDrawing& drawing)
         : view_(view), widths_(drawing.widths), enabled_(drawing.enabled), controlSize_(drawing.controlSize), shape_(drawing.shape), sizeClass_(drawing.sizeClass), navigation_(drawing.navigation) {}

@@ -268,6 +268,10 @@
     LongPressGesture: Recognizes a press that is held.
     DragGesture: Recognizes a pointer that moves while it is down.
     DragValue: Where a drag is and how far it has gone.
+    MagnifyGesture: Recognizes two fingers that move apart or together.
+    RotateGesture: Recognizes two fingers that turn.
+    TransformValue: How far two fingers have come since they began.
+    TransformGesture: A gesture of two fingers and what it does.
     Gesture: A gesture and what it does.
     Point: A place, in points from the top left corner.
     Transfer: What a drag carries.

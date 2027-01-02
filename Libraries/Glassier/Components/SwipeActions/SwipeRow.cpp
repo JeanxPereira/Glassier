@@ -52,6 +52,8 @@ public:
         : model_(std::move(model)), tick_(std::move(tick)), open_(std::move(open)), id_(std::move(id)) {}
     //@own: a press goes to what is under it
     bool Contains(Point, Size) const override { return false; }
+    //@own: a finger across the row is a swipe
+    bool TakesPan() const override { return true; }
     //@re D AppKit -[NSTableRowData _trackSwipeFromEvent:]
     bool OnPan(const Runtime::ScrollEvent& event, double now) override {
         using Phase = Runtime::ScrollPhase;

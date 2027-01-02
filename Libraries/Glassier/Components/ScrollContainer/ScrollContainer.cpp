@@ -77,13 +77,22 @@ void ScrollModel::OnScroll(const Runtime::ScrollEvent& event, double now, const 
     if (event.phase == Phase::Began) filter_ = {}, filter_.last = now, began_ = {Offset(Axis::Horizontal), Offset(Axis::Vertical)};
     const bool moves = event.phase == Phase::Began || event.phase == Phase::Changed;
     const bool both = Of(Axis::Horizontal).scrolls && Of(Axis::Vertical).scrolls;
-    const Point gesture = moves && both ? Locked({event.pointsX, event.points}, now) : Point{event.pointsX, event.points};
+    const Point gesture = moves && both && !event.touch ? Locked({event.pointsX, event.points}, now) : Point{event.pointsX, event.points};
     const double across = mirrored_ ? -1.0 : 1.0;
+    const auto speed = [&](Axis axis) { return Of(axis).scrolls ? Of(axis).physics.TouchSpeed(now) : 0.0; };
+    const bool goesOn = event.touch && TouchGoesOn(speed(Axis::Horizontal), speed(Axis::Vertical));
     for (const Axis axis : kAxes) {
         Way& way = Of(axis);
         if (!way.scrolls) continue;
         const double points = axis == Axis::Vertical ? gesture.y : across * gesture.x, lines = axis == Axis::Vertical ? event.lines : across * event.linesX;
         const bool other = Of(axis == Axis::Vertical ? Axis::Horizontal : Axis::Vertical).scrolls;
+        if (event.touch) {
+            if (event.phase == Phase::Began) way.physics.BeginTouch(now), way.fade.SetGesture(true, now);
+            if (event.phase == Phase::Changed) way.physics.ScrollTouch(-points, now);
+            if (!moves) way.physics.EndTouch(goesOn && event.phase == Phase::Ended, now), way.fade.SetGesture(false, now);
+            way.fade.Scrolled(now);
+            continue;
+        }
         switch (event.phase) {
         case Phase::Began: way.physics.BeginGesture(now), way.physics.ScrollGesture(-points, now), way.fade.SetGesture(true, now); break;
         case Phase::Changed: way.physics.ScrollGesture(-points, now); break;

@@ -1,0 +1,34 @@
+---
+topics:
+  - title: What it tells
+    symbols: [TransformValue]
+  - title: Giving it to a view
+    symbols: [.Gesture]
+  - title: Growing
+    symbols: [MagnifyGesture]
+---
+
+## Overview
+
+A `RotateGesture` follows two fingers on a screen and tells how far the line between them has turned, in degrees and clockwise. It goes on past a whole
+turn:
+
+```cpp
+struct DialView {
+    State<double> kept = 0.0, now = 0.0;
+
+    Element body() {
+        return Shape(ShapeKind::RoundedRectangle, Color{1.0f, 0.58f, 0.0f, 1.0f}, 12)
+            .Frame(120, 120)
+            .RotationEffect(*kept + *now)
+            .Gesture(RotateGesture()
+                         .OnChanged([*this](const TransformValue& value) { now = value.rotation; })
+                         .OnEnded([*this](const TransformValue& value) {
+                             kept = *kept + value.rotation;
+                             now = 0.0;
+                         }));
+    }
+};
+```
+
+It begins after a degree. A view may have this gesture and a `MagnifyGesture`: both follow the same two fingers.

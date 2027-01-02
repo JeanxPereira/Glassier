@@ -341,6 +341,17 @@ Platform::HostCallbacks OpenWindow::Impl::Callbacks() {
             content.scroll(event);
             Request();
         };
+    if (content.touch)
+        callbacks.touch = [this](Point at) {
+            const Rect settings = Window::SharingBodyFrame(options.toolbar);
+            const bool button = options.settings && at.x >= settings.x && at.x < settings.x + settings.width && at.y >= settings.y && at.y < settings.y + settings.height;
+            return button ? Runtime::TouchTarget{} : content.touch(at);
+        };
+    if (content.transform)
+        callbacks.transform = [this](const Runtime::TransformEvent& event) {
+            content.transform(event);
+            Request();
+        };
     callbacks.activation = [this](bool active) {
         lights.OnActivation(active);
         if (!active) CancelZoomMenu();

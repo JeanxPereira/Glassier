@@ -10,6 +10,7 @@
 #include <Glassier/Window/WindowRenderer.h>
 #include <Glassier/Runtime/Accessibility.h>
 #include <Glassier/Runtime/Input.h>
+#include <Glassier/Runtime/Touch.h>
 #include <Glassier/Types.h>
 #include <Glassier/Window/Tiling.h>
 #include <Glassier/Window/Metrics.h>
@@ -45,6 +46,7 @@ struct PointerEvent {
     int button;     // 0 left, 1 right, 2 middle
     int clicks = 1; // a press: 1, 2 for the second of a double click, and so on (the system's time and distance)
     Runtime::KeyModifiers modifiers = {};
+    bool touch = false;   // a finger's on the screen (Runtime/Touch.h)
 };
 
 // The phase a control is told for a host's event. A move stays a Move: Runtime::InputRouter makes it a Drag for the control whose press
@@ -105,6 +107,10 @@ struct HostCallbacks {
     std::function<void(const PointerEvent&)> contentPointer;
     // A wheel turn over the body, on the thread of Run. Empty ignores the wheel.
     std::function<void(const ScrollEvent&)> scroll;
+    // What there is for a finger on the screen at a body point; without it a finger is a press alone. And two fingers, where that says a view
+    // has a gesture for them.
+    std::function<Runtime::TouchTarget(Point position)> touch;
+    std::function<void(const Runtime::TransformEvent&)> transform;
     std::function<void(bool active)> activation;
     std::function<void(Size bodyPoints, double scale)> resized;
     std::function<void()> themeChanged;

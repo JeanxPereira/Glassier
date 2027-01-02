@@ -30,6 +30,8 @@ std::shared_ptr<const Image> SharedWheel(double radius) {
 // up of the pointer and held on the rim; Shift keeps the angle of the press's first place. The arrows step width / 60 points (1 with Option).
 class ColorWheelInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     ColorWheelInput(ColorHSB hsb, std::function<void(ColorHSB, bool)> changed) : hsb_(hsb), changed_(std::move(changed)) {}
 
     //@re D AppKit -[NSColorPickerWheelView _gestureRecognizer:shouldAttemptToRecognizeWithEvent:]

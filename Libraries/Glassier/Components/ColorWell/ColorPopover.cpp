@@ -103,6 +103,8 @@ bool Holds(const Rect& r, Point at) { return at.x >= r.x && at.x < r.x + r.width
 // One press goes over both matrices: the point is kept in the last one it was over.
 class MatrixInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: the input of one description of the matrices
     MatrixInput(std::shared_ptr<const Lists> lists, ColorPopoverActions actions, bool opacity, Runtime::State<std::optional<Cell>> over, Runtime::State<std::optional<bool>> pressed)
         : lists_(std::move(lists)), actions_(std::move(actions)), opacity_(opacity), over_(std::move(over)), pressed_(std::move(pressed)) {}

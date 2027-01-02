@@ -101,6 +101,8 @@ private:
 // The divider under the pointer.
 class DividerInput final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: the divider `index` of what is kept; `moved` is written when it goes
     DividerInput(Runtime::Axis axis, std::size_t index, std::shared_ptr<SplitKept> kept, Runtime::State<int> moved)
         : axis_(axis), index_(index), kept_(std::move(kept)), moved_(std::move(moved)) {}

@@ -7,6 +7,7 @@
 #include "DropTarget.h"
 #include "EventLoop.h"
 #include "Input.h"
+#include "TouchInput.h"
 
 #include <windows.h>
 #include <windowsx.h>
@@ -151,6 +152,7 @@ constexpr UINT_PTR kCaretTimer = 4;
 constexpr UINT_PTR kPopupTimer = 5;
 //@own: the timer of CallIn
 constexpr UINT_PTR kCallTimer = 7;
+constexpr UINT_PTR kTouchTimer = 9;
 // The same as kAccessibilityMessage, a little later.
 constexpr UINT_PTR kAccessibilityTimer = 8;
 // A covered window that wants a frame looks again after this long whether it can be seen; one that is seen, no more often.
@@ -354,6 +356,7 @@ struct WindowHost::Impl {
     LARGE_INTEGER frequency{};
     bool trackingLeave = false;
     bool trackingBarLeave = false;               // the same over the title bar's empty part, which is not client
+    TouchInput touch;
     std::unique_ptr<TouchpadInput> touchpad;      // the precision touchpad's pans (Platform/TouchpadInput.h); empty without Direct Manipulation
     unsigned pointerDown = 0;   // the buttons held, a bit each
     DropTarget* dropTarget = nullptr;
@@ -2529,6 +2532,19 @@ struct WindowHost::Impl {
         callbacks.pointer(event);
     }
 
+    //@own: a finger's press, where a pointer's goes: an open popup's, else the caller's
+    void Touched(const PointerEvent& event) {
+        if (!popupOwners.empty()) return popupOwners.back().events.pointer(event);
+        if (fullScreen) {
+            if (event.type == PointerEvent::Type::Down) SetTitleBarShown(Window::FullScreenTitleBarShown(titleBarShown, event.position, ScaleOfWindow()));
+            if (!titleBarShown) {
+                if (callbacks.contentPointer) callbacks.contentPointer(event);
+                return;
+            }
+        }
+        if (callbacks.pointer) callbacks.pointer(event);
+    }
+
     //@own: a wheel message to the caller; in full screen with the title bar up only to one that takes the content's pointer, and not while the touchpad pans
     void Wheel(WPARAM wp, LPARAM lp, bool tilted) {
         const int delta = GET_WHEEL_DELTA_WPARAM(wp);
@@ -2803,7 +2819,13 @@ struct WindowHost::Impl {
             Pointer(PointerEvent::Type::Move, lp, 0);
             RunDueCall();
             break;
+        case WM_POINTERUPDATE:
+        case WM_POINTERUP:
+        case WM_POINTERCAPTURECHANGED:
+            if (touch.OnMessage(msg, wp)) return 0;
+            break;
         case WM_POINTERDOWN:
+            if (touch.OnMessage(msg, wp)) return 0;
             if (touchpad) touchpad->OnPointerDown(wp);
             break;
         case WM_MOUSEWHEEL:
@@ -2905,6 +2927,10 @@ struct WindowHost::Impl {
                 RunDueCall();
                 // The system's timer may come a little early.
                 if (callIn) SetTimer(hwnd, kCallTimer, static_cast<UINT>(std::clamp(std::ceil((callAt - NowSeconds()) * 1000.0), 1.0, 60000.0)), nullptr);
+                return 0;
+            }
+            if (wp == kTouchTimer) {
+                touch.OnTimer();
                 return 0;
             }
             if (wp == kCoverTimer) {
@@ -3109,6 +3135,11 @@ std::unique_ptr<WindowHost> WindowHost::Create(Size bodyPoints, const HostCallba
         return nullptr;
     }
     NoRoundNoBorder(impl.main);
+    impl.touch.Attach(impl.main, kTouchTimer, [&impl] { return impl.ScaleOfWindow(); },
+                      {[&impl](Point at) { return impl.popupOwners.empty() && impl.callbacks.touch ? impl.callbacks.touch(at) : Runtime::TouchTarget{}; },
+                       [&impl](const PointerEvent& event) { impl.Touched(event); },
+                       [&impl](const ScrollEvent& event) { if (impl.callbacks.scroll) impl.callbacks.scroll(event); },
+                       [&impl](const Runtime::TransformEvent& event) { if (impl.callbacks.transform) impl.callbacks.transform(event); }});
     impl.touchpad = TouchpadInput::Create(impl.main, [&impl](const TouchpadPan& pan) { impl.Pan(pan); });
     impl.BeginDrops();
     SetWindowPos(impl.main, nullptr, 0, 0, 0, 0, SWP_FRAMECHANGED | SWP_NOMOVE | SWP_NOSIZE | SWP_NOZORDER | SWP_NOACTIVATE);

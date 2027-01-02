@@ -234,7 +234,7 @@ void ScrollPhysics::SetGeometry(double viewport, double content) {
 
 //@own: a direct offset (a test, a dump), held to the content, with no stretch
 void ScrollPhysics::SetOffset(double offset) {
-    approach_.reset(), momentum_.reset();
+    approach_.reset(), momentum_.reset(), coast_.reset();
     offset_ = std::clamp(offset, 0.0, MaxOffset());
     stretch_ = 0.0;
     overflow_ = 0.0;
@@ -246,6 +246,7 @@ void ScrollPhysics::Adjust(double delta) {
     content_ += delta;
     offset_ = std::clamp(offset_ + delta, 0.0, MaxOffset());
     if (approach_) approach_->from += delta, approach_->to += delta;
+    if (coast_) coast_->Adjust(delta, MaxOffset());
     if (!momentum_) return;
     const double velocity = momentum_->VelocityAfter(std::max(advanced_ - momentumStart_, 0.0));
     momentum_.emplace(offset_ + stretch_, velocity, MaxOffset(), pointsPerPixel_), momentumStart_ = advanced_;
@@ -253,7 +254,7 @@ void ScrollPhysics::Adjust(double delta) {
 
 //@own: a discrete event moves the offset by DiscreteScrollDelta, held to the content (_scrollTo:animate:NO), and ends a stretch
 void ScrollPhysics::ScrollLines(double lines) {
-    approach_.reset(), momentum_.reset();
+    approach_.reset(), momentum_.reset(), coast_.reset();
     stretch_ = 0.0;
     overflow_ = 0.0;
     snapping_ = false;
@@ -262,7 +263,7 @@ void ScrollPhysics::ScrollLines(double lines) {
 
 //@own: the vertical axis of the rubber band filter's addDelta:velocity: over the offset and the stretch (the filter's horizontal axis, the direction lock and the pixel rounding are not carried)
 void ScrollPhysics::ScrollPrecise(double points, double now) {
-    approach_.reset();
+    approach_.reset(), coast_.reset();
     lastInput_ = now;
     snapping_ = false;
     const double delta = points + overflow_;
@@ -298,8 +299,8 @@ void ScrollPhysics::ScrollPrecise(double points, double now) {
 
 //@own: the fingers touch: a momentum or a snap back running stops where it is (a new gesture takes the view over), and the velocity restarts
 void ScrollPhysics::BeginGesture(double now) {
-    if (momentum_) Advance(now);
-    approach_.reset(), momentum_.reset();
+    if (momentum_ || coast_) Advance(now);
+    approach_.reset(), momentum_.reset(), coast_.reset();
     snapping_ = false;
     gesture_ = true;
     velocity_.Reset();
@@ -326,9 +327,43 @@ void ScrollPhysics::EndGesture(double now) {
     momentumStart_ = now, liftVelocity_ = speed;
 }
 
+//@own: a position past an edge is that edge and a stretch
+void ScrollPhysics::Place(double position) { offset_ = std::clamp(position, 0.0, MaxOffset()), stretch_ = elastic_ ? position - offset_ : 0.0; }
+
+//@own: a new touch stops what was moving where it is
+void ScrollPhysics::BeginTouch(double now) {
+    BeginGesture(now);
+    overflow_ = 0.0, lastInput_ = now;
+    finger_.Reset(), finger_.Add(0.0, now);
+}
+
+// The way past an edge is the one behind what shows of it, and the finger's added.
+//@re D UIKitCore -[UIScrollView _rubberBandOffsetForOffset:maxOffset:minOffset:range:outside:]
+void ScrollPhysics::ScrollTouch(double points, double now) {
+    gesture_ = true, lastInput_ = now;
+    finger_.Add(points, now);
+    const double to = offset_ + (stretch_ != 0.0 ? RubberbandInput(stretch_, viewport_) : 0.0) + points, edge = std::clamp(to, 0.0, MaxOffset());
+    offset_ = edge, stretch_ = elastic_ && to != edge ? RubberbandStretch(to - edge, viewport_) : 0.0;
+}
+
+//@own: what goes on from a lift, with no speed when it was too slow: then only an edge pulls it back
+void ScrollPhysics::EndTouch(bool goesOn, double now) {
+    gesture_ = false;
+    liftVelocity_ = goesOn ? finger_.At(now) : 0.0;
+    if (liftVelocity_ == 0.0 && stretch_ == 0.0) return;
+    coast_.emplace(Position(), liftVelocity_, MaxOffset(), elastic_), momentumStart_ = now;
+}
+
+//@re D UIKitCore -[UIScrollView _endPanNormal:]
+bool TouchGoesOn(double across, double down) {
+    constexpr double kSlowest = 0.0625;   // the square of points a millisecond
+    return (across * across + down * down) / 1.0e6 >= kSlowest;
+}
+
 //@own: a lift with no speed has a momentum to it too
 void ScrollPhysics::Retarget(double destination, double now) {
     if (stretch_ != 0.0) return;
+    if (coast_) return coast_->Reach(destination);
     if (!momentum_) momentum_.emplace(offset_, 0.0, MaxOffset(), pointsPerPixel_), momentumStart_ = now, liftVelocity_ = 0.0;
     momentum_->Reach(destination);
 }
@@ -395,6 +430,12 @@ void ScrollPhysics::StepApproach(double now) {
 void ScrollPhysics::Advance(double now) {
     advanced_ = now;
     if (approach_) return StepApproach(now);
+    if (coast_) {
+        coast_->Advance(now - momentumStart_);
+        Place(coast_->Position());
+        if (coast_->Done()) stretch_ = 0.0, coast_.reset();
+        return;
+    }
     if (momentum_) {
         const double elapsed = std::max(0.0, now - momentumStart_);
         double position = momentum_->PositionAfter(elapsed);

@@ -67,6 +67,9 @@ public:
     void Compose(const std::string& utf8, std::size_t caret);
     std::optional<Rect> Caret() const;
     bool Scroll(const Platform::ScrollEvent& event);
+    // What there is for a finger there; none where it is what is under what is presented that has it. And two fingers, true when they are not for that.
+    std::optional<Runtime::TouchTarget> Touched(Point point);
+    bool Transform(const Runtime::TransformEvent& event);
     bool OverText(Point point) const;
     // The help text of the view of a sheet, an alert or a popover in the window's tree there.
     std::optional<Runtime::InputRouter::HelpAt> Help(Point point) const;

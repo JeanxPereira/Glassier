@@ -10,6 +10,7 @@
 #include <cmath>
 #include <iterator>
 #include <limits>
+#include <numbers>
 #include <utility>
 
 namespace Glassier::Runtime {
@@ -63,6 +64,9 @@ const ResponderLink* FirstOf(const ResponderLink* link, const Asks& asks) {
 
 //@own: a modifier with a gesture that may be recognized
 bool HasGesture(const ResponderLink& link) { return link.enabled && link.responder->gesture.has_value(); }
+
+//@own: one with a gesture for two fingers
+bool HasTransform(const ResponderLink& link) { return link.enabled && link.responder->transform.has_value(); }
 
 } // namespace
 
@@ -268,6 +272,44 @@ void InputRouter::Settle(std::optional<Point> point, std::vector<Call>& calls) {
     if (std::ranges::none_of(recognizers_, [](const Recognizer& r) { return r.phase != Recognizer::Phase::Over; })) recognizers_.clear();
 }
 
+// The least change is looked at until it is passed, never again; the value is the whole way since the fingers began.
+//@re D SwiftUI TouchBasedMagnifyGesture.update(state:childPhase:)
+bool InputRouter::Transform(const TransformEvent& event) {
+    std::vector<Call> calls;
+    if (event.phase == TouchPhase::Began) {
+        transforming_.clear();
+        const Spot* spot = SpotAt(event.center, [](const Spot& s) { return FirstOf(s.responders.get(), HasTransform) != nullptr; });
+        for (const ResponderLink* link = spot ? spot->responders.get() : nullptr; link; link = link->around.get()) {
+            // The innermost of a kind has it.
+            if (!link->enabled || !link->responder->transform ||
+                std::ranges::any_of(transforming_, [&](const Transforming& t) { return t.responder->transform->kind == link->responder->transform->kind; }))
+                continue;
+            const Point in = link->transform ? link->transform->Inverse()(event.center) : event.center;
+            transforming_.push_back({link->node, link->frame, link->responder, {in.x - link->frame.x, in.y - link->frame.y}, false, std::make_shared<VelocitySampler>()});
+        }
+    }
+    for (Transforming& t : transforming_) {
+        // The view as it was laid out last; one that has gone is told nothing more.
+        const ResponderLink* link = LinkOf(t.node);
+        if (!link || !link->responder->transform) continue;
+        t.responder = link->responder, t.frame = link->frame;
+        const TransformGesture& g = *t.responder->transform;
+        const bool magnifies = g.kind == TransformGesture::Kind::Magnify;
+        const double degrees = event.rotation * 180.0 / std::numbers::pi, amount = magnifies ? event.magnification : degrees;
+        const bool over = event.phase == TouchPhase::Ended || event.phase == TouchPhase::Cancelled;
+        if (!over) t.velocity->Add({amount, 0.0}, time_);
+        if (!t.begun && std::abs(magnifies ? amount - 1.0 : amount) > g.minimumDelta) t.begun = true;
+        if (!t.begun || event.phase == TouchPhase::Cancelled) continue;
+        const TransformValue value{time_, event.magnification, degrees, t.velocity->Velocity().x, t.start,
+                                   {t.frame.width > 0.0 ? t.start.x / t.frame.width : 0.0, t.frame.height > 0.0 ? t.start.y / t.frame.height : 0.0}};
+        if (const auto& tell = over ? g.ended : g.changed) calls.push_back([tell, value] { tell(value); });
+    }
+    const bool takes = !transforming_.empty();
+    if (event.phase == TouchPhase::Ended || event.phase == TouchPhase::Cancelled) transforming_.clear();
+    Run(calls);
+    return takes;
+}
+
 //@own: see the header
 std::optional<double> InputRouter::Step(double now) {
     time_ = std::max(time_, now);
@@ -381,6 +423,18 @@ bool InputRouter::Takes(Point point) const {
     return SpotAt(point, [&](const Spot& s) { return ControlHit(s, point) || FirstOf(s.responders.get(), HasGesture); }) != nullptr;
 }
 
+// A drag of the content's own keeps its finger: here one around the press that is no row's and no drag out of the window.
+//@re D UIKitCore -[UIScrollView touchesShouldCancelInContentView:]
+InputRouter::TouchedAt InputRouter::Touched(Point point) const {
+    const auto drags = [](const ResponderLink& l) { return HasGesture(l) && l.responder->gesture->kind == Gesture::Kind::Drag && !l.responder->gesture->row && !l.responder->gesture->lift; };
+    TouchedAt found;
+    if (const Spot* spot = PressedSpot(point)) found.keeps = (ControlHit(*spot, point) && spot->handler->KeepsTouch()) || FirstOf(spot->responders.get(), drags) != nullptr;
+    found.menu = SpotAt(point, [](const Spot& s) { return FirstOf(s.responders.get(), [](const ResponderLink& l) { return l.enabled && l.responder->secondary; }) != nullptr; }) != nullptr;
+    found.pans = SpotAt(point, [](const Spot& s) { return s.handler && s.handler->TakesPan(); }) != nullptr;
+    found.transforms = SpotAt(point, [](const Spot& s) { return FirstOf(s.responders.get(), HasTransform) != nullptr; }) != nullptr;
+    return found;
+}
+
 //@own: the place of a press: the front one with a control or a gesture
 const InputRouter::Spot* InputRouter::PressedSpot(Point point) const {
     return SpotAt(point, [&](const Spot& s) { return ControlHit(s, point) || FirstOf(s.responders.get(), HasGesture); });
@@ -404,6 +458,12 @@ Element Element::Responds(Responder responder) && {
 }
 //@re D SwiftUI View.gesture(_:)
 Element Element::Gesture(Runtime::Gesture gesture) && { return std::move(*this).Responds(Of(std::move(gesture), GesturePriority::Default)); }
+//@re D SwiftUI View.gesture(_:)
+Element Element::Gesture(TransformGesture gesture) && {
+    Responder r;
+    r.transform = std::move(gesture);
+    return std::move(*this).Responds(std::move(r));
+}
 //@re D SwiftUI View.highPriorityGesture(_:)
 Element Element::HighPriorityGesture(Runtime::Gesture gesture) && { return std::move(*this).Responds(Of(std::move(gesture), GesturePriority::High)); }
 //@re D SwiftUI View.simultaneousGesture(_:)

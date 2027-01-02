@@ -48,6 +48,8 @@ struct Drawing {
 // tracking; ended, cancelled and failed end the tracking and take it once more. setCurrrentPoint: tells the panel only a point that moved.
 class Input final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     Input(std::shared_ptr<const Image> picture, std::shared_ptr<std::optional<Point>> point, std::shared_ptr<Size> size, std::function<void(Color, bool)> changed)
         : picture_(std::move(picture)), point_(std::move(point)), size_(std::move(size)), changed_(std::move(changed)) {}
 

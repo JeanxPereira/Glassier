@@ -39,6 +39,8 @@ struct WindowContent {
     std::function<void(const std::string& utf8, std::size_t caret)> composition;
     std::function<std::optional<Rect>()> caret;
     std::function<void(const Platform::ScrollEvent&)> scroll;
+    std::function<Runtime::TouchTarget(Point position)> touch;
+    std::function<void(const Runtime::TransformEvent&)> transform;
     std::function<bool(Point position)> overText;
     std::function<std::optional<Platform::ColumnResize>(Point position)> columnResize;
     // Whether the content has a control there: under the title bar the pointer is then the control's, and drags the window everywhere else.

@@ -605,6 +605,7 @@ WindowContent SettingsSurface::Content() {
         return wanted;
     };
     content.scroll = [this](const Platform::ScrollEvent& event) { Scroll(event); };
+    content.touch = [this](Point point) { return Touched(point); };
     content.key = [this](Runtime::Key key, Runtime::KeyPhase phase, Runtime::KeyModifiers modifiers) {
         if (key == Runtime::Key::Escape && CancelDrag()) return true;
         if (std::lock_guard<std::recursive_mutex> lock(mutex_); presenter_.TakesKeys()) return presenter_.Key(key, phase, modifiers), moving_ = true;
@@ -919,6 +920,21 @@ void SettingsSurface::Scroll(const Platform::ScrollEvent& event) {
         }
     }
     if (sidebar ? sidebar_->OnScroll(event, now) : detail_ && detail_->OnScroll(event, now)) moving_ = true;
+}
+
+//@own: as Scroll sends them
+Runtime::TouchTarget SettingsSurface::Touched(Point point) {
+    std::lock_guard<std::recursive_mutex> lock(mutex_);
+    if (const std::optional<Runtime::TouchTarget> over = presenter_.Touched(point)) return *over;
+    if (menus_.Open() || toolbar_->Input().Takes(point)) return {};
+    if (window_.ColumnAt(point.x) == 0) return sidebar_->Touched(point);
+    if (!detail_) return {};
+    Runtime::TouchTarget at = detail_->Touched(point);
+    const Point in{point.x - pickerFrame_.x, point.y - pickerFrame_.y};
+    if (const std::optional<Rect> card = pickerFrame_.width > 0.0 ? glassPicker_.CardFrame() : std::nullopt;
+        card && in.x >= card->x && in.y >= card->y && in.x < card->x + card->width && in.y < card->y + card->height)
+        at.down = true;
+    return at;
 }
 
 //@own: a drag within the window takes the pointer

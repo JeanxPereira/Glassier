@@ -1,0 +1,35 @@
+---
+topics:
+  - title: What it tells
+    symbols: [TransformValue]
+  - title: Giving it to a view
+    symbols: [.Gesture]
+  - title: Turning
+    symbols: [RotateGesture]
+---
+
+## Overview
+
+A `MagnifyGesture` follows two fingers on a screen. Its value is their distance over the one they began with, 2 when they are twice as far apart:
+
+```cpp
+struct TileView {
+    State<double> kept = 1.0, now = 1.0;
+
+    Element body() {
+        return Shape(ShapeKind::RoundedRectangle, Color{0.0f, 0.48f, 1.0f, 1.0f}, 12)
+            .Frame(120, 120)
+            .ScaleEffect(*kept * *now)
+            .Gesture(MagnifyGesture()
+                         .OnChanged([*this](const TransformValue& value) { now = value.magnification; })
+                         .OnEnded([*this](const TransformValue& value) {
+                             kept = *kept * value.magnification;
+                             now = 1.0;
+                         }));
+    }
+};
+```
+
+It begins once the distance has changed by a hundredth. Give it another part to begin sooner or later.
+
+Two fingers on a view with this gesture are no press: one that the first finger began is taken back.

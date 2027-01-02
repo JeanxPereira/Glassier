@@ -855,6 +855,35 @@ bool ViewPresenter::Scroll(const Platform::ScrollEvent& event) {
     return true;
 }
 
+//@own: as Scroll goes
+std::optional<Runtime::TouchTarget> ViewPresenter::Touched(Point point) {
+    Impl& impl = *impl_;
+    const auto in = [&](Components::HostingView& view, const Rect& frame) { return view.Touched({point.x - frame.x, point.y - frame.y}); };
+    if (impl.modal) {
+        Impl::Sheet& shown = *impl.modal;
+        if (const std::optional<Runtime::TouchTarget> over = shown.over.Touched(point)) return over;
+        return shown.menus.Open() ? Runtime::TouchTarget{} : in(*shown.view, shown.frame);
+    }
+    if (!impl.InTree() || impl.popover->closing) return impl.offers && impl.offers->Has(point) ? std::optional(in(*impl.offers->view, impl.offers->frame)) : std::nullopt;
+    return impl.menus.Open() ? Runtime::TouchTarget{} : in(*impl.popover->view, impl.popover->placement.Content());
+}
+
+//@own: two fingers over what is presented; true when they are not for what is under it
+bool ViewPresenter::Transform(const Runtime::TransformEvent& event) {
+    Impl& impl = *impl_;
+    Components::HostingView* view = nullptr;
+    Rect frame{};
+    if (impl.modal) {
+        if (impl.modal->over.Transform(event)) return true;
+        view = impl.modal->view.get(), frame = impl.modal->frame;
+    } else if (impl.InTree() && !impl.popover->closing) view = impl.popover->view.get(), frame = impl.popover->placement.Content();
+    if (view == nullptr) return false;
+    Runtime::TransformEvent local = event;
+    local.center = {event.center.x - frame.x, event.center.y - frame.y};
+    view->OnTransform(local, Now());
+    return impl.Frame(), true;
+}
+
 //@own: one that goes is no longer there
 void ViewPresenter::Accessibility(std::vector<Runtime::AccessibilityNode>& tree, std::uint64_t space) {
     Impl& impl = *impl_;

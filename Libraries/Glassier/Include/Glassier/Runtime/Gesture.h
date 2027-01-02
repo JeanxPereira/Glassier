@@ -4,6 +4,7 @@
 #include <Glassier/Runtime/DrawTransform.h>
 #include <Glassier/Runtime/Effects.h>
 #include <Glassier/Runtime/Input.h>
+#include <Glassier/Runtime/Layout.h>
 #include <Glassier/Runtime/Shortcut.h>
 #include <Glassier/Runtime/Transfer.h>
 #include <Glassier/Types.h>
@@ -98,12 +99,39 @@ inline Gesture DragGesture(double minimumDistance = 10.0) {
     return g;
 }
 
+// MagnifyGesture.Value and RotateGesture.Value: how far the two fingers have come since they began.
+struct TransformValue {
+    double time = 0.0;
+    double magnification = 1.0;          // of their distance
+    double rotation = 0.0;               // degrees, clockwise on the screen
+    double velocity = 0.0;               // of the one the gesture is for, a second
+    Point startLocation{};               // the middle between the fingers as they began, in the view
+    UnitPoint startAnchor{};             // the same, in parts of the view
+};
+
+// A gesture of two fingers: MagnifyGesture or RotateGesture.
+struct TransformGesture {
+    enum class Kind : std::uint8_t { Magnify, Rotate };
+    Kind kind = Kind::Magnify;
+    double minimumDelta = 0.01;          // it begins past this change of the scale, or of the angle in degrees
+    std::function<void(const TransformValue&)> changed, ended;
+
+    TransformGesture OnChanged(std::function<void(const TransformValue&)> action) && { return changed = std::move(action), std::move(*this); }
+    TransformGesture OnEnded(std::function<void(const TransformValue&)> action) && { return ended = std::move(action), std::move(*this); }
+};
+
+//@own: MagnifyGesture(minimumScaleDelta:)
+inline TransformGesture MagnifyGesture(double minimumScaleDelta = 0.01) { return {TransformGesture::Kind::Magnify, minimumScaleDelta, {}, {}}; }
+//@own: RotateGesture(minimumAngleDelta:), in degrees
+inline TransformGesture RotateGesture(double minimumAngleDelta = 1.0) { return {TransformGesture::Kind::Rotate, minimumAngleDelta, {}, {}}; }
+
 // gesture(_:), highPriorityGesture(_:) and simultaneousGesture(_:): after those of the views inside, before them, or along with them.
 enum class GesturePriority : std::uint8_t { Default, High, Simultaneous };
 
 // What a modifier has the pointer do over the view.
 struct Responder {
     std::optional<Gesture> gesture;
+    std::optional<TransformGesture> transform;
     GesturePriority priority = GesturePriority::Default;
     std::function<void(bool)> hover;                          // onHover(perform:)
     std::function<void(std::optional<Point>)> hovering;       // onContinuousHover(perform:): none once it has left

@@ -1,6 +1,7 @@
 #pragma once
 
 #include <Glassier/Runtime/AnimatedValue.h>
+#include <Glassier/Runtime/TouchDeceleration.h>
 
 #include <limits>
 #include <optional>
@@ -125,6 +126,9 @@ private:
     double rubberVelocity_ = 0.0;
 };
 
+// Whether a finger's lift with these speeds, in points a second, leaves the content moving.
+bool TouchGoesOn(double across, double down);
+
 // The scroll position of one vertical scroll view: the offset held to the content, the stretch past an end, the snap back.
 class ScrollPhysics {
 public:
@@ -145,12 +149,18 @@ public:
     // The fingers lift (phase Ended): the momentum of the velocity read, or the snap back from a stretch.
     void EndGesture(double now);
     // Just after EndGesture: where it is going, and how fast it was let go; and another place to go to (scrollViewBeganMomentum:withVelocity:targetContentOffset:).
-    double Destination() const { return momentum_ ? momentum_->DestinationOrigin() : Position(); }
-    double LiftVelocity() const { return momentum_ ? liftVelocity_ : 0.0; }
+    double Destination() const { return coast_ ? coast_->Destination() : momentum_ ? momentum_->DestinationOrigin() : Position(); }
+    double LiftVelocity() const { return momentum_ || coast_ ? liftVelocity_ : 0.0; }
     void Retarget(double destination, double now);
+    // A finger on a screen, and how it lets go: an iPhone's (TouchDeceleration.h) in place of the three above. It stretches an end from the first point on.
+    void BeginTouch(double now);
+    void ScrollTouch(double points, double now);
+    // Points a second at the lift. Whether it goes on is decided for both axes together (TouchGoesOn).
+    double TouchSpeed(double now) const { return finger_.At(now); }
+    void EndTouch(bool goesOn, double now);
     // Whether an end gives way to a pull; it does unless told.
     void SetElastic(bool elastic) { elastic_ = elastic; }
-    bool Coasting() const { return momentum_.has_value() || snapping_ || (stretch_ != 0.0 && !gesture_); }
+    bool Coasting() const { return momentum_.has_value() || coast_.has_value() || snapping_ || (stretch_ != 0.0 && !gesture_); }
     // The points a second the points per pixel (1 / scale) of the calculator's tolerance; 1 until set.
     void SetPointsPerPixel(double pointsPerPixel) { pointsPerPixel_ = pointsPerPixel; }
     // The host's clock: runs a momentum, or starts the snap back once input has been quiet (with no gesture) and runs it.
@@ -175,7 +185,7 @@ public:
     // The most the offset can be.
     double MaxOffset() const;
     // Whether the stretch is held or snapping back, so the frames go on.
-    bool Animating() const { return stretch_ != 0.0 || snapping_ || momentum_.has_value() || approach_.has_value(); }
+    bool Animating() const { return stretch_ != 0.0 || snapping_ || momentum_.has_value() || coast_.has_value() || approach_.has_value(); }
     // Whether the fingers are down.
     bool Gesturing() const { return gesture_; }
 
@@ -187,6 +197,7 @@ private:
     };
 
     void StepApproach(double now);
+    void Place(double position);
 
     double viewport_ = 0.0;
     double content_ = 0.0;
@@ -202,6 +213,8 @@ private:
     double pointsPerPixel_ = 1.0;
     ScrollVelocityFilter velocity_;
     std::optional<MomentumCalculator> momentum_;
+    TouchVelocity finger_;
+    std::optional<TouchDeceleration> coast_;   // from momentumStart_ on, as momentum_
     double momentumStart_ = 0.0, advanced_ = 0.0, liftVelocity_ = 0.0;
     bool elastic_ = true;
 };

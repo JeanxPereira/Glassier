@@ -196,6 +196,21 @@ bool HostingView::OnScroll(const Runtime::ScrollEvent& event, double now) {
     return model != nullptr;
 }
 
+//@own: the scroll views and the leaves there
+Runtime::TouchTarget HostingView::Touched(Point point) const {
+    const std::vector<ScrollArea> areas = ScrollAreasOf(list_, origin_);
+    const std::shared_ptr<ScrollModel> across = ScrolledAt(areas, point, 1.0, 0.0), down = ScrolledAt(areas, point, 0.0, 1.0);
+    const auto goes = [](const std::shared_ptr<ScrollModel>& model) { return model && (model->Motion() == Runtime::ScrollMotion::Decelerating || model->Motion() == Runtime::ScrollMotion::Animating); };
+    const Runtime::InputRouter::TouchedAt at = router_.Touched(point);
+    return {across != nullptr || at.pans, down != nullptr, goes(across) || goes(down), at.keeps, at.transforms, at.menu};
+}
+
+//@own: to the router, at the host's time
+bool HostingView::OnTransform(const Runtime::TransformEvent& event, double now) {
+    now_ = std::max(now_, now), router_.SetTime(now_);
+    return router_.Transform(event);
+}
+
 //@own: the layers made on first use
 bool HostingView::PrepareLayers(Render::Context& context, const std::filesystem::path& font, const std::filesystem::path& symbols, std::string* error) {
     if (leaves_) return true;

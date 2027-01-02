@@ -10,6 +10,8 @@ namespace {
 // The input of one description of a slider, over its node's tracker.
 class Input final : public Runtime::InputHandler {
 public:
+    //@own: UIKit has it as a UIControl that is dragged
+    bool KeepsTouch() const override { return true; }
     //@own: a slider's input at the value it was described with
     Input(const SliderControlView& view, Size knob, bool enabled) : view_(view), tracker_(*view.tracker), knob_(knob), enabled_(enabled) {}
 
