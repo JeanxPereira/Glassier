@@ -43,7 +43,7 @@ Runtime::Element Whole(const Presentation& what) {
 }
 
 //@own: a panel over the window, which ends what is under it
-bool IsModal(const PresentationAt& at) { return at.what->kind == PresentationKind::Sheet || at.what->kind == PresentationKind::Alert; }
+bool IsModal(const PresentationAt& at) { return at.what->kind == PresentationKind::Sheet || at.what->kind == PresentationKind::Cover || at.what->kind == PresentationKind::Alert; }
 
 //@own: what is presented is written as its view is
 bool RightToLeft(const Presentation& what) { return what.environment.Get<Runtime::LayoutDirectionKey>() == Runtime::LayoutDirection::RightToLeft; }

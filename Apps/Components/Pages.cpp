@@ -387,6 +387,42 @@ struct TabBarPage {
     }
 };
 
+// What an iPhone's screen presents: sheets that follow a finger from one height to another, a cover, an alert and a menu of actions.
+struct SheetsPage {
+    State<bool> heights = false, tall = false, second = false, map = false, cover = false, alert = false, menu = false;
+    State<PresentationDetent> detent = PresentationDetent::Medium();
+    static Element Row(std::string title, std::function<void()> action) {
+        return PushButton(std::move(title), std::move(action)).ControlSize(ControlSize::Large);
+    }
+    static Element Songs(std::string title, std::vector<Element> first = {}) {
+        std::vector<Element> rows = std::move(first);
+        for (int i = 0; i < 24; ++i) rows.push_back(Text(std::format("Song {}", i + 1)).Padding(Runtime::EdgeInsets{11.0, 0.0, 11.0, 0.0}).Id(std::to_string(i)));
+        return VStack({.alignment = Center, .spacing = 0.0}, {Text(std::move(title)).Font(Font::Headline()).Padding(Runtime::EdgeInsets{24.0, 0.0, 12.0, 0.0}),
+                       Element(ScrollContainer{{}, VStack({.alignment = Leading, .spacing = 0.0}, std::move(rows)).Padding(Runtime::EdgeInsets{0.0, 20.0, 16.0, 20.0}).Frame({.maxWidth = std::numeric_limits<double>::infinity(), .alignment = Runtime::Alignment::Leading()})})});
+    }
+    Element body() {
+        const auto open = [](State<bool> which) { return [which]() mutable { which = true; }; };
+        std::vector<Element> rows;
+        rows.push_back(Row("Sheet with Two Heights", open(heights)).Id("heights"));
+        rows.push_back(Row("Tall Sheet", open(tall)).Id("tall"));
+        rows.push_back(Row("Sheet over a Live Page", open(map)).Id("map"));
+        rows.push_back(Row("Full Screen Cover", open(cover)).Id("cover"));
+        rows.push_back(Row("Alert", open(alert)).Id("alert"));
+        rows.push_back(Row("Actions", open(menu)).Id("menu")
+                           .ConfirmationDialog("Delete this album?", menu, {{"Remove from Library", [] {}, AlertButtonRole::Destructive}, {"Remove Download", [] {}}, {"Cancel", [] {}, AlertButtonRole::Cancel}}));
+        auto root = VStack({.alignment = Center, .spacing = 12.0}, std::move(rows)).Padding(24.0).Frame({.maxWidth = std::numeric_limits<double>::infinity(), .maxHeight = std::numeric_limits<double>::infinity()})
+                        .Sheet(heights, Songs("Playing Next").PresentationDetents({PresentationDetent::Medium(), PresentationDetent::Large()}, detent))
+                        .Sheet(tall, Songs("Album", {Row("Another Sheet", open(second)).Id("another")}).Sheet(second, Songs("On Top")))
+                        .Sheet(map, Songs("Nearby").PresentationDetents({PresentationDetent::Height(80.0), PresentationDetent::Medium(), PresentationDetent::Large()}).PresentationBackgroundInteraction(PresentationDetent::Medium()).InteractiveDismissDisabled())
+                        .FullScreenCover(cover, VStack(Center, 16, Text("The Whole Screen").Font(Font::Title()), Row("Done", [cover = cover]() mutable { cover = false; }).Frame({.width = 160.0})))
+                        .Alert("Remove this song?", alert, {{"Cancel", [] {}, AlertButtonRole::Cancel}, {"Remove", [] {}, AlertButtonRole::Destructive}}, "It stays in your other playlists.");
+        const bool dark = Runtime::Env<AppearanceKey>() == Appearance::Dark;
+        auto screen = Element(PhoneScreen{.content = std::move(root).Background(Shape(ShapeKind::Rectangle, dark ? Color{0.0f, 0.0f, 0.0f, 1.0f} : Color{1.0f, 1.0f, 1.0f, 1.0f})), .safeArea = {24.0, 0.0, 20.0, 0.0}, .cornerRadius = 46.0})
+                          .Frame({.width = 393.0, .height = 520.0});
+        return Page(std::move(screen).ClipShape(ButtonBorderShape::RoundedRectangle(46.0)).Padding(1.0).Background(Shape(ShapeKind::RoundedRectangle, Color{0.5f, 0.5f, 0.5f, 0.35f}, 47.0)));
+    }
+};
+
 // An iPhone's screen of a stack of pages: the large title goes up with the page, and a finger to the right goes back.
 struct NavigationPage {
     struct Album {
@@ -794,6 +830,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
             {page("Controls", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
              page("Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
              page("Navigation Bar", "inset.filled.topthird.rectangle"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(NavigationPage{}); }),
+             page("Sheets", "inset.filled.bottomhalf.rectangle"_symbol, colour(52, 199, 89), colour(48, 209, 88), [] { return Runtime::Element(SheetsPage{}); }),
              page("Tab Bar", "dock.rectangle"_symbol, colour(0, 199, 190), colour(0, 210, 200), [] { return Runtime::Element(TabBarPage{}); })});
     return all;
 }

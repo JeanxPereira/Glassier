@@ -1,5 +1,7 @@
 #include <Glassier/Components/Presentation.h>
 
+#include "Components/Phone/PhoneStage.h"
+
 #include <utility>
 
 namespace Glassier::Components {
@@ -11,6 +13,7 @@ struct Presents {
     Presentation what;
     //@own: the leaf, as large as what it is behind
     Runtime::Element body() const {
+        if (Runtime::Env<PhoneStageKey>() && what.kind != PresentationKind::Suggestions) return PhonePresents(what);
         Presentation presentation = what;
         presentation.environment = Runtime::Detail::CurrentEnvironment();
         Runtime::LeafOptions leaf;
@@ -31,11 +34,29 @@ Runtime::Element Bound(Runtime::Element view, Presentation presentation) {
 Runtime::Element Asking(Runtime::Element view, std::string title, Runtime::Binding<bool> shown, std::vector<AlertButton> buttons, std::string message, bool dialog) {
     Presentation presentation(PresentationKind::Alert, std::move(shown));
     presentation.alert.message = std::move(title), presentation.alert.informative = std::move(message);
+    presentation.actions = buttons, presentation.dialog = dialog;
     presentation.alert.buttons = AlertButtonsOf(std::move(buttons), dialog);
     return Bound(std::move(view), std::move(presentation));
 }
 
+//@own: a modifier of a sheet's content, which goes up to the sheet
+Runtime::Element Asks(Runtime::Element view, std::function<void(SheetOptions&)> change) { return std::move(view).TransformPreference<SheetOptionsKey>(std::move(change)); }
+
 } // namespace
+
+//@own: of two contents the first that says it
+void SheetOptionsKey::Reduce(SheetOptions& value, const SheetOptions& next) {
+    if (!value.detents) value.detents = next.detents, value.selected = next.selected, value.selection = next.selection;
+    if (!value.grabber) value.grabber = next.grabber;
+    if (!value.dismissDisabled) value.dismissDisabled = next.dismissDisabled;
+    if (!value.interactiveThrough) value.interactiveThrough = next.interactiveThrough;
+    if (!value.cornerRadius) value.cornerRadius = next.cornerRadius;
+}
+
+//@own: the binding is another at each description, and its value is what counts
+bool SheetOptions::operator==(const SheetOptions& other) const {
+    return detents == other.detents && selected == other.selected && grabber == other.grabber && dismissDisabled == other.dismissDisabled && interactiveThrough == other.interactiveThrough && cornerRadius == other.cornerRadius;
+}
 
 //@own: see the header
 Runtime::Element Presenting(Runtime::Element view, Presentation presentation) { return std::move(view).Background(Presents{std::move(presentation)}); }
@@ -66,6 +87,45 @@ Element Element::Sheet(Binding<bool> shown, Element content, std::function<void(
     Components::Presentation presentation(Components::PresentationKind::Sheet, std::move(shown));
     presentation.content = std::move(content), presentation.dismissed = std::move(dismissed);
     return Components::Bound(std::move(*this), std::move(presentation));
+}
+
+//@re D SwiftUI View.fullScreenCover(isPresented:onDismiss:content:)
+Element Element::FullScreenCover(Binding<bool> shown, Element content, std::function<void()> dismissed) && {
+    Components::Presentation presentation(Components::PresentationKind::Cover, std::move(shown));
+    presentation.content = std::move(content), presentation.dismissed = std::move(dismissed);
+    return Components::Bound(std::move(*this), std::move(presentation));
+}
+
+//@re D SwiftUI View.presentationDetents(_:)
+Element Element::PresentationDetents(std::vector<Components::PresentationDetent> detents) && {
+    return Components::Asks(std::move(*this), [detents = std::move(detents)](Components::SheetOptions& options) { options.detents = detents, options.selected.reset(), options.selection = nullptr; });
+}
+
+//@re D SwiftUI View.presentationDetents(_:selection:)
+Element Element::PresentationDetents(std::vector<Components::PresentationDetent> detents, Binding<Components::PresentationDetent> selection) && {
+    return Components::Asks(std::move(*this), [detents = std::move(detents), now = selection.Get(), selected = std::make_shared<const Binding<Components::PresentationDetent>>(std::move(selection))](Components::SheetOptions& options) {
+        options.detents = detents, options.selected = now, options.selection = selected;
+    });
+}
+
+//@re D SwiftUI View.presentationDragIndicator(_:)
+Element Element::PresentationDragIndicator(bool visible) && {
+    return Components::Asks(std::move(*this), [visible](Components::SheetOptions& options) { options.grabber = visible; });
+}
+
+//@re D SwiftUI View.interactiveDismissDisabled(_:)
+Element Element::InteractiveDismissDisabled(bool disabled) && {
+    return Components::Asks(std::move(*this), [disabled](Components::SheetOptions& options) { options.dismissDisabled = disabled; });
+}
+
+//@re D SwiftUI View.presentationBackgroundInteraction(_:)
+Element Element::PresentationBackgroundInteraction(Components::PresentationDetent upThrough) && {
+    return Components::Asks(std::move(*this), [upThrough](Components::SheetOptions& options) { options.interactiveThrough = upThrough; });
+}
+
+//@re D SwiftUI View.presentationCornerRadius(_:)
+Element Element::PresentationCornerRadius(double radius) && {
+    return Components::Asks(std::move(*this), [radius](Components::SheetOptions& options) { options.cornerRadius = radius; });
 }
 
 //@re D SwiftUI View.alert(_:isPresented:actions:message:)

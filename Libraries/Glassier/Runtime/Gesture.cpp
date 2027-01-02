@@ -426,11 +426,12 @@ bool InputRouter::Takes(Point point) const {
 // A drag of the content's own keeps its finger: here one around the press that is no row's and no drag out of the window.
 //@re D UIKitCore -[UIScrollView touchesShouldCancelInContentView:]
 InputRouter::TouchedAt InputRouter::Touched(Point point) const {
-    const auto drags = [](const ResponderLink& l) { return HasGesture(l) && l.responder->gesture->kind == Gesture::Kind::Drag && !l.responder->gesture->row && !l.responder->gesture->lift; };
+    const auto drags = [](const ResponderLink& l) { return HasGesture(l) && l.responder->gesture->kind == Gesture::Kind::Drag && !l.responder->gesture->row && !l.responder->gesture->lift && !l.responder->gesture->pointerOnly; };
     TouchedAt found;
     if (const Spot* spot = PressedSpot(point)) found.keeps = (ControlHit(*spot, point) && spot->handler->KeepsTouch()) || FirstOf(spot->responders.get(), drags) != nullptr;
     found.menu = SpotAt(point, [](const Spot& s) { return FirstOf(s.responders.get(), [](const ResponderLink& l) { return l.enabled && l.responder->secondary; }) != nullptr; }) != nullptr;
     found.pans = SpotAt(point, [](const Spot& s) { return s.handler && s.handler->TakesPan(); }) != nullptr;
+    found.pansDown = SpotAt(point, [](const Spot& s) { return s.handler && s.handler->PansDown(); }) != nullptr;
     found.transforms = SpotAt(point, [](const Spot& s) { return FirstOf(s.responders.get(), HasTransform) != nullptr; }) != nullptr;
     return found;
 }

@@ -1,0 +1,27 @@
+---
+topics:
+  - title: What it shows
+    symbols: [.Sheet, .FullScreenCover, .Alert, .ConfirmationDialog]
+  - title: The heights of a sheet
+    symbols: [PresentationDetent, .PresentationDetents]
+---
+
+## Overview
+
+Put the whole of your interface in a `PhoneScreen` to have an iPhone's. The controls in it take the iPhone's form, and what the views present with `Sheet`, `Alert` and `ConfirmationDialog` is shown on the screen itself and follows a finger:
+
+```cpp picture="PhoneScreen" size="393x480" alt="An iPhone's screen. A glass sheet with a grabber covers its lower half, with the words Playing Next, and what is behind it is darker."
+struct Player {
+    State<bool> queue = true;
+
+    Element body() {
+        auto page = VStack(Center, 12, Text("Harbour").Font(Font::LargeTitle()), PushButton("Queue", [*this] { queue = true; }))
+                        .Padding(40)
+                        .Frame(393, 480, Alignment::Top());
+        return PhoneScreen{.content = std::move(page).Sheet(queue, Text("Playing Next").Font(Font::Headline()).PresentationDetents({PresentationDetent::Medium(), PresentationDetent::Large()})),
+                           .safeArea = {24, 0, 20, 0}};
+    }
+};
+```
+
+A popover is a sheet here, and a confirmation dialog is a menu over the view that asks. `safeArea` is what the status bar and the home indicator take, and `cornerRadius` the radius of the screen's own corners, which a tall sheet goes along.

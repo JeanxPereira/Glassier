@@ -15,6 +15,8 @@ class Path {
 public:
     static Path Rectangle(const Rect& rect);
     static Path RoundedRectangle(const Rect& rect, double cornerRadius, bool continuous = true);
+    // The same with a radius for each corner.
+    static Path RoundedRectangle(const Rect& rect, const Material::CornerRadii& radii);
     static Path Capsule(const Rect& rect);
     static Path Ellipse(const Rect& rect);
 

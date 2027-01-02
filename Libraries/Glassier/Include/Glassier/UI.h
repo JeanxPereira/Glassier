@@ -35,6 +35,7 @@
 #include <Glassier/Components/ColumnBrowser.h>
 #include <Glassier/Components/PlainButton.h>
 #include <Glassier/Components/PopUpButton.h>
+#include <Glassier/Components/PhoneScreen.h>
 #include <Glassier/Components/Presentation.h>
 #include <Glassier/Components/Printing.h>
 #include <Glassier/Components/Primitives.h>
@@ -340,6 +341,8 @@ using Components::TabBarMinimizeBehavior;
 using Components::PageControl;
 using Components::PageControlBackground;
 using Components::PagedTabView;
+using Components::PhoneScreen;
+using Components::PresentationDetent;
 using Components::PageIndexDisplay;
 using Components::Text;
 using Components::DynamicTypeSize;

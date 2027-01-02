@@ -146,6 +146,12 @@ groups:
     symbols:
       Popover: Shows a view in a popover that points at this one.
       Sheet: Shows a view over the window, which waits for it.
+      FullScreenCover: Shows a view over the whole of an iPhone’s screen.
+      PresentationDetents: Sets the heights an iPhone’s sheet rests at.
+      PresentationDragIndicator: Shows or hides the grabber of an iPhone’s sheet.
+      PresentationBackgroundInteraction: Leaves what is behind an iPhone’s sheet live.
+      PresentationCornerRadius: Sets the corners of an iPhone’s sheet.
+      InteractiveDismissDisabled: Keeps a finger from taking an iPhone’s sheet away.
       Alert: Shows a message with buttons over the window.
       Inspector: Shows a column of details on the trailing side of a view.
       NavigationTitle: Sets the title of the window while a page shows.

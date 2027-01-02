@@ -73,6 +73,7 @@ struct ScrollEvent {
     KeyModifiers modifiers = {};
     double linesX = 0.0, pointsX = 0.0;   // the same across (positive: the content moves right)
     bool touch = false;                   // a finger's on the screen: the content goes on as an iPhone's does (TouchDeceleration.h)
+    bool scrolls = false;                 // of a pan told to InputHandler::OnPan: something under it scrolls that way
 };
 
 // Two fingers: the middle between them, and how far they have come since they began.
@@ -158,6 +159,8 @@ public:
     virtual bool OnPan(const ScrollEvent& event, double now);
     // Whether it may take one, for a finger that has not moved yet.
     virtual bool TakesPan() const { return false; }
+    // Whether fingers going up and down are offered to it too, at each of their moves until it takes them; no to one of the rest gives them to what scrolls.
+    virtual bool PansDown() const { return false; }
     // Whether a finger that presses it is its until it lifts, though it goes along a scroll view: what UIKit has as a UIControl that is dragged.
     virtual bool KeepsTouch() const { return false; }
     // The caret of a text being edited, in the leaf's coordinates: an input method's window goes there.
@@ -181,7 +184,7 @@ public:
     // What there is for a finger at a point of the body, but for what scrolls there: whether the press keeps it, whether the leaf there takes a
     // pan across, and whether a view has a gesture for two.
     struct TouchedAt {
-        bool keeps = false, pans = false, transforms = false, menu = false;   // and whether it has something for the other button
+        bool keeps = false, pans = false, pansDown = false, transforms = false, menu = false;   // and whether it has something for the other button
     };
     TouchedAt Touched(Point point) const;
     // The views' own shortcuts (Element::KeyboardShortcut), whoever has the focus: true when the first enabled one with these keys was done.

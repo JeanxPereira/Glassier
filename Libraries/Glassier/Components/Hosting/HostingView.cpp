@@ -123,29 +123,42 @@ ScrollModel::Targets HostingView::ScrollTargets() const {
 //@own: the wheel to an open combo box list
 bool HostingView::OnScroll(Point point, double lines) { return ComboListScroll(list_, origin_, body_, point, lines, now_); }
 
-// A pan's first move says which way it goes: across, the leaf on top that takes it has it to its end, and what scrolled since its beginning is
-// told that it was not for it. None for a pan that is left to what scrolls.
+// A pan's first move says which way it goes: the leaf on top that takes that way has it to its end, and what scrolled since its beginning is told
+// that it was not for it. None for a pan that is left to what scrolls. A leaf that takes one up and down (PansDown) is asked again at each of its
+// moves, for what scrolls may have come to an end, and gives it back to what scrolls where it answers no to one.
 //@own: see above
 std::optional<bool> HostingView::PanLeaf(const Runtime::ScrollEvent& event, double now) {
     using Phase = Runtime::ScrollPhase;
     if (event.phase == Phase::None) return std::nullopt;
-    if (event.phase == Phase::Began) panLeaf_.reset(), panFrom_ = event.position;
+    if (event.phase == Phase::Began) panLeaf_.reset(), panFrom_ = event.position, panDown_.reset();
+    const auto scrolls = [&] { return ScrolledAt(ScrollAreasOf(list_, origin_), event.position, 0.0, event.points != 0.0 ? event.points : 1.0) != nullptr; };
     if (panLeaf_) {
+        Runtime::ScrollEvent told = event;
+        told.scrolls = panDown_.value_or(false) && scrolls();
         const auto leaf = std::ranges::find_if(list_, [&](const Runtime::DrawItem& item) { return item.node == *panLeaf_ && item.input; });
-        if (leaf != list_.end()) leaf->input->OnPan(event, now);
-        if (event.phase != Phase::Changed) panLeaf_.reset();
-        return true;
+        const bool kept = leaf == list_.end() || leaf->input->OnPan(told, now) || !leaf->input->PansDown();
+        if (event.phase != Phase::Changed) panLeaf_.reset(), panDown_.reset();
+        if (kept || event.phase != Phase::Changed) return true;
+        panLeaf_.reset();
+        Runtime::ScrollEvent begins = event;
+        begins.phase = Phase::Began, begins.points = begins.pointsX = 0.0;
+        if (const std::shared_ptr<ScrollModel> model = ScrolledAt(ScrollAreasOf(list_, origin_), event.position, 0.0, event.points)) panned_ = model, model->OnScroll(begins, now);
+        return std::nullopt;
     }
-    if (!panFrom_ || (event.pointsX == 0.0 && event.points == 0.0)) return std::nullopt;
-    const Point from = *std::exchange(panFrom_, std::nullopt);
-    if (std::abs(event.pointsX) <= std::abs(event.points) || event.phase == Phase::Ended || event.phase == Phase::Cancelled) return std::nullopt;
+    if (event.pointsX == 0.0 && event.points == 0.0) return std::nullopt;
+    const bool first = panFrom_.has_value();
+    const Point from = first ? *std::exchange(panFrom_, std::nullopt) : event.position;
+    if (event.phase == Phase::Ended || event.phase == Phase::Cancelled) return std::nullopt;
+    if (first) panDown_ = std::abs(event.pointsX) <= std::abs(event.points);
+    const bool down = panDown_.value_or(false);
+    if (!first && (!down || event.points == 0.0)) return std::nullopt;
     const Point at{from.x - origin_.x, from.y - origin_.y};
     const auto holds = [&](const Rect& r) { return at.x >= r.x && at.y >= r.y && at.x < r.x + r.width && at.y < r.y + r.height; };
     Runtime::ScrollEvent begins = event;
-    begins.phase = Phase::Began;
+    begins.phase = Phase::Began, begins.scrolls = down && scrolls();
     for (std::size_t i = list_.size(); i-- > 0;) {
         const Runtime::DrawItem& item = list_[i];
-        if (!item.input || !holds(item.frame) || (item.viewport && !holds(*item.viewport)) || !item.input->OnPan(begins, now)) continue;
+        if (!item.input || (down && !item.input->PansDown()) || !holds(item.frame) || (item.viewport && !holds(*item.viewport)) || !item.input->OnPan(begins, now)) continue;
         panLeaf_ = item.node;
         if (const std::shared_ptr<ScrollModel> model = panned_.lock()) {
             begins.phase = Phase::Cancelled, begins.points = begins.pointsX = 0.0;
@@ -202,7 +215,7 @@ Runtime::TouchTarget HostingView::Touched(Point point) const {
     const std::shared_ptr<ScrollModel> across = ScrolledAt(areas, point, 1.0, 0.0), down = ScrolledAt(areas, point, 0.0, 1.0);
     const auto goes = [](const std::shared_ptr<ScrollModel>& model) { return model && (model->Motion() == Runtime::ScrollMotion::Decelerating || model->Motion() == Runtime::ScrollMotion::Animating); };
     const Runtime::InputRouter::TouchedAt at = router_.Touched(point);
-    return {across != nullptr || at.pans, down != nullptr, goes(across) || goes(down), at.keeps, at.transforms, at.menu};
+    return {across != nullptr || at.pans, down != nullptr || at.pansDown, goes(across) || goes(down), at.keeps, at.transforms, at.menu};
 }
 
 //@own: to the router, at the host's time

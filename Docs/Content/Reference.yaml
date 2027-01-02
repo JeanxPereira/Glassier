@@ -228,6 +228,8 @@
     Tab: A page of a tab view, with its name, its symbol and a count.
     TabViewOptions: When an iPhone's bar of tabs becomes small, and what is over it.
     TabBarMinimizeBehavior: The way of a scroll that makes the bar of tabs small.
+    PhoneScreen: A view as an iPhone's screen, which shows what its views present.
+    PresentationDetent: A height an iPhone's sheet rests at.
     PagedTabView: Shows one page at a time; a scroll across brings the next.
     PageIndexDisplay: Whether the dots of a paged tab view show.
     PageControl: A dot for each page, and which of them is shown.

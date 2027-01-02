@@ -1,0 +1,15 @@
+---
+topics:
+  - title: Where it goes
+    symbols: [.PresentationDetents, .PresentationBackgroundInteraction]
+---
+
+## Overview
+
+`Medium()` is a little over half of the screen and `Large()` all of it but the status bar. `Fraction(_)` is a part of the large one, and `Height(_)` is in points:
+
+```cpp
+Text("Nearby").PresentationDetents({PresentationDetent::Height(80), PresentationDetent::Medium(), PresentationDetent::Large()})
+```
+
+A sheet comes up at its lowest height. At the largest it is solid; at the others it is glass, with a little room around it.

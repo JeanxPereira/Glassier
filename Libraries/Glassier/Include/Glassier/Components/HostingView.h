@@ -160,6 +160,7 @@ private:
     std::optional<Point> panBegan_;
     std::optional<std::uint64_t> panLeaf_;   // the leaf that took the pan
     std::optional<Point> panFrom_;           // where a pan began that has not moved yet
+    std::optional<bool> panDown_;            // it went up or down first
     std::optional<bool> PanLeaf(const Runtime::ScrollEvent& event, double now);
     SymbolReplaces replaces_;
     std::optional<double> replaced_;   // when they were last taken on

@@ -1,0 +1,21 @@
+---
+context: |
+  State<bool> shown = false;
+  State<PresentationDetent> detent = PresentationDetent::Medium();
+topics:
+  - title: The heights
+    symbols: [PresentationDetent]
+  - title: The sheet
+    symbols: [.Sheet, .PresentationDragIndicator, .InteractiveDismissDisabled]
+---
+
+## Overview
+
+Put it on what the sheet shows. A finger takes the sheet from one height to the next, and what scrolls in it scrolls once it is at the largest:
+
+```cpp
+PushButton("Queue", [*this] { shown = true; })
+    .Sheet(shown, Text("Playing Next").PresentationDetents({PresentationDetent::Medium(), PresentationDetent::Large()}, detent))
+```
+
+The state at the end has the height the sheet is at; set it to move the sheet. A sheet in a Mac's window has the size of what it shows.

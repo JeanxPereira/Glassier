@@ -61,6 +61,7 @@ struct Gesture {
     // the row keeps its own.
     bool row = false;
     double rowAcross = 5.0;   // an item's of a grid is 3, and it leaves past them as up or down
+    bool pointerOnly = false;   // a mouse's: what a finger does there is a pan's, which InputHandler::OnPan is told
 
     // onChanged(_:) and onEnded(_:).
     Gesture OnChanged(std::function<void(const DragValue&)> action) && { return changed = std::move(action), std::move(*this); }

@@ -62,6 +62,7 @@ struct ButtonStyle;
 struct Glass;
 struct ButtonBorderShape;
 struct AlertButton;
+struct PresentationDetent;
 struct SearchSuggestion;
 enum class SearchScopeActivation : std::uint8_t;
 struct WindowTab;
@@ -831,6 +832,17 @@ public:
     // sheet(isPresented:onDismiss:content:): the window is the sheet's until the binding is false; the content closes it with its own binding or
     // with DismissKey, and so does Escape.
     Element Sheet(Binding<bool> shown, Element content, std::function<void()> dismissed = {}) &&;
+    // fullScreenCover(isPresented:onDismiss:content:): over the whole of an iPhone's screen; a Mac's window shows a sheet.
+    Element FullScreenCover(Binding<bool> shown, Element content, std::function<void()> dismissed = {}) &&;
+    // Of a sheet's content, for an iPhone's sheet: the heights it rests at, which a finger takes it from one to the other of, and the one it is at; the
+    // grabber at its top; whether a finger cannot take it away; the height up to which what is behind it is neither dimmed nor out of reach; and the
+    // radius of its corners.
+    Element PresentationDetents(std::vector<Components::PresentationDetent> detents) &&;
+    Element PresentationDetents(std::vector<Components::PresentationDetent> detents, Binding<Components::PresentationDetent> selection) &&;
+    Element PresentationDragIndicator(bool visible) &&;
+    Element InteractiveDismissDisabled(bool disabled = true) &&;
+    Element PresentationBackgroundInteraction(Components::PresentationDetent upThrough) &&;
+    Element PresentationCornerRadius(double radius) &&;
     // The buttons at the foot of a sheet, for the sheet's content (Components/SheetToolbar.h).
     Element SheetToolbar(Components::SheetToolbarItems items) &&;
     // inspector(isPresented:content:) with inspectorColumnWidth(_:): a column on the view's trailing side while the binding is true, on its own

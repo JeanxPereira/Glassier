@@ -46,6 +46,15 @@ Path Path::RoundedRectangle(const Rect& r, double cornerRadius, bool continuous)
     return path;
 }
 
+//@own: continuous corners; a plain shape where the four are one
+Path Path::RoundedRectangle(const Rect& r, const Material::CornerRadii& radii) {
+    if (radii.topLeft == radii.topRight && radii.topLeft == radii.bottomLeft && radii.topLeft == radii.bottomRight) return RoundedRectangle(r, radii.topLeft);
+    Path path;
+    path.segments_ = Material::ContinuousRoundedRect(r, radii);
+    path.start_ = path.at_ = path.segments_.front().p[0];
+    return path;
+}
+
 //@own: the corners half the lesser side, circular
 Path Path::Capsule(const Rect& r) { return RoundedRectangle(r, std::min(r.width, r.height) * 0.5, false); }
 

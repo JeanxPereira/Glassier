@@ -28,6 +28,8 @@ Color PhoneSystemColor(PhoneColor color, Appearance appearance) {
     case PhoneColor::SecondarySystemFill: return {0.47058823529411764f, 0.47058823529411764f, 0.5019607843137255f, dark ? 0.32f : 0.16f};
     case PhoneColor::TertiarySystemFill: return {0.4627450980392157f, 0.4627450980392157f, 0.5019607843137255f, dark ? 0.24f : 0.12f};
     case PhoneColor::ControlForeground: break;
+    case PhoneColor::SystemBackground: return dark ? Color{0.0f, 0.0f, 0.0f, 1.0f} : Color{1.0f, 1.0f, 1.0f, 1.0f};
+    case PhoneColor::ElevatedBackground: return dark ? Color{0.10980392156862745f, 0.10980392156862745f, 0.11764705882352941f, 1.0f} : Color{1.0f, 1.0f, 1.0f, 1.0f};
     }
     return dark ? Color{0.9215686274509803f, 0.9215686274509803f, 0.9607843137254902f, 0.3f} : Color{1.0f, 1.0f, 1.0f, 1.0f};
 }

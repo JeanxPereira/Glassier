@@ -1,0 +1,15 @@
+---
+topics:
+  - title: The heights
+    symbols: [PresentationDetent, .PresentationDetents]
+---
+
+## Overview
+
+Up to the height you name, what is behind the sheet is not dimmed and can be used, as a map under its list of places:
+
+```cpp
+Text("Nearby")
+    .PresentationDetents({PresentationDetent::Height(80), PresentationDetent::Medium(), PresentationDetent::Large()})
+    .PresentationBackgroundInteraction(PresentationDetent::Medium())
+```

@@ -1,0 +1,17 @@
+---
+context: |
+  State<bool> changed = false;
+topics:
+  - title: The sheet
+    symbols: [.Sheet, .PresentationDetents]
+---
+
+## Overview
+
+A sheet with something unsaved should not be lost to a finger. While the value is `true` it comes back when it is let go, and a press behind it does nothing:
+
+```cpp
+Text("New Playlist").InteractiveDismissDisabled(*changed)
+```
+
+Close it from your own button, with the sheet's binding.

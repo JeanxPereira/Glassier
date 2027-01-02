@@ -1,0 +1,18 @@
+---
+context: |
+  State<bool> playing = false;
+topics:
+  - title: Other ways to present
+    symbols: [.Sheet, PhoneScreen]
+---
+
+## Overview
+
+In a `PhoneScreen` the view comes up over the whole screen. No finger takes it away: give it a way to be closed.
+
+```cpp
+PushButton("Play", [*this] { playing = true; })
+    .FullScreenCover(playing, PushButton("Done", [*this] { playing = false; }))
+```
+
+In a Mac's window it is a sheet.

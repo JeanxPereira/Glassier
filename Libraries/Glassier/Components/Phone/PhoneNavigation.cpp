@@ -1,6 +1,9 @@
 // Addresses are UIKitCore's.
 #include "PhoneNavigation.h"
 
+#include "PhoneControl.h"
+#include "PhoneStage.h"
+
 #include <Glassier/Components/ButtonBorderShape.h>
 #include <Glassier/Components/Canvas.h>
 #include <Glassier/Components/Font.h>
@@ -33,9 +36,6 @@ constexpr double kButtonLeast = 36.0, kButtonPadding = 4.0, kGap = 8.0;
 // _UIParallaxDimmingView's black, and the part of the width the page below travels (184f1f5e0).
 constexpr double kDimmed = 0.1, kParallax = 0.3;
 constexpr double kHiddenDown = 15.0, kHiddenBlur = 4.0;
-
-//@own: systemBackgroundColor, as UIKit documents it
-Color Ground(Appearance appearance) { return appearance == Appearance::Dark ? Color{0.0f, 0.0f, 0.0f, 1.0f} : Color{1.0f, 1.0f, 1.0f, 1.0f}; }
 
 // The buttons at the two ends and the title in the middle of the bar, or of what they leave where it would meet them.
 class BarRow final : public Runtime::LayoutSpec {
@@ -146,7 +146,7 @@ struct PhonePage {
             mode = now;
             if (stack->modes[name] != now) stack->modes[name] = now, tick = *tick + 1;
         };
-        const Color ground = Ground(Env<AppearanceKey>());
+        const Color ground = PhoneSystemColor(Env<PhoneElevatedKey>() ? PhoneColor::ElevatedBackground : PhoneColor::SystemBackground, Env<AppearanceKey>());
         return Element(page).Environment<NearestScrollKey>(std::move(nearest)).Environment<ScrollSettingsKey>(std::move(settings))
             .OnPreferenceChange<TitleKey>([title = title](const std::string& now) { title = now; })
             .OnPreferenceChange<BarItemsKey>([items = items](const BarItemsKey::Value& now) { items = now; })

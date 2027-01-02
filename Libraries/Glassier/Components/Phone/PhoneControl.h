@@ -49,7 +49,7 @@ struct PhoneDrawing {
 // The phone controls of a list; whether one of them moves.
 bool AppendPhoneControls(Runtime::DrawSpan list, Point origin, double scale, std::optional<double> time, std::vector<ControlOverlay>& parts, std::vector<ControlGlass>& glasses);
 
-enum class PhoneColor : std::uint8_t { SecondarySystemFill, TertiarySystemFill, ControlForeground };
+enum class PhoneColor : std::uint8_t { SecondarySystemFill, TertiarySystemFill, ControlForeground, SystemBackground, ElevatedBackground };
 Color PhoneSystemColor(PhoneColor color, Appearance appearance);
 
 // UIKit's rubber band: a place past the ends is brought back to `range` from them at the most.
