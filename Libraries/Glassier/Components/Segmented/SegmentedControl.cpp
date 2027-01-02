@@ -1,9 +1,11 @@
 #include <Glassier/Components/SegmentedControl.h>
 
 #include "Components/Control/Baseline.h"
+#include "Components/Phone/PhoneControl.h"
 
 #include <Glassier/Components/ButtonBorderShape.h>
 #include <Glassier/Components/HierarchicalColors.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Runtime/AnimatedValue.h>
 
 #include <algorithm>
@@ -143,6 +145,8 @@ int SegmentAt(const std::vector<double>& widths, double x) {
 // Picker asks for is not read).
 //@re D DesignLibrary DesignLibrary.MacSegmentedControlItem.body_getter
 Runtime::Element SegmentedControlView::body() {
+    // A tab view's header stays the Mac's: it is told where each segment is.
+    if (!widthsOut && Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) return PhoneSegmented(titles, selected, action);
     auto drawing = std::make_shared<SegmentedDrawing>();
     drawing->titles = titles, drawing->selected = selected, drawing->pressed = *pressed;
     drawing->enabled = Runtime::Env<IsEnabledKey>();

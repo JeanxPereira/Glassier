@@ -1,8 +1,10 @@
 #include <Glassier/Components/Button.h>
 
 #include "Components/Control/Baseline.h"
+#include "Components/Phone/PhoneControl.h"
 
 #include <Glassier/Components/HierarchicalColors.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/PlainButton.h>
 #include <Glassier/Components/SymbolReplace.h>
 
@@ -33,8 +35,8 @@ struct FlexibleFit {
 // and the leading inset for a proposal; the vertical insets are 0, the edge set holding no vertical edge.
 //@re D DesignLibrary sub_195F84E94
 FlexibleFit FlexiblePadding(const GlassButtonDrawing& drawing, const Runtime::ProposedSize& proposal, std::vector<std::string>* seams) {
-    const double ideal = GlassButtonIdealLength(drawing.sizeClass, drawing.shape);
-    const double minimum = GlassButtonMinLength(drawing.sizeClass, drawing.shape);
+    const double ideal = drawing.IdealLength();
+    const double minimum = drawing.MinLength();
     // The probe: the child's size for a nil width.
     const Size probe = LabelFits(drawing, std::nullopt, nullptr);
     if (!proposal.width || ideal + ideal + probe.width <= *proposal.width) {
@@ -55,7 +57,7 @@ FlexibleFit FlexiblePadding(const GlassButtonDrawing& drawing, const Runtime::Pr
 //@own: the vertical padding proposes its content the height less both paddings (SwiftUI's _PaddingLayout is not re-read here)
 Runtime::ProposedSize InsideVerticalPadding(const GlassButtonDrawing& drawing, const Runtime::ProposedSize& proposal) {
     Runtime::ProposedSize inner = proposal;
-    const double padding = GlassButtonVerticalPadding(drawing.sizeClass);
+    const double padding = drawing.VerticalPadding();
     if (inner.height) inner.height = std::max(*inner.height - padding - padding, 0.0);
     return inner;
 }
@@ -88,7 +90,7 @@ TintProminence GlassButtonTintProminence(const ButtonStyle& style) {
 //@re D DesignLibrary DesignLibrary.MacGlassButton.body_getter
 Size GlassButtonSize(const GlassButtonDrawing& drawing, const Runtime::ProposedSize& proposal) {
     // .padding(.vertical, VerticalPadding) around the flexible padding.
-    const double padding = GlassButtonVerticalPadding(drawing.sizeClass);
+    const double padding = drawing.VerticalPadding();
     const FlexibleFit fit = FlexiblePadding(drawing, InsideVerticalPadding(drawing, proposal), nullptr);
     return {fit.size.width, fit.size.height + padding + padding};
 }
@@ -180,7 +182,7 @@ std::vector<GlassButtonPart> GlassButtonParts(const GlassButtonDrawing& drawing,
     parts.push_back({GlassButtonPart::Kind::Stroke, bounds, radius, drawing.shape, corners, clear, std::nullopt, std::nullopt});
 
     // The label, placed from the top-leading corner at the flexible padding's inset inside the vertical padding.
-    const double padding = GlassButtonVerticalPadding(drawing.sizeClass);
+    const double padding = drawing.VerticalPadding();
     const FlexibleFit fit = FlexiblePadding(drawing, InsideVerticalPadding(drawing, {size.width, size.height}), &seams);
     const Size label = LabelFits(drawing, std::max(size.width - fit.leading - fit.leading, 0.0), nullptr);
     const std::optional<Color> color = GlassButtonLabelColor(drawing, seams);
@@ -226,6 +228,12 @@ Runtime::LeafOptions GlassButtonView::Leaf() const {
     drawing->toolbarGroup = Runtime::Env<ToolbarGroupKey>();
     drawing->shape =
         GlassButtonBorderShape(drawing->controlSize, drawing->inBar, DesignLibraryBorderShapeOf(Runtime::Env<ButtonBorderShapeKey>()));
+    // A button of glass is as large as one of the same size without it; its colours are the Mac's (seam PhoneGlassButtonColors).
+    if (Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) {
+        const PhoneButtonMetrics m = PhoneButtonMetricsOf(drawing->controlSize, !title.empty(), Runtime::Env<DynamicTypeSizeKey>());
+        drawing->phone = PhoneGlassButton{m.pointSize, m.symbolSize, m.horizontal, m.vertical};
+        if (drawing->shape == BorderShape::RoundedRectangle) drawing->shape = BorderShape::Capsule;
+    }
     drawing->interaction = interaction;
     drawing->tintProminence = GlassButtonTintProminence(drawing->style);
     drawing->appearance = Runtime::Env<AppearanceKey>();
@@ -234,7 +242,7 @@ Runtime::LeafOptions GlassButtonView::Leaf() const {
     const std::shared_ptr<const LabelMeasure> measure = Runtime::Env<LabelMeasureKey>();
     if (measure) {
         // Outside a toolbar the label closure's Font._system(controlSize:) is the font of the title and of the symbol.
-        const double point = GlassButtonLabelFontSize(drawing->controlSize);
+        const double point = drawing->PointSize();
         const double scale = Runtime::Env<DisplayScaleKey>();
         // An empty title keeps its line's height (the 16 that makes the extraLarge button 36 tall with 10 points of padding) but no
         // width and no spacing (seam EmptyTitle).
@@ -242,8 +250,8 @@ Runtime::LeafOptions GlassButtonView::Leaf() const {
         drawing->label = drawing->titleSize;
         if (systemImage) {
             drawing->symbolScalars = ImageScaleScalars(Runtime::Env<ImageScaleKey>());
-            drawing->icon = Runtime::Env<ImageScaleKey>() == ImageScale::Medium ? measure->MeasureSymbol(*systemImage, point, scale, drawing->seams)
-                                                                                 : measure->MeasureSymbolAt(*systemImage, point, scale, drawing->symbolScalars);
+            drawing->icon = Runtime::Env<ImageScaleKey>() == ImageScale::Medium ? measure->MeasureSymbol(*systemImage, drawing->SymbolSize(), scale, drawing->seams)
+                                                                                 : measure->MeasureSymbolAt(*systemImage, drawing->SymbolSize(), scale, drawing->symbolScalars);
             if (drawing->icon) {
                 const double spacing = title.empty() ? 0.0 : GlassButtonLabelIconSpacing;
                 drawing->label.width = drawing->icon->width + spacing + drawing->titleSize.width;
@@ -261,8 +269,8 @@ Runtime::LeafOptions GlassButtonView::Leaf() const {
     }
     std::shared_ptr<const GlassButtonDrawing> shared = drawing;
     Runtime::LeafOptions leaf{GlassButtonKind, [shared](const Runtime::ProposedSize& proposal) { return GlassButtonSize(*shared, proposal); }, {}, shared, {}};
-    leaf.explicitAlignment = MiddleLine(measure.get(), GlassButtonLabelFontSize(shared->controlSize), shared->titleSize.height);
-    leaf.cuts = [shared](Size given) { return given.width < shared->label.width + 2.0 * GlassButtonMinLength(shared->sizeClass, shared->shape) - 0.5; };
+    leaf.explicitAlignment = MiddleLine(measure.get(), shared->PointSize(), shared->titleSize.height);
+    leaf.cuts = [shared](Size given) { return given.width < shared->label.width + 2.0 * shared->MinLength() - 0.5; };
     return leaf;
 }
 

@@ -56,6 +56,7 @@
 #include <Glassier/Components/TextEditor.h>
 #include <Glassier/Components/SearchSuggestions.h>
 #include <Glassier/Components/TextField.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/ImageWell.h>
 #include <Glassier/Components/Ruler.h>
 #include <Glassier/Components/ShareLink.h>
@@ -332,6 +333,10 @@ using Components::TableRow;
 using Components::TableSort;
 using Components::TabView;
 using Components::Text;
+using Components::DynamicTypeSize;
+using Components::DynamicTypeSizeKey;
+using Components::InterfaceIdiom;
+using Components::InterfaceIdiomKey;
 using Components::TextCase;
 using Components::TextRun;
 using Components::TextStyle;

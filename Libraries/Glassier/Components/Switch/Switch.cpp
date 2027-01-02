@@ -1,5 +1,9 @@
 #include <Glassier/Components/Switch.h>
+
+#include "Components/Phone/PhoneControl.h"
+
 #include <Glassier/Components/GroupedForm.h>
+#include <Glassier/Components/Idiom.h>
 
 #include <algorithm>
 #include <cstddef>
@@ -249,6 +253,7 @@ void Describe(const Runtime::DrawItem& item, Runtime::AccessibilityNode& node) {
 // 0x19b9b0798 and 0x19b9b1018 in SwiftUI).
 //@re D DesignLibrary DesignLibrary.MacSolariumSwitch.body_getter
 Runtime::Element SwitchView::body() {
+    if (Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) return PhoneSwitch(on, action);
     auto drawing = std::make_shared<SwitchDrawing>();
     const bool enabled = Runtime::Env<IsEnabledKey>();
     drawing->on = *presented < 0 ? on : *presented == 1;

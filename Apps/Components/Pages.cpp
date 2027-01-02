@@ -7,6 +7,7 @@
 #include <Glassier/Components/ActionButton.h>
 #include <Glassier/Components/Checkbox.h>
 #include <Glassier/Components/ComboBox.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/Menu.h>
 #include <Glassier/Components/PopUpButton.h>
 #include <Glassier/Components/ProgressIndicator.h>
@@ -271,6 +272,8 @@ struct GesturesPage {
     State<int> taps = 0, doubles = 0, holds = 0;
     State<int> turn = 15;
     State<bool> over = false, held = false, grown = false;
+    State<double> size = 1.0, angle = 0.0;        // as two fingers left the tile
+    State<double> pinch = 1.0, twist = 0.0;       // while they are on it
     State<Point> at = Point{}, moved = Point{};
     State<std::string> chosen = std::string("nothing yet");
     Element body() {
@@ -308,8 +311,39 @@ struct GesturesPage {
             Runtime::WithAnimation(Runtime::Animation::Default(), [&] { turn.Update([](int& n) { n += 15; }); });
         }).RotationEffect(*turn);
         auto button = Components::PushButton("In a turned view", [*this] { taps.Update([](int& n) { ++n; }); }).RotationEffect(-*turn);
+        const double scale = std::clamp(*size * *pinch, 0.5, 2.0), degrees = *angle + *twist;
+        auto fingers = tile(blue, "Two fingers", std::format("{:.2f}, {:.0f} degrees", scale, degrees))
+                           .Gesture(MagnifyGesture().OnChanged([*this](const TransformValue& v) { pinch = v.magnification; }).OnEnded([*this, scale](const TransformValue&) { size = scale, pinch = 1.0; }))
+                           .Gesture(RotateGesture().OnChanged([*this](const TransformValue& v) { twist = v.rotation; }).OnEnded([*this, degrees](const TransformValue&) { angle = degrees, twist = 0.0; }))
+                           .ScaleEffect(scale)
+                           .RotationEffect(degrees);
         return Page(VStack(Leading, 20, HStack(Top, 12, std::move(tapped), std::move(pressed), std::move(hovered)), HStack(Center, 12, std::move(menu), std::move(dragged), std::move(button)),
-                           HStack(Center, 40, std::move(scaled), std::move(turned)).Padding(24.0)));
+                           HStack(Center, 40, std::move(scaled), std::move(turned), std::move(fingers)).Padding(24.0)));
+    }
+};
+
+// The controls as an iPhone has them, and the sizes its person may read at.
+struct PhonePage {
+    State<bool> on = true, off = false;
+    State<double> value = 0.4, count = 3.0;
+    State<int> segment = 0, presses = 0;
+    State<double> type = 3.0;   // DynamicTypeSize::Large
+    Element body() {
+        const auto press = [*this] { presses.Update([](int& n) { ++n; }); };
+        auto switches = HStack(Center, 16, Switch(on), Switch(off), Switch(true).Disabled());
+        auto slider = HStack(Center, 16, SliderControl(value).Frame({.width = 260.0}), Text(std::format("{:.0f}%", *value * 100.0)));
+        auto stepper = HStack(Center, 16, Stepper(count, 0.0, 30.0), Text(std::format("{:.0f}", *count)));
+        auto segments = SegmentedControl({"Day", "Week", "Month"}, segment).Frame({.width = 320.0});
+        auto sizes = HStack(Center, 12, PushButton("Small", press).ControlSize(ControlSize::Small), PushButton("Regular", press), PushButton("Large", press, true).ControlSize(ControlSize::Large),
+                            PushButton("Off").Disabled());
+        auto glass = HStack(Center, 12, ActionButton("Glass", press), ActionButton("Add", "plus"_symbol, press), Text(std::format("{} presses", *presses))).ButtonStyle(GlassStyle);
+        const auto size = static_cast<DynamicTypeSize>(static_cast<int>(*type));
+        auto words = VStack(Leading, 4, Text("Large Title").Font(Font::LargeTitle()), Text("Headline").Font(Font::Headline()), Text("Body").Font(Font::Body()),
+                            Text("Footnote").Font(Font::Footnote()))
+                         .DynamicTypeSize(size);
+        auto text = HStack(Top, 24, std::move(words), HStack(Center, 10, Text("Text size").FixedSize(true, true), Stepper(type, 0.0, 11.0)));
+        return Page(VStack(Leading, 18, std::move(switches), std::move(slider), std::move(stepper), std::move(segments), std::move(sizes), std::move(glass), std::move(text)))
+            .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone);
     }
 };
 
@@ -657,6 +691,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
             page("Steppers and Progress", "plusminus"_symbol, colour(255, 59, 48), colour(255, 69, 58), [] { return Runtime::Element(ProgressPage{}); }),
             page("Gauges and Links", "gauge.with.dots.needle.67percent"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(GaugesPage{}); }),
             page("Tables", "tablecells"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(TablesPage{}); }),
+            page("iPhone", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
             page("Gestures", "hand.tap"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(GesturesPage{}); }),
             page("Drag and Drop", "arrow.up.and.down.and.arrow.left.and.right"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(DragPage{}); }),
             page("Groups", "rectangle.split.2x1"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(GroupsPage{}); }),

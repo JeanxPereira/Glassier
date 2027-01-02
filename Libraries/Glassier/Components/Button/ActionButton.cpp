@@ -59,7 +59,9 @@ bool GlassButtonMotion::Pointer(Runtime::PointerPhase phase, Point point, Size s
     using Event = ButtonTracker::Event;
     const bool leaves = phase == Phase::Leave || phase == Phase::Cancel;
     const Event event = phase == Phase::Down ? Event::Down : phase == Phase::Up ? Event::Up : leaves ? Event::Leave : Event::Move;
-    const bool fired = tracker_.Handle(event, point, drawing.shape, size, drawing.controlSize);
+    const bool touch = drawing.phone.has_value();
+    glass_.SetPointer(touch ? FlexPointer::Touch : FlexPointer::Mouse);
+    const bool fired = tracker_.Handle(event, point, drawing.shape, size, drawing.controlSize, touch ? ButtonPointerKind::Touch : ButtonPointerKind::Mouse);
     if (phase != Phase::Down || tracker_.State() == InteractionState::Pressed) glass_.Pointer(phase, point, glass);
     return fired;
 }

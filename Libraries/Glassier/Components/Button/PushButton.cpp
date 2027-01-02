@@ -1,10 +1,12 @@
 #include <Glassier/Components/PushButton.h>
 
 #include "Components/Control/Baseline.h"
+#include "Components/Phone/PhoneControl.h"
 
 #include <Glassier/Components/ButtonBorderShape.h>
 #include <Glassier/Components/ControlArt.h>
 #include <Glassier/Components/HierarchicalColors.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Components/Primitives.h>
 #include <Glassier/Components/SheetToolbar.h>
 
@@ -47,6 +49,9 @@ private:
 
 //@re D DesignLibrary DesignLibrary.MacPushButton.body_getter
 Runtime::Element PushButtonView::body() {
+    // Seam PhoneButtonDestructive: a button that destroys has no colour of its own here.
+    if (Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone)
+        return PhoneButton(title, action, {.prominent = prominent || Runtime::Env<SheetButtonKey>() == SheetButton::Default, .symbol = symbol, .on = on, .fills = fills});
     auto drawing = std::make_shared<PushButtonDrawing>();
     const bool enabled = Runtime::Env<IsEnabledKey>();
     const std::optional<ButtonStyle> style = Runtime::Env<ButtonStyleKey>();

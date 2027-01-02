@@ -65,6 +65,10 @@
     SetTrait: Turns a trait of a look on or off.
     Font: The font of a text, by its style or by its size.
     TextStyle: What a text is for, from a large title to a small caption.
+    DynamicTypeSize: How large the person likes to read.
+    DynamicTypeSizeKey: The size the person reads at.
+    InterfaceIdiom: "Which system a view is drawn after, the Mac or the iPhone."
+    InterfaceIdiomKey: The system the views around this one are drawn after.
     FontWeight: How heavy the letters are.
     FontDesign: The design of the system's letters.
     TextCase: All in capitals, or all in small letters.

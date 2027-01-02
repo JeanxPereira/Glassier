@@ -271,7 +271,7 @@ GlassButtonScene GlassButtonSceneOf(Runtime::DrawSpan list, Point origin, double
             overlay.shape = part.shape;
             overlay.cornerRadius = flexedRadius;
             overlay.color = *part.color;
-            overlay.pointSize = GlassButtonLabelFontSize(drawing.controlSize);
+            overlay.pointSize = part.kind == GlassButtonPart::Kind::Symbol ? drawing.SymbolSize() : drawing.PointSize();
             overlay.appearance = drawing.appearance;
             if (part.kind == GlassButtonPart::Kind::Label) overlay.text = drawing.title;
             if (part.kind == GlassButtonPart::Kind::Symbol) overlay.symbol = drawing.systemImage, overlay.symbolScalars = drawing.symbolScalars;

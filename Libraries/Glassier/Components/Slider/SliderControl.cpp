@@ -1,5 +1,9 @@
 #include <Glassier/Components/SliderControl.h>
 
+#include "Components/Phone/PhoneControl.h"
+
+#include <Glassier/Components/Idiom.h>
+
 #include <algorithm>
 #include <utility>
 
@@ -74,6 +78,7 @@ void Describe(const Runtime::DrawItem& item, Runtime::AccessibilityNode& node) {
 
 //@own: the slider's leaf with its input
 Runtime::Element SliderControlView::body() {
+    if (!ownTrack && Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) return PhoneSlider(value, action);
     const bool enabled = Runtime::Env<IsEnabledKey>();
     Runtime::LeafOptions leaf = SliderView{value, 0.0, enabled ? *interaction : InteractionState::Disabled, 0, (*tracker)->Motion(), ownTrack}.Leaf();
     const MacSizeClass size = MacSizeClassOf(Runtime::Env<ControlSizeKey>());

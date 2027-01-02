@@ -1,6 +1,7 @@
 #include <Glassier/Components/Font.h>
 
 #include <Glassier/Components/Button.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Runtime/View.h>
 #include <Glassier/Text/Fonts.h>
 
@@ -10,6 +11,7 @@
 #include <algorithm>
 #include <array>
 #include <cstddef>
+#include <cstdint>
 #include <utility>
 #include <vector>
 
@@ -36,7 +38,50 @@ constexpr std::array<StyleFont, 11> kStyles{{
     {10.0, FontWeight::Medium, FontWeight::Bold},
 }};
 
+// By style, then from the smallest size of the person's to the largest.
+using StyleSizes = std::array<std::array<std::uint8_t, 12>, 11>;
+//@re D CoreText kTypeHierarchySpecMac
+constexpr StyleSizes kMacSizes{{
+    {23, 24, 25, 26, 27, 28, 30, 34, 36, 38, 40, 42},
+    {19, 20, 21, 22, 23, 25, 27, 33, 38, 43, 48, 53},
+    {14, 15, 16, 17, 18, 19, 20, 23, 28, 33, 40, 47},
+    {12, 13, 14, 15, 16, 17, 18, 21, 23, 28, 33, 40},
+    {10, 11, 12, 13, 14, 15, 16, 20, 24, 29, 35, 42},
+    {8, 9, 10, 11, 12, 13, 14, 18, 21, 25, 30, 36},
+    {10, 11, 12, 13, 14, 15, 16, 20, 24, 29, 35, 42},
+    {9, 10, 11, 12, 13, 14, 16, 20, 24, 28, 32, 36},
+    {7, 8, 9, 10, 11, 12, 13, 16, 18, 20, 24, 28},
+    {7, 8, 9, 10, 11, 12, 13, 16, 18, 20, 24, 28},
+    {7, 8, 9, 10, 11, 12, 13, 16, 18, 20, 24, 28},
+}};
+// The iPhone's (CoreText 24B156, FindTextStyle's table for the platform -1).
+//@re D CoreText FindTextStyle
+constexpr StyleSizes kPhoneSizes{{
+    {31, 32, 33, 34, 36, 38, 40, 44, 48, 52, 56, 60},
+    {25, 26, 27, 28, 30, 32, 34, 38, 43, 48, 53, 58},
+    {19, 20, 21, 22, 24, 26, 28, 34, 39, 44, 50, 56},
+    {17, 18, 19, 20, 22, 24, 26, 31, 37, 43, 49, 55},
+    {14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53},
+    {12, 13, 14, 15, 17, 19, 21, 25, 30, 36, 42, 49},
+    {14, 15, 16, 17, 19, 21, 23, 28, 33, 40, 47, 53},
+    {13, 14, 15, 16, 18, 20, 22, 26, 32, 38, 44, 51},
+    {12, 12, 12, 13, 15, 17, 19, 23, 27, 33, 38, 44},
+    {11, 11, 11, 12, 14, 16, 18, 22, 26, 32, 37, 43},
+    {11, 11, 11, 11, 13, 15, 17, 20, 24, 29, 34, 40},
+}};
+
+//@re D CoreText FindTextStyle
+FontWeight StyleWeight(TextStyle style, InterfaceIdiom idiom) {
+    if (idiom == InterfaceIdiom::Mac) return kStyles.at(static_cast<std::size_t>(style)).weight;
+    return style == TextStyle::Headline ? FontWeight::Semibold : FontWeight::Regular;
+}
+
 } // namespace
+
+//@re D CoreText FindTextStyle
+double TextStyleSize(TextStyle style, InterfaceIdiom idiom, DynamicTypeSize size) {
+    return (idiom == InterfaceIdiom::Phone ? kPhoneSizes : kMacSizes).at(static_cast<std::size_t>(style)).at(static_cast<std::size_t>(size));
+}
 
 //@re D SwiftUICore Font.system(size:weight:design:)
 Font Font::System(double pointSize, FontWeight weight, FontDesign design) { return {pointSize, {.weight = weight, .design = design}}; }
@@ -53,14 +98,15 @@ Font Font::Custom(const std::string& name, double pointSize) { return {pointSize
 //@re D SwiftUICore Font.weight(_:)
 Font Font::Weight(FontWeight weight) const {
     Font font = *this;
-    font.face.weight = weight, font.style.reset();
+    font.face.weight = weight, font.weighted = true;
     return font;
 }
 
 //@re D CoreText FindTextStyle
 Font Font::Bold() const {
     Font font = *this;
-    font.face.weight = style ? kStyles.at(static_cast<std::size_t>(*style)).bold : std::max(face.weight, FontWeight::Bold);
+    font.face.weight = style && !weighted ? kStyles.at(static_cast<std::size_t>(*style)).bold : std::max(face.weight, FontWeight::Bold);
+    font.weighted = true;
     return font;
 }
 
@@ -91,6 +137,11 @@ Font Font::MonospacedDigit() const {
 //@re D SwiftUICore Font.platformFont(in:modifiers:overrideContextModifiers:)
 Font EnvironmentFont(std::optional<double> pointSize) {
     Font font = pointSize ? Font::System(*pointSize) : Runtime::Env<FontKey>().value_or(Font::Body());
+    if (font.style) {
+        const InterfaceIdiom idiom = Runtime::Env<InterfaceIdiomKey>();
+        font.pointSize = TextStyleSize(*font.style, idiom, Runtime::Env<DynamicTypeSizeKey>());
+        if (!font.weighted) font.face.weight = StyleWeight(*font.style, idiom);
+    }
     const FontChanges changes = Runtime::Env<FontChangesKey>();
     if (changes.weight) font = font.Weight(*changes.weight);
     if (changes.design) font = font.Design(*changes.design);
@@ -168,6 +219,9 @@ Element Styled(Element content, std::array<Color, 3> colors, std::uint8_t count)
 
 //@re D SwiftUICore View.font(_:)
 Element Element::Font(const Components::Font& font) && { return std::move(*this).Environment<Components::FontKey>(font); }
+
+//@re D SwiftUICore View.dynamicTypeSize(_:)
+Element Element::DynamicTypeSize(Components::DynamicTypeSize size) && { return std::move(*this).Environment<Components::DynamicTypeSizeKey>(size); }
 
 // The bold around it is no longer the last word.
 //@re D SwiftUICore View.fontWeight(_:)

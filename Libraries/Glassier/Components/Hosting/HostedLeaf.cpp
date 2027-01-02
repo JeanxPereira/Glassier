@@ -1,4 +1,5 @@
 #include "HostedLeaf.h"
+#include "Components/Phone/PhoneControl.h"
 
 #include <Glassier/Components/TitlebarAccessory.h>
 #include <Glassier/Components/ActionButton.h>
@@ -265,6 +266,7 @@ void HostedLeaf::UpdateParts(const LeafFrame& frame, const Runtime::DrawItem& sh
     AppendColorPanelGreyWells(item, origin, parts);
     moving_ = AppendColorPencils(item, origin, frame.time, parts) || moving_;
     moving_ = AppendSegmentedControls(item, origin, scale, frame.time, parts, glasses, parts_.get()) || moving_;
+    moving_ = AppendPhoneControls(item, origin, scale, frame.time, parts, glasses) || moving_;
     frame.switches.Append(item, origin, scale, parts, glasses);
     if (item.front().mirrored) {
         const double twice = 2.0 * origin.x + Twice(item.front().frame);

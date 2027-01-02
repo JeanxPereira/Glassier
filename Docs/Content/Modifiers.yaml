@@ -48,6 +48,7 @@ groups:
       MinimumScaleFactor: Lets a text shrink to fit its room.
       Font: Gives the texts in a view a font.
       FontWeight: Makes the texts in a view lighter or heavier.
+      DynamicTypeSize: Sets how large the texts in a view are for the person who reads them.
       FontDesign: Gives the texts in a view another design of the system's letters.
       Bold: Makes the texts in a view bold.
       Italic: Slants the texts in a view.

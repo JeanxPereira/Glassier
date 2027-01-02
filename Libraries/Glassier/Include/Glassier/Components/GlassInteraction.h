@@ -17,6 +17,8 @@ public:
     // A pointer event and the glass's frame, both in the space of the glass's owner. A press is the owner's to let through: the one that
     // arms it.
     void Pointer(Runtime::PointerPhase phase, Point point, const Rect& glass);
+    // What presses it: a finger has settings of its own. The Mac's pointer until told.
+    void SetPointer(FlexPointer pointer);
     // The frame at `time`: the glass at `frame` in the body, the owner's origin there, and the flex's settings (none: not interactive).
     void Step(const std::optional<GlassFlexSettings>& settings, const Rect& frame, Point owner, double time);
     GlassFlexTransform Flex() const { return flexNow_; }
@@ -24,6 +26,7 @@ public:
     bool NeedsFrame() const { return busy_; }
 
 private:
+    FlexPointer pointer_ = FlexPointer::Mouse;
     FlexPointerRouter router_;
     FlexMovementSampler sampler_;
     std::optional<GlassFlexState> flex_;

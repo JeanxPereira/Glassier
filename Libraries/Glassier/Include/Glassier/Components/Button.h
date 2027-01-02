@@ -163,6 +163,11 @@ struct ImageScaleKey {
 Symbol::GlyphScalars ImageScaleScalars(ImageScale scale);
 
 // What a glass button draws, resolved when its body runs.
+// A glass button's measures in an iPhone's form, in place of the Mac's.
+struct PhoneGlassButton {
+    double pointSize = 17.0, symbolSize = 20.0, horizontal = 12.0, vertical = 7.0;
+};
+
 struct GlassButtonDrawing {
     std::string title;
     std::optional<std::string> systemImage;
@@ -186,7 +191,14 @@ struct GlassButtonDrawing {
     std::shared_ptr<class GlassButtonMotion> motion;           // a platter's flex and glow
     std::optional<double> cornerRadius;           // the rounded rectangle's, in place of the control size's
     GlassDiffusion diffusion = GlassDiffusionKey::DefaultValue(); // the clear / tinted preference (GlassPreference.h)
+    std::optional<PhoneGlassButton> phone;
     std::vector<std::string> seams;  // what the drawing rests on that is not read
+
+    double PointSize() const { return phone ? phone->pointSize : GlassButtonLabelFontSize(controlSize); }
+    double SymbolSize() const { return phone ? phone->symbolSize : PointSize(); }
+    double VerticalPadding() const { return phone ? phone->vertical : GlassButtonVerticalPadding(sizeClass); }
+    double MinLength() const { return phone ? phone->horizontal : GlassButtonMinLength(sizeClass, shape); }
+    double IdealLength() const { return phone ? phone->horizontal : GlassButtonIdealLength(sizeClass, shape); }
 };
 
 // One piece of a drawn button, in the button's frame's coordinates (the frame's origin is the draw item's).

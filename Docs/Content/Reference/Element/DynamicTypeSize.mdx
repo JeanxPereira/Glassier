@@ -1,0 +1,19 @@
+---
+topics:
+  - title: Sizes
+    symbols: [DynamicTypeSize, DynamicTypeSizeKey, TextStyle]
+  - title: The iPhone's form
+    symbols: [InterfaceIdiom, InterfaceIdiomKey]
+---
+
+## Overview
+
+A text with a style, such as the body or a headline, grows and shrinks with the size the person reads at. A text with a size in points stays as it is.
+
+Each system has its own sizes. The same style is larger in the iPhone's form than in the Mac's.
+
+```cpp
+VStack(Leading, 4, Text("Inbox").Font(Font::LargeTitle()), Text("Three new messages"))
+    .DynamicTypeSize(DynamicTypeSize::XXLarge)
+    .Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone)
+```

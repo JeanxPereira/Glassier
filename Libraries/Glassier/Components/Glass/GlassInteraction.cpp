@@ -4,13 +4,20 @@
 
 namespace Glassier::Components {
 
+//@own: the flex begins again with the settings of another pointer
+void GlassInteraction::SetPointer(FlexPointer pointer) {
+    if (pointer == pointer_) return;
+    pointer_ = pointer;
+    router_ = FlexPointerRouter(), flex_.reset();
+}
+
 //@own: one pointer event through the flex's router to its long press
 void GlassInteraction::Pointer(Runtime::PointerPhase phase, Point point, const Rect& glass) {
     if (!flex_) return;
     using Phase = Runtime::PointerPhase;
     using Kind = FlexPointerEvent::Kind;
     FlexPointerEvent routed;
-    routed.location = point;
+    routed.location = point, routed.pointer = pointer_;
     routed.kind = phase == Phase::Down ? Kind::Down : phase == Phase::Up ? Kind::Up : phase == Phase::Leave || phase == Phase::Cancel ? Kind::Cancel : Kind::Move;
     FlexApplyStep(*flex_, router_.OnPointer(routed, glass), glass);
 }
@@ -27,13 +34,13 @@ void GlassInteraction::Step(const std::optional<GlassFlexSettings>& settings, co
         return;
     }
     const Size size{frame.width, frame.height};
-    if (!flex_) flex_.emplace(*settings, size, GlassFlexConfiguration{}, FlexPointer::Mouse);
+    if (!flex_) flex_.emplace(*settings, size, GlassFlexConfiguration{}, pointer_);
     if (!glow_) glow_.emplace();
     flex_->Advance(step), glow_->Advance(step);
     flex_->SetSettings(*settings, size);
     const Point origin{frame.x, frame.y};
     if (sampler_.Sample(time, origin, flex_->Observing()).action != FlexMovementUpdate::Action::None) flex_->Update(origin);
-    const GlassFlexParameterSet set = GlassFlexResolvedSet(*settings, FlexPointer::Mouse);
+    const GlassFlexParameterSet set = GlassFlexResolvedSet(*settings, pointer_);
     const Point inOwner{frame.x - owner.x, frame.y - owner.y};
     Material::Glow::GlowInput input;
     input.gestureActive = flex_->Held();

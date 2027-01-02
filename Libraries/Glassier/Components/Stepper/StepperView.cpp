@@ -1,6 +1,9 @@
 #include <Glassier/Components/Stepper.h>
 
+#include "Components/Phone/PhoneControl.h"
+
 #include <Glassier/Components/HierarchicalColors.h>
+#include <Glassier/Components/Idiom.h>
 #include <Glassier/Symbol/Glyph.h>
 #include <Glassier/Symbol/Name.h>
 
@@ -200,6 +203,7 @@ void Describe(const Runtime::DrawItem& item, Runtime::AccessibilityNode& node) {
 // idle; rollover from the hover.
 //@re D AppKit sub_18B63EAF8
 Runtime::Element StepperView::body() {
+    if (Runtime::Env<InterfaceIdiomKey>() == InterfaceIdiom::Phone) return PhoneStepper(model, action);
     const bool enabled = Runtime::Env<IsEnabledKey>();
     auto drawing = std::make_shared<StepperDrawing>();
     drawing->metrics = StepperMetricsOf(Runtime::Env<ControlSizeKey>());

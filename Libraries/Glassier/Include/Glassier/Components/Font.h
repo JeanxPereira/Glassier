@@ -19,13 +19,14 @@ namespace Glassier::Components {
 using Text::FontDesign;
 using Text::FontWeight;
 
-// Font.TextStyle, at the sizes the Mac has them.
+// Font.TextStyle; a font of one is at the size the Mac has it until a text is described with it.
 enum class TextStyle : std::uint8_t { LargeTitle, Title, Title2, Title3, Headline, Subheadline, Body, Callout, Footnote, Caption, Caption2 };
 
 struct Font {
     double pointSize = 13.0;
     Text::TextFace face;
-    std::optional<TextStyle> style = {};   // the style it is of, which says how heavy its bold is
+    std::optional<TextStyle> style = {};   // the style it is of: a text takes its size from the idiom and the person's size (Idiom.h)
+    bool weighted = false;                 // a weight of its own in place of the style's
     bool operator==(const Font&) const = default;
 
     static Font System(double pointSize, FontWeight weight = FontWeight::Regular, FontDesign design = FontDesign::Default);

@@ -81,6 +81,7 @@ enum class TextCase : std::uint8_t;
 enum class LabelStyle : std::uint8_t;
 enum class FillMaterial : std::uint8_t;
 enum class HierarchicalLevel : std::uint8_t;
+enum class DynamicTypeSize : std::uint8_t;
 struct Font;
 } // namespace Glassier::Components
 
@@ -792,6 +793,8 @@ public:
     Element MinimumScaleFactor(double factor) &&;
     // lineLimit(_:): the texts below have at most this many lines, the last cut with an ellipsis; nullopt for as many as they need.
     Element LineLimit(std::optional<int> limit) &&;
+    // dynamicTypeSize(_:): how large the person reads, which the text styles in the view follow (Components/Idiom.h).
+    Element DynamicTypeSize(Components::DynamicTypeSize size) &&;
     // font(_:): the font of the texts and symbols in the view that say none of their own (Components/Font.h). The next ones change it: its weight, its design, its bold, its
     // italic, its monospaced design, its digits as wide as each other. The one nearest the text has the last word.
     Element Font(const Components::Font& font) &&;
