@@ -246,6 +246,7 @@ void ScrollPhysics::Adjust(double delta) {
     content_ += delta;
     offset_ = std::clamp(offset_ + delta, 0.0, MaxOffset());
     if (approach_) approach_->from += delta, approach_->to += delta;
+    if (approach_ && approach_->glides) approach_->value.emplace(offset_), approach_->value->SetTarget(approach_->to, Runtime::ValueAnimation::Spring(0.24, 1.0));
     if (coast_) coast_->Adjust(delta, MaxOffset());
     if (!momentum_) return;
     const double velocity = momentum_->VelocityAfter(std::max(advanced_ - momentumStart_, 0.0));
@@ -259,6 +260,18 @@ void ScrollPhysics::ScrollLines(double lines) {
     overflow_ = 0.0;
     snapping_ = false;
     offset_ = std::clamp(offset_ + DiscreteScrollDelta(lines), 0.0, MaxOffset());
+}
+
+// A Mac's wheel sends small lines many times, which AppKit does not animate; Windows sends three at once for a notch, and the content would jump.
+//@own: what is left of the notches before goes on into the new ones
+void ScrollPhysics::GlideLines(double lines) {
+    const bool going = approach_ && approach_->glides;
+    const double to = std::clamp((going ? approach_->to : offset_) + DiscreteScrollDelta(lines), 0.0, MaxOffset());
+    if (!going) {
+        SetOffset(offset_);
+        approach_ = Approach{offset_, to, 0.0, Runtime::AnimatedValue(offset_), std::nullopt, std::nullopt, true};
+    }
+    approach_->to = to, approach_->value->SetTarget(to, Runtime::ValueAnimation::Spring(0.24, 1.0));
 }
 
 //@own: the vertical axis of the rubber band filter's addDelta:velocity: over the offset and the stretch (the filter's horizontal axis, the direction lock and the pixel rounding are not carried)
@@ -436,7 +449,7 @@ void ScrollPhysics::StepApproach(double now) {
     } else if (const double progress = a.seconds > 0.0 ? (now - *a.began) / a.seconds : 1.0; progress < 1.0) {
         part = EaseInOut(progress), done = false;
     }
-    offset_ = std::clamp(done ? a.to : a.from + (a.to - a.from) * part, 0.0, MaxOffset());
+    offset_ = std::clamp(done ? a.to : a.glides ? std::round(part / pointsPerPixel_) * pointsPerPixel_ : a.from + (a.to - a.from) * part, 0.0, MaxOffset());
     if (done) approach_.reset();
 }
 

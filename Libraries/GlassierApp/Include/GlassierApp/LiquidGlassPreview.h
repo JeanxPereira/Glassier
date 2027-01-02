@@ -500,7 +500,7 @@ public:
         return before.buttons != state_.buttons || before.slider != state_.slider || before.amount != state_.amount;
     }
 
-    //@own: a scroll event over the card to its ScrollPhysics: a touchpad's pan carries its phases (the fingers down, moving 1:1, lifted, and the momentum after), a precise wheel turn without a phase may stretch past an end and snaps back after a quiet moment, any other scrolls by lines; true when what is drawn changed. An event outside the card, where the last layout put it, goes to nothing here (a pan keeps the card it began over)
+    //@own: a scroll event over the card to its ScrollPhysics: a touchpad's pan carries its phases (the fingers down, moving 1:1, lifted, and the momentum after), a precise wheel turn without a phase may stretch past an end and snaps back after a quiet moment, any other glides by lines; true when what is drawn changed or is on its way. An event outside the card, where the last layout put it, goes to nothing here (a pan keeps the card it began over)
     bool OnScroll(const Platform::ScrollEvent& event, double now) {
         std::lock_guard<std::mutex> lock(mutex_);
         const Rect& card = cardFrame_;
@@ -515,7 +515,7 @@ public:
         scroll_.OnScroll(event, now);
         if (event.phase == Phase::Ended || event.phase == Phase::Cancelled) panOverCard_ = false;
         fadeAlpha_ = scroll_.Fade().Alpha(now);
-        return scroll_.Position().y - peek_.Offset() != before || fadeAlpha_ != alphaBefore;
+        return scroll_.Position().y - peek_.Offset() != before || fadeAlpha_ != alphaBefore || scroll_.Gliding();
     }
 
     //@own: the host's clock reaches `now`: the opening peek, a momentum, a stretch held and snapping back, and the knob's fade run on; true when what is drawn changed

@@ -41,15 +41,18 @@ TEST_CASE("liquid glass scroll: the wheel moves the content under the toolbar by
     App::LiquidGlassPreview preview(std::make_shared<FixedMeasure>());
     const App::LiquidGlassLayout top = LayoutOf(preview);
     CHECK(preview.OnScroll(Wheel(top, -3.0), 0.0)); // three lines towards the user: the content goes up 30 points
+    preview.Advance(0.0);
+    preview.Advance(1.0);
     const App::LiquidGlassLayout moved = LayoutOf(preview);
     CHECK(moved.scrollOffset == 30.0);
     CHECK(ImageNamed(moved, "apple-park")->frame.y == doctest::Approx(top.card.y - 30.0));
     CHECK(moved.indicator.y > top.indicator.y);
     // The toolbar does not move with it.
     CHECK(moved.buttons.hits[0].frame.y == top.buttons.hits[0].frame.y);
-    CHECK(preview.OnScroll(Wheel(moved, 3.0), 0.1));
+    CHECK(preview.OnScroll(Wheel(moved, 3.0), 1.1));
+    preview.Advance(1.1), preview.Advance(2.1);
     CHECK(LayoutOf(preview).scrollOffset == 0.0);
-    CHECK_FALSE(preview.OnScroll(Wheel(moved, 3.0), 0.2)); // already at the top: nothing changes
+    CHECK_FALSE(preview.OnScroll(Wheel(moved, 3.0), 2.2)); // already at the top: nothing changes
 }
 
 TEST_CASE("liquid glass scroll: a wheel turn outside the card does nothing") {

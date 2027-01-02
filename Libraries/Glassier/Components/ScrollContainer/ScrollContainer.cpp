@@ -101,7 +101,7 @@ void ScrollModel::OnScroll(const Runtime::ScrollEvent& event, double now, const 
         case Phase::None:
             if (other && lines == 0.0) continue;   // the other way's
             if (event.precise) way.physics.ScrollPrecise(DiscreteScrollDelta(lines), now);
-            else way.physics.ScrollLines(lines);
+            else way.physics.GlideLines(lines);
             break;
         }
         way.fade.Scrolled(now);

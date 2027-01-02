@@ -140,6 +140,8 @@ public:
     void Adjust(double delta);
     // A discrete event: `lines` positive when the wheel turns away from the user (the content moves down).
     void ScrollLines(double lines);
+    // The same as a wheel with notches gives it, each worth many lines at once: the content glides to where the notches add up to.
+    void GlideLines(double lines);
     // A precise event: `points` positive when the content is to move up (the offset grows), at host time `now` in seconds.
     void ScrollPrecise(double points, double now);
     // The fingers touch (phase Began or MayBegin): a momentum or a snap back stops where it is.
@@ -162,7 +164,7 @@ public:
     void EndTouch(bool goesOn, double now);
     // Whether an end gives way to a pull; it does unless told.
     void SetElastic(bool elastic) { elastic_ = elastic; }
-    bool Coasting() const { return momentum_.has_value() || coast_.has_value() || snapping_ || (stretch_ != 0.0 && !gesture_); }
+    bool Coasting() const { return momentum_.has_value() || coast_.has_value() || snapping_ || (stretch_ != 0.0 && !gesture_) || Gliding(); }
     // The points a second the points per pixel (1 / scale) of the calculator's tolerance; 1 until set.
     void SetPointsPerPixel(double pointsPerPixel) { pointsPerPixel_ = pointsPerPixel; }
     // The host's clock: runs a momentum, or starts the snap back once input has been quiet (with no gesture) and runs it.
@@ -170,7 +172,8 @@ public:
     // From an offset to where it is now, in `seconds` as an NSScrollAnimationHelper goes, or by an animation's own value; any input, or another
     // offset, ends it on the way.
     void ComeFrom(double from, double seconds, const std::optional<Runtime::ValueAnimation>& animation);
-    bool Approaching() const { return approach_.has_value(); }
+    bool Approaching() const { return approach_.has_value() && !approach_->glides; }
+    bool Gliding() const { return approach_.has_value() && approach_->glides && approach_->to != offset_; }
     // To an offset as an NSScrollAnimationHelper goes: a second for each 1000 points, 0.2 at most. One on its way goes on to the new offset
     // from as far as it is.
     void GoTo(double to);
@@ -196,6 +199,7 @@ private:
         double from, to, seconds;   // `from` may lie outside the content
         std::optional<Runtime::AnimatedValue> value;   // from 0 to 1, for an animation of its own
         std::optional<double> began, last;
+        bool glides = false;   // the wheel's: the value is the offset itself
     };
 
     void StepApproach(double now);

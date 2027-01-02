@@ -115,6 +115,8 @@ public:
     // The least move that shows the content from `start` to `end` (scrollRowToVisible:).
     void Reveal(double start, double end, Axis axis = Axis::Vertical, bool smooth = false);
     bool Moving(double now) const;
+    // Whether a wheel's notches are still taking it somewhere.
+    bool Gliding() const { return ways_[0].physics.Gliding() || ways_[1].physics.Gliding(); }
     // The seconds until a knob on show begins to fade; none when none waits.
     std::optional<double> HideIn(double now) const;
     // The knob in the room between the margins, which begins at `origin`, while it shows; a horizontal one lies along the bottom.

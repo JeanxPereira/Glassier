@@ -243,7 +243,7 @@ TEST_CASE("scroll behaviour: the fingers landing on a coasting view stop it wher
     CHECK_FALSE(scroll.Animating());
 }
 
-TEST_CASE("scroll behaviour: a wheel notch scrolls by lines at once, with no animation, and stops a coast") {
+TEST_CASE("scroll behaviour: a wheel notch scrolls by lines at once, where it does not glide, and stops a coast") {
     ScrollPhysics scroll;
     scroll.SetGeometry(180.0, 2000.0);
     scroll.BeginGesture(0.0);
@@ -256,4 +256,23 @@ TEST_CASE("scroll behaviour: a wheel notch scrolls by lines at once, with no ani
     CHECK(scroll.Offset() == after);
     scroll.ScrollLines(-3.0);
     CHECK(scroll.Offset() == after + 30.0);
+}
+
+TEST_CASE("scroll behaviour: the notches of a wheel add up, and the content glides to where they end, never past it") {
+    ScrollPhysics scroll;
+    scroll.SetGeometry(180.0, 2000.0);
+    scroll.GlideLines(-3.0);
+    CHECK(scroll.Offset() == 0.0);
+    double last = 0.0, now = 0.0;
+    for (int frame = 0; frame < 120; ++frame) {
+        if (frame == 6) scroll.GlideLines(-3.0);
+        scroll.Advance(now += 1.0 / 60.0);
+        CHECK(scroll.Offset() >= last);
+        last = scroll.Offset();
+    }
+    CHECK(last == 60.0);
+    CHECK_FALSE(scroll.Animating());
+    scroll.GlideLines(30.0);
+    for (int frame = 0; frame < 120; ++frame) scroll.Advance(now += 1.0 / 60.0);
+    CHECK(scroll.Offset() == 0.0);
 }
