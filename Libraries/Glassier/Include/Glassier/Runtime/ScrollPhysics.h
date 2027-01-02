@@ -39,8 +39,9 @@
 //                         the demo takes Windows' lines per notch (SPI_GETWHEELSCROLLLINES, 3 by default).
 //   PreciseWheel          a wheel message whose delta is not a multiple of 120 is a precise one (a precision touchpad), the only
 //                         one that stretches: a notched wheel only scrolls, as a mouse does on macOS (the NSEvent has no phase).
-//   SnapBackStart         a precise wheel message with no gesture phase (a precision touchpad without Direct Manipulation) has no end: the
-//                         snap back starts when 0.1 s (NSScrollViewScrollVelocityZeroingTimeout, 0x18b1d0f1c) go by without input, at rest.
+//   SnapBackStart         a precise wheel message with no gesture phase (a fine wheel, a touchpad over a remote desktop) has no end: the snap back
+//                         starts once the pull has not grown by a point in kPullQuiet, and what goes on pulling the same way is left out until the
+//                         input has been quiet as long, so that the two do not take turns.
 //   MomentumStretched     lifted while stretched, the snap back runs from the stretch with the filtered velocity on __NSElasticDeltaForTimeDelta2's
 //                         curve (the rub-only branch of calculateDestination, its stretch measured on the clip origin); how the calculator is fed
 //                         when the origin is already past the edge is not read.
@@ -52,11 +53,12 @@ namespace Glassier::Components {
 // NSScrollView's verticalLineScroll default (-[NSScrollView initWithFrame:] 0x18a56fc70).
 inline constexpr double kScrollLineScroll = 10.0;
 // NSScrollViewRubberbandStiffness (0x18b1d0fa4), NSScrollViewRubberbandMinimumRequiredDeltaBeforeStretch (0x18b1d1024),
-// NSScrollViewScrollVelocityMax (0x18b1d0f60), NSScrollViewScrollVelocityZeroingTimeout (0x18b1d0f1c).
+// NSScrollViewScrollVelocityMax (0x18b1d0f60).
 inline constexpr double kRubberbandStiffness = 20.0;
 inline constexpr double kRubberbandMinimumDeltaBeforeStretch = 10.0;
 inline constexpr double kScrollVelocityMax = 20000.0;
-inline constexpr double kScrollVelocityZeroingTimeout = 0.1;
+// Glassier's own (SnapBackStart): how long fine input without phases may pause and still be the same pull.
+inline constexpr double kPullQuiet = 0.3;
 // The defaults of NSScrollViewRubberbandAmplitude and NSScrollViewRubberbandPeriod (__NSElasticDeltaForTimeDelta2 0x18ae6c204).
 inline constexpr double kRubberbandAmplitude = 0.31;
 inline constexpr double kRubberbandPeriod = 1.6;
@@ -211,7 +213,8 @@ private:
     double offset_ = 0.0;
     double stretch_ = 0.0;
     double overflow_ = 0.0;
-    double lastInput_ = 0.0;
+    double lastInput_ = 0.0, lastPull_ = 0.0, pulled_ = 0.0;   // any input; the last point of a pull, and how far it was then
+    int spent_ = 0;             // the way of a pull that has snapped back while its input went on
     bool snapping_ = false;
     double snapStart_ = 0.0;
     double snapDelta_ = 0.0;

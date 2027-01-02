@@ -143,6 +143,7 @@ private:
     Runtime::EdgeInsets margins_;
     Point began_{};             // where a gesture began
     bool personal_ = false;     // the person moved it last
+    std::optional<double> fine_;   // when a wheel last gave less than a notch: a whole one just after it is the same wheel's
     bool turns_ = false;
     std::optional<std::string> told_;
     struct AxisFilter {

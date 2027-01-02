@@ -102,34 +102,53 @@ TEST_CASE("scroll physics: the same at the top, the stretch negative") {
     CHECK(scroll.Position() < 0.0);
 }
 
-TEST_CASE("scroll physics: after 0.1 s without input the stretch snaps back, and the frames are wanted until it has") {
+TEST_CASE("scroll physics: once the input has been quiet the stretch snaps back, and the frames are wanted until it has") {
     ScrollPhysics scroll;
     scroll.SetGeometry(180.0, 1000.0);
     scroll.ScrollPrecise(-60.0, 0.0);
     const double stretch = scroll.Stretch();
     REQUIRE(stretch < 0.0);
     CHECK(scroll.Animating());
-    scroll.Advance(0.05);
-    CHECK(scroll.Stretch() == stretch); // still inside the zeroing timeout
-    scroll.Advance(0.1);                // the snap starts here
-    scroll.Advance(0.2);
+    scroll.Advance(kPullQuiet - 0.05);
+    CHECK(scroll.Stretch() == stretch);
+    scroll.Advance(kPullQuiet);   // the snap starts here
+    scroll.Advance(kPullQuiet + 0.1);
     CHECK(scroll.Stretch() == doctest::Approx(stretch * std::exp(-20.0 * 0.1 / 1.6)));
     CHECK(scroll.Animating());
-    scroll.Advance(1.0);
+    scroll.Advance(1.2);
     CHECK(scroll.Stretch() == 0.0);
     CHECK_FALSE(scroll.Animating());
     CHECK(scroll.Offset() == 0.0);
 }
 
-TEST_CASE("scroll physics: input during the snap takes it over") {
+TEST_CASE("scroll physics: a slow pull without phases never goes back while it goes on") {
     ScrollPhysics scroll;
-    scroll.SetGeometry(180.0, 1000.0);
+    scroll.SetGeometry(400.0, 1000.0);
+    double before = 0.0;
+    for (double t = 0.0; t < 2.0; t += 0.01) {
+        if (std::fmod(t + 0.001, 0.2) < 0.01) scroll.ScrollPrecise(-15.0, t);
+        scroll.Advance(t);
+        CHECK(scroll.Stretch() <= before);
+        before = scroll.Stretch();
+    }
+    CHECK(before < 0.0);
+}
+
+TEST_CASE("scroll physics: what still comes the same way during the snap does not pull again, and the other way or a pause does") {
+    ScrollPhysics scroll;
+    scroll.SetGeometry(400.0, 1000.0);
     scroll.ScrollPrecise(-60.0, 0.0);
-    scroll.Advance(0.1);
-    scroll.Advance(0.2);
-    const double mid = scroll.Stretch();
-    scroll.ScrollPrecise(-10.0, 0.21);
-    CHECK(scroll.Stretch() < mid); // pulled further from where the snap had it
-    scroll.Advance(0.25);
-    CHECK(scroll.Stretch() < mid);
+    double before = scroll.Stretch();
+    for (double t = 0.01; t < 1.5; t += 0.01) {   // the end of a flick, too little to go on pulling
+        scroll.ScrollPrecise(-0.01, t), scroll.Advance(t);
+        CHECK(scroll.Stretch() >= before - 0.5);
+        before = scroll.Stretch();
+    }
+    CHECK(before == 0.0);
+    scroll.ScrollPrecise(-60.0, 1.55);
+    CHECK(scroll.Stretch() == 0.0);
+    scroll.ScrollPrecise(20.0, 1.6);
+    CHECK(scroll.Offset() == doctest::Approx(20.0));
+    scroll.ScrollPrecise(-80.0, 2.0);
+    CHECK(scroll.Stretch() < 0.0);
 }

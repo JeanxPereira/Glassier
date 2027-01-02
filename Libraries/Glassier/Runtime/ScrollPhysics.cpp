@@ -277,7 +277,9 @@ void ScrollPhysics::GlideLines(double lines) {
 //@own: the vertical axis of the rubber band filter's addDelta:velocity: over the offset and the stretch (the filter's horizontal axis, the direction lock and the pixel rounding are not carried)
 void ScrollPhysics::ScrollPrecise(double points, double now) {
     approach_.reset(), coast_.reset();
-    lastInput_ = now;
+    const bool quiet = now - std::exchange(lastInput_, now) >= kPullQuiet;
+    if (gesture_ || quiet || points * spent_ < 0.0) spent_ = 0;
+    if (spent_ != 0 && (snapping_ || offset_ == (spent_ > 0 ? MaxOffset() : 0.0))) return;
     snapping_ = false;
     const double delta = points + overflow_;
     overflow_ = 0.0;
@@ -297,6 +299,7 @@ void ScrollPhysics::ScrollPrecise(double points, double now) {
             return;
         }
         stretch_ = RubberbandStretch(rest, viewport_);
+        lastPull_ = now, pulled_ = rest;
         return;
     }
     // Stretched: the pull behind the stretch, plus the delta; across zero the stretch is gone and the rest scrolls.
@@ -308,6 +311,7 @@ void ScrollPhysics::ScrollPrecise(double points, double now) {
         return;
     }
     stretch_ = RubberbandStretch(pull, viewport_);
+    if (std::abs(pull - pulled_) >= 1.0) lastPull_ = now, pulled_ = pull;
 }
 
 //@own: the fingers touch: a momentum or a snap back running stops where it is (a new gesture takes the view over), and the velocity restarts
@@ -453,7 +457,7 @@ void ScrollPhysics::StepApproach(double now) {
     if (done) approach_.reset();
 }
 
-//@own: the clock: runs a momentum; else, with no gesture, once input has been quiet for the zeroing timeout the snap back starts from the stretch and runs until the stretch is under a point
+//@own: the clock: runs a momentum; else, with no gesture, once the pull has been still for kPullQuiet the snap back starts from the stretch and runs until the stretch is under a point
 void ScrollPhysics::Advance(double now) {
     advanced_ = now;
     if (approach_) return StepApproach(now);
@@ -479,8 +483,8 @@ void ScrollPhysics::Advance(double now) {
         return;
     }
     if (!snapping_) {
-        if (now - lastInput_ < kScrollVelocityZeroingTimeout) return;
-        snapping_ = true;
+        if (now - lastPull_ < kPullQuiet) return;
+        snapping_ = true, spent_ = stretch_ > 0.0 ? 1 : -1;
         snapStart_ = now;
         snapDelta_ = stretch_;
         return;
