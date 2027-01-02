@@ -38,6 +38,8 @@ constexpr double kButtonLeast = 36.0, kButtonPadding = 4.0, kGap = 8.0;
 // _UIParallaxDimmingView's black, and the part of the width the page below travels (184f1f5e0).
 constexpr double kDimmed = 0.1, kParallax = 0.3;
 constexpr double kHiddenDown = 15.0, kHiddenBlur = 4.0;
+// Past the height of any screen.
+constexpr double kBeyond = 4096.0;
 
 // The buttons at the two ends and the title in the middle of the bar, or of what they leave where it would meet them.
 class BarRow final : public Runtime::LayoutSpec {
@@ -331,7 +333,7 @@ bool BackSwipe::Completes(double width) const {
     return at_ + meanSpeed_ * kSeconds + meanGain_ * kSeconds * kSeconds * 0.5 > std::min(187.5 / width, 0.5);
 }
 
-//@re D UIKitCore -[_UIParallaxDimmingView setBackgroundDimmingAmount:]
+//@re D UIKitCore -[UINavigationController loadView]
 Runtime::Element PhonePages(std::shared_ptr<PhoneStackState> state, std::vector<Runtime::Element> pages, std::vector<std::string> names, Runtime::State<double> progress, Runtime::State<int> tick) {
     using namespace Runtime;
     (void)*tick;
@@ -348,7 +350,9 @@ Runtime::Element PhonePages(std::shared_ptr<PhoneStackState> state, std::vector<
         shown.push_back(std::move(made).ZIndex(static_cast<double>(i)).Id(names[i]));
     }
     const bool pushed = shown.size() > 1;
-    return CustomLayout(std::make_shared<SlidingPages>(state, *progress), std::move(shown)).Background(Area(std::make_shared<PagesInput>(state, pushed, progress, tick))).Clipped();
+    // UIKit cuts the pages at the whole screen, the status bar's part with them, and not where the bar begins: a button grows over it as it is pressed.
+    const EdgeInsets beyond{kBeyond, 0.0, kBeyond, 0.0}, back{-kBeyond, 0.0, -kBeyond, 0.0};
+    return CustomLayout(std::make_shared<SlidingPages>(state, *progress), std::move(shown)).Background(Area(std::make_shared<PagesInput>(state, pushed, progress, tick))).Padding(beyond).Clipped().Padding(back);
 }
 
 } // namespace Glassier::Components
