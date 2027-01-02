@@ -1,0 +1,29 @@
+---
+topics:
+  - title: The pages themselves
+    symbols: [PagedTabView]
+  - title: When its background shows
+    symbols: [PageControlBackground]
+  - title: Other ways to choose one of several
+    symbols: [SegmentedControl]
+---
+
+## Overview
+
+A `PageControl` has a dot for each page, and the dot of the page that is shown is white. Give it how many pages there are and the state with the number of the current one, from 0:
+
+```cpp picture="PageControl" size="240x80" alt="Five dots in a grey capsule. The second dot is white."
+struct PageDotsView {
+    State<int> page = 1;
+
+    Element body() {
+        return PageControl(5, page, PageControlBackground::Prominent);
+    }
+};
+```
+
+A tap on either side of the current dot goes one page on or back. A finger that stays down and moves goes through the pages.
+
+The dots are made to lie over a picture or a colour. Where there is nothing under them, give them `PageControlBackground::Prominent`.
+
+When there is no room for a dot for every page, some of them show, smaller towards the ends, and they move as the page does.

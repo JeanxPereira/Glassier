@@ -224,6 +224,10 @@
     SidebarSection: A titled part of a sidebar's list.
     SidebarItem: A row of a sidebar's list.
     TabView: Shows one of several pages, chosen by tabs.
+    PagedTabView: Shows one page at a time; a scroll across brings the next.
+    PageIndexDisplay: Whether the dots of a paged tab view show.
+    PageControl: A dot for each page, and which of them is shown.
+    PageControlBackground: When the dots have a background of their own.
     WindowTab: "One of a window's tabs."
     WindowTabOptions: What a person may do with the tabs of a window.
     HSplitView: Views side by side with dividers the reader drags.

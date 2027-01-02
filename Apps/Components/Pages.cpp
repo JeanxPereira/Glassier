@@ -347,6 +347,22 @@ struct PhonePage {
     }
 };
 
+// Pages across with a dot for each, and the control alone: with its platter, and with more pages than it has room for.
+struct PagesPage {
+    State<int> shown = 0, many = 4, two = 0;
+    Element body() {
+        std::vector<Element> pages;
+        int number = 0;
+        for (const Color& colour : {Color{0.20f, 0.45f, 0.95f, 1.0f}, Color{0.62f, 0.32f, 0.90f, 1.0f}, Color{0.95f, 0.36f, 0.42f, 1.0f}, Color{0.16f, 0.62f, 0.46f, 1.0f}})
+            pages.push_back(Text(std::format("Page {}", ++number)).Font(Font::LargeTitle()).ForegroundStyle(Color{1.0f, 1.0f, 1.0f, 1.0f})
+                                .Frame({.maxWidth = std::numeric_limits<double>::infinity(), .maxHeight = std::numeric_limits<double>::infinity()}).Background(Shape(ShapeKind::Rectangle, colour)));
+        auto paged = PagedTabView(std::move(pages), shown).Frame({.width = 360.0, .height = 220.0}).ClipShape(ButtonBorderShape::RoundedRectangle(20.0));
+        auto alone = HStack(Center, 24, PageControl(20, many, PageControlBackground::Prominent).Frame({.width = 200.0}), Text(std::format("{} of 20", *many + 1)));
+        auto pair = HStack(Center, 24, PageControl(2, two, PageControlBackground::Prominent), Text(std::format("{} of 2", *two + 1)));
+        return Page(VStack(Leading, 24, std::move(paged), std::move(alone), std::move(pair))).Environment<InterfaceIdiomKey>(InterfaceIdiom::Phone);
+    }
+};
+
 // Cards go from one box to the other, texts and files come from other programs, and a card's name goes to them.
 struct DragPage {
     struct Card {
@@ -692,6 +708,7 @@ std::vector<App::SidebarPane> ComponentsApp::Pages() {
             page("Gauges and Links", "gauge.with.dots.needle.67percent"_symbol, colour(255, 149, 0), colour(255, 159, 10), [] { return Runtime::Element(GaugesPage{}); }),
             page("Tables", "tablecells"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(TablesPage{}); }),
             page("iPhone", "iphone"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(PhonePage{}); }),
+            page("iPhone Pages", "circle.grid.3x3"_symbol, colour(88, 86, 214), colour(94, 92, 230), [] { return Runtime::Element(PagesPage{}); }),
             page("Gestures", "hand.tap"_symbol, colour(255, 45, 85), colour(255, 55, 95), [] { return Runtime::Element(GesturesPage{}); }),
             page("Drag and Drop", "arrow.up.and.down.and.arrow.left.and.right"_symbol, colour(0, 122, 255), colour(10, 132, 255), [] { return Runtime::Element(DragPage{}); }),
             page("Groups", "rectangle.split.2x1"_symbol, colour(175, 82, 222), colour(191, 90, 242), [] { return Runtime::Element(GroupsPage{}); }),

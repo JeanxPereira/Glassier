@@ -113,6 +113,11 @@ void ScrollModel::OnScroll(const Runtime::ScrollEvent& event, double now, const 
 //@re D SwiftUI ScrollViewHelper.updateTargetContentOffset(_:velocity:geometry:originalOffset:)
 void ScrollModel::Settle(double now, const Targets& targets) {
     if (settings_.behavior.GetKind() == Runtime::ScrollTargetBehavior::Kind::Automatic) return;
+    if (settings_.behavior.GetKind() == Runtime::ScrollTargetBehavior::Kind::SinglePage) {
+        for (Way& way : ways_)
+            if (way.scrolls) way.physics.Page(viewport_.width, now);
+        return;
+    }
     const Way &across = Of(Axis::Horizontal), &down = Of(Axis::Vertical);
     const Point proposed{across.physics.Destination(), down.physics.Destination()};
     const Runtime::ScrollGeometry geometry = Geometry();

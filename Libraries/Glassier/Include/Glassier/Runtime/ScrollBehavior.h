@@ -38,12 +38,14 @@ struct ScrollTargetContext {
 // scrollTargetBehavior(_:): where a lifted gesture's momentum ends. A wheel's notches do not ask it.
 class ScrollTargetBehavior {
 public:
-    enum class Kind : std::uint8_t { Automatic, Paging, ViewAligned, Custom };
+    enum class Kind : std::uint8_t { Automatic, Paging, SinglePage, ViewAligned, Custom };
     using Update = std::function<Point(Point proposed, const ScrollTargetContext& context)>;
     ScrollTargetBehavior() = default;
     static ScrollTargetBehavior Automatic() { return {}; }
     // By what the scroll view shows, a page on at the least with a flick.
     static ScrollTargetBehavior Paging() { return ScrollTargetBehavior(Kind::Paging); }
+    // UIScrollView.isPagingEnabled: to the page on either side and no further, however fast it is let go.
+    static ScrollTargetBehavior SinglePage() { return ScrollTargetBehavior(Kind::SinglePage); }
     // At the start of one of the views of a ScrollTargetLayout, or with an anchor that point of it over the same point of what shows.
     static ScrollTargetBehavior ViewAligned(std::optional<UnitPoint> anchor = {}) { return ScrollTargetBehavior(Kind::ViewAligned, anchor); }
     static ScrollTargetBehavior Custom(Update update) { return ScrollTargetBehavior(Kind::Custom, {}, std::make_shared<const Update>(std::move(update))); }

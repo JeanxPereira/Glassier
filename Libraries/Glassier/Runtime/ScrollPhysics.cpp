@@ -368,6 +368,20 @@ void ScrollPhysics::Retarget(double destination, double now) {
     momentum_->Reach(destination);
 }
 
+// The place at the lift decides with the speed, not the one the speed would end at.
+//@re D UIKitCore -[UIScrollView _prepareToPageWithHorizontalVelocity:verticalVelocity:nudgingBoundsWithVelocity:performExtraPageIfPastPagingBoundary:]
+void ScrollPhysics::Page(double width, double now) {
+    constexpr double kTurns = 300.0;
+    if (viewport_ <= 0.0) return;
+    const double at = Position() / viewport_, speed = LiftVelocity();
+    const double page = speed > kTurns ? std::ceil(at) : speed < -kTurns ? std::floor(at) : std::floor(at + 0.5);
+    const double to = std::clamp(page * viewport_, 0.0, MaxOffset());
+    if (!coast_ && to == Position()) return;
+    momentum_.reset(), snapping_ = false;
+    coast_.emplace(Position(), speed, MaxOffset(), elastic_), momentumStart_ = now;
+    coast_->Page(to, width);
+}
+
 //@own: see the header
 void ScrollPhysics::ComeFrom(double from, double seconds, const std::optional<Runtime::ValueAnimation>& animation) {
     const double to = offset_;

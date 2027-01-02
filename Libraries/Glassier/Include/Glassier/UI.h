@@ -27,6 +27,7 @@
 #include <Glassier/Components/Menu.h>
 #include <Glassier/Components/NavigationSplitView.h>
 #include <Glassier/Components/NavigationStack.h>
+#include <Glassier/Components/PageControl.h>
 #include <Glassier/Components/Path.h>
 #include <Glassier/Components/PathControl.h>
 #include <Glassier/Components/CollectionGrid.h>
@@ -332,6 +333,10 @@ using Components::TableOptions;
 using Components::TableRow;
 using Components::TableSort;
 using Components::TabView;
+using Components::PageControl;
+using Components::PageControlBackground;
+using Components::PagedTabView;
+using Components::PageIndexDisplay;
 using Components::Text;
 using Components::DynamicTypeSize;
 using Components::DynamicTypeSizeKey;

@@ -152,6 +152,8 @@ public:
     double Destination() const { return coast_ ? coast_->Destination() : momentum_ ? momentum_->DestinationOrigin() : Position(); }
     double LiftVelocity() const { return momentum_ || coast_ ? liftVelocity_ : 0.0; }
     void Retarget(double destination, double now);
+    // Or to the start of a page, as UIScrollView.isPagingEnabled has it: the next one over 300 points a second, else the nearest. `width` is the scroll view's, on either axis.
+    void Page(double width, double now);
     // A finger on a screen, and how it lets go: an iPhone's (TouchDeceleration.h) in place of the three above. It stretches an end from the first point on.
     void BeginTouch(double now);
     void ScrollTouch(double points, double now);

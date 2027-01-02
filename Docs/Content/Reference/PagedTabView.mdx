@@ -1,0 +1,29 @@
+---
+topics:
+  - title: The dots
+    symbols: [PageControl, PageIndexDisplay, PageControlBackground]
+  - title: Other ways to go around
+    symbols: [TabView, NavigationStack]
+---
+
+## Overview
+
+A `PagedTabView` shows one page in all of its room, and a scroll across brings the next. Give it the pages and the state with the number of the one that is shown, from 0:
+
+```cpp picture="PagedTabView" size="320x200" alt="A blue page with the words Page one, and three dots at its foot. The first dot is white."
+struct WelcomeView {
+    State<int> page = 0;
+
+    Element Colored(std::string title, Color color) {
+        return Text(std::move(title)).Font(Font::Title()).ForegroundStyle(Color{1, 1, 1, 1}).Frame({.width = 320, .height = 200}).Background(Shape(ShapeKind::Rectangle, color));
+    }
+
+    Element body() {
+        return PagedTabView({Colored("Page one", {0.2f, 0.45f, 0.95f, 1.0f}), Colored("Page two", {0.6f, 0.3f, 0.9f, 1.0f}),
+                             Colored("Page three", {0.15f, 0.6f, 0.45f, 1.0f})}, page)
+            .Frame({.width = 320, .height = 200});
+    }
+};
+```
+
+The dots show when there is more than one page. `PageIndexDisplay::Never` hides them.

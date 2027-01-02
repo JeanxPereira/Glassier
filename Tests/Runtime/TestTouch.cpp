@@ -150,6 +150,26 @@ TEST_CASE("a scroll let go by a finger ends where its speed takes it, whatever t
     }
 }
 
+TEST_CASE("a scroll by pages goes one page on or back, and no further") {
+    using namespace Glassier::Components;
+    const auto let = [](double from, double speed) {
+        ScrollPhysics physics;
+        physics.SetGeometry(320.0, 1600.0), physics.SetOffset(from);
+        physics.BeginTouch(0.0);
+        for (int i = 1; i <= 6; ++i) physics.ScrollTouch(speed * 0.01, i * 0.01);
+        physics.EndTouch(TouchGoesOn(speed, 0.0), 0.06), physics.Page(320.0, 0.06);
+        double t = 0.06;
+        for (; physics.Coasting() && t < 5.0; t += 0.016) physics.Advance(t);
+        CHECK(t < 2.0);
+        return physics.Position();
+    };
+    CHECK(let(320.0, 4000.0) == doctest::Approx(640.0));
+    CHECK(let(320.0, -400.0) == doctest::Approx(0.0));
+    CHECK(let(320.0, 100.0) == doctest::Approx(320.0));
+    CHECK(let(470.0, 200.0) == doctest::Approx(640.0));
+    CHECK(let(1280.0, 2000.0) == doctest::Approx(1280.0));
+}
+
 TEST_CASE("a scroll view under a finger: the content goes with it, gives way past the end and comes back") {
     using namespace Glassier::Components;
     ScrollPhysics scroll;

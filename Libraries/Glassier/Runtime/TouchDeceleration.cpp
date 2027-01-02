@@ -48,6 +48,7 @@ bool TouchDeceleration::Outside() const { return position_ < 0.0 || position_ > 
 void TouchDeceleration::Advance(double seconds) {
     double left = seconds * 1000.0 - at_;
     if (left <= 0.0) return;
+    if (page_) return Turn(at_ + left);
     at_ += left;
     const double ln = std::log(rate_), reach = rate_ / (1.0 - rate_);
     if (!Outside()) {
@@ -71,12 +72,33 @@ void TouchDeceleration::Advance(double seconds) {
 
 //@re D UIKitCore -[UIScrollView _smoothScrollSyncWithUpdateTime:]
 bool TouchDeceleration::Done() const {
+    if (page_) return page_->done;
     const double beyond = std::max(-position_, position_ - maximum_);
     return velocity_ * velocity_ < kStill && beyond < kOutside;
 }
 
 //@own: all the way the speed has in it
-double TouchDeceleration::Destination() const { return std::clamp(position_ + velocity_ * rate_ / (1.0 - rate_), 0.0, std::max(maximum_, 0.0)); }
+double TouchDeceleration::Destination() const { return page_ ? page_->to : std::clamp(position_ + velocity_ * rate_ / (1.0 - rate_), 0.0, std::max(maximum_, 0.0)); }
+
+// The pull and what is left of the speed each millisecond go by the width, down as across.
+//@re D UIKitCore -[UIScrollView setBounds:]
+void TouchDeceleration::Page(double destination, double width) {
+    const double wide = std::min(width, 1024.0);
+    page_ = Paging{destination, 0.000359090909090909 - 0.000000184659090909091 * wide, 0.966818181818182 + 0.00000994318181818158 * wide, false};
+}
+
+// Done where it has come, or as it goes past the page with next to no speed.
+//@re D UIKitCore -[UIScrollView _getPagingDecelerationOffset:forTimeInterval:]
+void TouchDeceleration::Turn(double until) {
+    Paging& page = *page_;
+    for (; !page.done && at_ + 1.0 <= until; at_ += 1.0) {
+        const double left = page.to - position_;
+        velocity_ = (velocity_ + left * page.pull) * page.friction, position_ += velocity_;
+        const bool past = left * (page.to - position_) < 0.0;
+        page.done = (std::abs(velocity_) < 0.01 && std::abs(left) <= 1.0) || (past && std::abs(velocity_) < 0.1);
+    }
+    if (page.done) position_ = page.to, velocity_ = 0.0;
+}
 
 // The way is v r / (1 - r). A speed that does not go there is one that does.
 //@own: see the seam TouchTarget
