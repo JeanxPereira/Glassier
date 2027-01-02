@@ -78,77 +78,39 @@ TEST_CASE("scroll physics: a precise pull past the end holds 10 points back befo
     ScrollPhysics scroll;
     scroll.SetGeometry(180.0, 1000.0);
     scroll.SetOffset(820.0);
-    scroll.ScrollPrecise(6.0, 0.0);
+    scroll.ScrollGesture(6.0, 0.0);
     CHECK(scroll.Stretch() == 0.0); // under MinimumRequiredDeltaBeforeStretch (10)
-    scroll.ScrollPrecise(6.0, 0.01);
+    scroll.ScrollGesture(6.0, 0.01);
     CHECK(scroll.Stretch() == doctest::Approx(RubberbandStretch(12.0, 180.0)));
     CHECK(scroll.Offset() == 820.0);
     CHECK(scroll.Position() == doctest::Approx(820.0 + scroll.Stretch()));
-    scroll.ScrollPrecise(50.0, 0.02);
+    scroll.ScrollGesture(50.0, 0.02);
     CHECK(scroll.Stretch() == doctest::Approx(RubberbandStretch(62.0, 180.0)));
     // Pulling back undoes the pull on the same curve, and what is left past the edge scrolls normally.
-    scroll.ScrollPrecise(-62.0, 0.03);
+    scroll.ScrollGesture(-62.0, 0.03);
     CHECK(scroll.Stretch() == 0.0);
-    scroll.ScrollPrecise(-5.0, 0.04);
+    scroll.ScrollGesture(-5.0, 0.04);
     CHECK(scroll.Offset() == doctest::Approx(815.0));
 }
 
 TEST_CASE("scroll physics: the same at the top, the stretch negative") {
     ScrollPhysics scroll;
     scroll.SetGeometry(180.0, 1000.0);
-    scroll.ScrollPrecise(-30.0, 0.0);
+    scroll.ScrollGesture(-30.0, 0.0);
     CHECK(scroll.Offset() == 0.0);
     CHECK(scroll.Stretch() == doctest::Approx(-RubberbandStretch(30.0, 180.0)));
     CHECK(scroll.Position() < 0.0);
 }
 
-TEST_CASE("scroll physics: once the input has been quiet the stretch snaps back, and the frames are wanted until it has") {
+TEST_CASE("scroll physics: fine input without a gesture never stretches an end, and goes on into a glide") {
     ScrollPhysics scroll;
     scroll.SetGeometry(180.0, 1000.0);
-    scroll.ScrollPrecise(-60.0, 0.0);
-    const double stretch = scroll.Stretch();
-    REQUIRE(stretch < 0.0);
-    CHECK(scroll.Animating());
-    scroll.Advance(kPullQuiet - 0.05);
-    CHECK(scroll.Stretch() == stretch);
-    scroll.Advance(kPullQuiet);   // the snap starts here
-    scroll.Advance(kPullQuiet + 0.1);
-    CHECK(scroll.Stretch() == doctest::Approx(stretch * std::exp(-20.0 * 0.1 / 1.6)));
-    CHECK(scroll.Animating());
-    scroll.Advance(1.2);
-    CHECK(scroll.Stretch() == 0.0);
+    scroll.ScrollSmooth(25.5);
+    CHECK(scroll.Offset() == 25.5);
+    scroll.ScrollSmooth(-60.0);
+    CHECK(scroll.Position() == 0.0);
     CHECK_FALSE(scroll.Animating());
-    CHECK(scroll.Offset() == 0.0);
-}
-
-TEST_CASE("scroll physics: a slow pull without phases never goes back while it goes on") {
-    ScrollPhysics scroll;
-    scroll.SetGeometry(400.0, 1000.0);
-    double before = 0.0;
-    for (double t = 0.0; t < 2.0; t += 0.01) {
-        if (std::fmod(t + 0.001, 0.2) < 0.01) scroll.ScrollPrecise(-15.0, t);
-        scroll.Advance(t);
-        CHECK(scroll.Stretch() <= before);
-        before = scroll.Stretch();
-    }
-    CHECK(before < 0.0);
-}
-
-TEST_CASE("scroll physics: what still comes the same way during the snap does not pull again, and the other way or a pause does") {
-    ScrollPhysics scroll;
-    scroll.SetGeometry(400.0, 1000.0);
-    scroll.ScrollPrecise(-60.0, 0.0);
-    double before = scroll.Stretch();
-    for (double t = 0.01; t < 1.5; t += 0.01) {   // the end of a flick, too little to go on pulling
-        scroll.ScrollPrecise(-0.01, t), scroll.Advance(t);
-        CHECK(scroll.Stretch() >= before - 0.5);
-        before = scroll.Stretch();
-    }
-    CHECK(before == 0.0);
-    scroll.ScrollPrecise(-60.0, 1.55);
-    CHECK(scroll.Stretch() == 0.0);
-    scroll.ScrollPrecise(20.0, 1.6);
-    CHECK(scroll.Offset() == doctest::Approx(20.0));
-    scroll.ScrollPrecise(-80.0, 2.0);
-    CHECK(scroll.Stretch() < 0.0);
+    scroll.GlideLines(-3.0), scroll.ScrollSmooth(12.0);
+    for (double t = 0.0; t < 2.0; t += 0.01) scroll.Advance(t);
+    CHECK(scroll.Offset() == doctest::Approx(42.0));
 }

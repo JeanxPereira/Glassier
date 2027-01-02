@@ -76,8 +76,6 @@ void ScrollModel::OnScroll(const Runtime::ScrollEvent& event, double now, const 
     personal_ = true;
     if (event.phase == Phase::Began) filter_ = {}, filter_.last = now, began_ = {Offset(Axis::Horizontal), Offset(Axis::Vertical)};
     const bool moves = event.phase == Phase::Began || event.phase == Phase::Changed;
-    const bool fine = event.precise || (fine_ && now - *fine_ < kPullQuiet);
-    if (fine && event.phase == Phase::None) fine_ = now;
     const bool both = Of(Axis::Horizontal).scrolls && Of(Axis::Vertical).scrolls;
     const Point gesture = moves && both && !event.touch ? Locked({event.pointsX, event.points}, now) : Point{event.pointsX, event.points};
     const double across = mirrored_ ? -1.0 : 1.0;
@@ -102,7 +100,7 @@ void ScrollModel::OnScroll(const Runtime::ScrollEvent& event, double now, const 
         case Phase::Cancelled: way.physics.EndGesture(now), way.fade.SetGesture(false, now); break;
         case Phase::None:
             if (other && lines == 0.0) continue;   // the other way's
-            if (fine) way.physics.ScrollPrecise(DiscreteScrollDelta(lines), now);
+            if (event.precise) way.physics.ScrollSmooth(DiscreteScrollDelta(lines));
             else way.physics.GlideLines(lines);
             break;
         }

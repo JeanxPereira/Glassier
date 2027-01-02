@@ -238,7 +238,6 @@ void ScrollPhysics::SetOffset(double offset) {
     offset_ = std::clamp(offset, 0.0, MaxOffset());
     stretch_ = 0.0;
     overflow_ = 0.0;
-    snapping_ = false;
 }
 
 //@own: see the header; the content's own length comes with the next SetGeometry
@@ -258,29 +257,33 @@ void ScrollPhysics::ScrollLines(double lines) {
     approach_.reset(), momentum_.reset(), coast_.reset();
     stretch_ = 0.0;
     overflow_ = 0.0;
-    snapping_ = false;
     offset_ = std::clamp(offset_ + DiscreteScrollDelta(lines), 0.0, MaxOffset());
 }
 
 // A Mac's wheel sends small lines many times, which AppKit does not animate; Windows sends three at once for a notch, and the content would jump.
 //@own: what is left of the notches before goes on into the new ones
-void ScrollPhysics::GlideLines(double lines) {
-    const bool going = approach_ && approach_->glides;
-    const double to = std::clamp((going ? approach_->to : offset_) + DiscreteScrollDelta(lines), 0.0, MaxOffset());
-    if (!going) {
+void ScrollPhysics::GlideLines(double lines) { GlideTo((approach_ && approach_->glides ? approach_->to : offset_) + DiscreteScrollDelta(lines)); }
+
+//@own: one that glides turns to the new place as fast as it goes
+void ScrollPhysics::GlideTo(double to) {
+    to = std::clamp(to, 0.0, MaxOffset());
+    if (!approach_ || !approach_->glides) {
         SetOffset(offset_);
         approach_ = Approach{offset_, to, 0.0, Runtime::AnimatedValue(offset_), std::nullopt, std::nullopt, true};
     }
     approach_->to = to, approach_->value->SetTarget(to, Runtime::ValueAnimation::Spring(0.24, 1.0));
 }
 
+// Held to the content, as a wheel with notches; what is left of a glide goes on into it.
+//@re D AppKit -[NSScrollingBehaviorConcurrentVBL _scrollView:smoothScrollWithEvent:]
+void ScrollPhysics::ScrollSmooth(double points) {
+    if (approach_ && approach_->glides) return GlideTo(approach_->to + points);
+    SetOffset(offset_ + points);
+}
+
 //@own: the vertical axis of the rubber band filter's addDelta:velocity: over the offset and the stretch (the filter's horizontal axis, the direction lock and the pixel rounding are not carried)
-void ScrollPhysics::ScrollPrecise(double points, double now) {
+void ScrollPhysics::Pull(double points) {
     approach_.reset(), coast_.reset();
-    const bool quiet = now - std::exchange(lastInput_, now) >= kPullQuiet;
-    if (gesture_ || quiet || points * spent_ < 0.0) spent_ = 0;
-    if (spent_ != 0 && (snapping_ || offset_ == (spent_ > 0 ? MaxOffset() : 0.0))) return;
-    snapping_ = false;
     const double delta = points + overflow_;
     overflow_ = 0.0;
     if (stretch_ == 0.0) {
@@ -299,7 +302,6 @@ void ScrollPhysics::ScrollPrecise(double points, double now) {
             return;
         }
         stretch_ = RubberbandStretch(rest, viewport_);
-        lastPull_ = now, pulled_ = rest;
         return;
     }
     // Stretched: the pull behind the stretch, plus the delta; across zero the stretch is gone and the rest scrolls.
@@ -311,14 +313,12 @@ void ScrollPhysics::ScrollPrecise(double points, double now) {
         return;
     }
     stretch_ = RubberbandStretch(pull, viewport_);
-    if (std::abs(pull - pulled_) >= 1.0) lastPull_ = now, pulled_ = pull;
 }
 
 //@own: the fingers touch: a momentum or a snap back running stops where it is (a new gesture takes the view over), and the velocity restarts
 void ScrollPhysics::BeginGesture(double now) {
     if (momentum_ || coast_) Advance(now);
     approach_.reset(), momentum_.reset(), coast_.reset();
-    snapping_ = false;
     gesture_ = true;
     velocity_.Reset();
 }
@@ -329,7 +329,7 @@ void ScrollPhysics::ScrollGesture(double points, double now) {
     momentum_.reset();
     gesture_ = true;
     velocity_.AddDelta(points, now);
-    ScrollPrecise(points, now);
+    Pull(points);
 }
 
 //@own: the fingers lift: the momentum calculator takes the origin and the velocity read (none after a pause of over 0.2 s) and runs from this time
@@ -338,7 +338,6 @@ void ScrollPhysics::EndGesture(double now) {
     velocity_.ResetIfOutOfDate(now);
     const double speed = velocity_.Filtered();
     overflow_ = 0.0;
-    snapping_ = false;
     if (speed == 0.0 && stretch_ == 0.0) return;
     momentum_.emplace(offset_ + stretch_, speed, MaxOffset(), pointsPerPixel_);
     momentumStart_ = now, liftVelocity_ = speed;
@@ -350,14 +349,14 @@ void ScrollPhysics::Place(double position) { offset_ = std::clamp(position, 0.0,
 //@own: a new touch stops what was moving where it is
 void ScrollPhysics::BeginTouch(double now) {
     BeginGesture(now);
-    overflow_ = 0.0, lastInput_ = now;
+    overflow_ = 0.0;
     finger_.Reset(), finger_.Add(0.0, now);
 }
 
 // The way past an edge is the one behind what shows of it, and the finger's added.
 //@re D UIKitCore -[UIScrollView _rubberBandOffsetForOffset:maxOffset:minOffset:range:outside:]
 void ScrollPhysics::ScrollTouch(double points, double now) {
-    gesture_ = true, lastInput_ = now;
+    gesture_ = true;
     finger_.Add(points, now);
     const double to = offset_ + (stretch_ != 0.0 ? RubberbandInput(stretch_, viewport_) : 0.0) + points, edge = std::clamp(to, 0.0, MaxOffset());
     offset_ = edge, stretch_ = elastic_ && to != edge ? RubberbandStretch(to - edge, viewport_) : 0.0;
@@ -394,7 +393,7 @@ void ScrollPhysics::Page(double width, double now) {
     const double page = speed > kTurns ? std::ceil(at) : speed < -kTurns ? std::floor(at) : std::floor(at + 0.5);
     const double to = std::clamp(page * viewport_, 0.0, MaxOffset());
     if (!coast_ && to == Position()) return;
-    momentum_.reset(), snapping_ = false;
+    momentum_.reset();
     coast_.emplace(Position(), speed, MaxOffset(), elastic_), momentumStart_ = now;
     coast_->Page(to, width);
 }
@@ -457,7 +456,7 @@ void ScrollPhysics::StepApproach(double now) {
     if (done) approach_.reset();
 }
 
-//@own: the clock: runs a momentum; else, with no gesture, once the pull has been still for kPullQuiet the snap back starts from the stretch and runs until the stretch is under a point
+//@own: the clock: runs what moves the offset
 void ScrollPhysics::Advance(double now) {
     advanced_ = now;
     if (approach_) return StepApproach(now);
@@ -477,25 +476,6 @@ void ScrollPhysics::Advance(double now) {
         if (done) momentum_.reset();
         return;
     }
-    if (gesture_) return;
-    if (stretch_ == 0.0) {
-        snapping_ = false;
-        return;
-    }
-    if (!snapping_) {
-        if (now - lastPull_ < kPullQuiet) return;
-        snapping_ = true, spent_ = stretch_ > 0.0 ? 1 : -1;
-        snapStart_ = now;
-        snapDelta_ = stretch_;
-        return;
-    }
-    const double elastic = ElasticDeltaForTimeDelta(snapDelta_, 0.0, std::max(0.0, now - snapStart_));
-    if (std::abs(elastic) < 1.0) {
-        stretch_ = 0.0;
-        snapping_ = false;
-        return;
-    }
-    stretch_ = elastic;
 }
 
 } // namespace Glassier::Components

@@ -12,6 +12,9 @@
 //                     precise deltas moves the clip origin by scrollingDeltaY * verticalLineScroll, against the delta in a flipped
 //                     view, held to the content (_scrollTo:animate:NO); verticalLineScroll is _vLineAmt, 10.0 (-[NSScrollView
 //                     initWithFrame:] 0x18a56fc70, beside _hLineAmt, _hPageAmt and _vPageAmt).
+//   the fine wheel    -[NSScrollingBehaviorConcurrentVBL scrollView:scrollWheelWithEvent:] (0x18a6325fc) gives a precise event without a phase to
+//                     _scrollView:smoothScrollWithEvent: (0x18a632b28), which moves the clip origin by the delta and holds it to the content
+//                     (_scrollTo:animate:NO): only a gesture stretches an end.
 //   the stretch       -[_NSScrollingRubberbandFilter addDelta:velocity:] (0x18aca3cd8): a pull past an end is held back until its
 //                     delta reaches NSScrollViewRubberbandMinimumRequiredDeltaBeforeStretch (10.0, 0x18b1d1024), then the stretch
 //                     is length * (1 - 1 / (c * pull / length + 1)) with c the filter's hyperbolicCoefficient (0.55: the double
@@ -37,11 +40,7 @@
 // What is not, each named where it is taken:
 //   WheelLines            how many lines a wheel notch is: macOS's acceleration and the user's scroll speed produce scrollingDeltaY;
 //                         the demo takes Windows' lines per notch (SPI_GETWHEELSCROLLLINES, 3 by default).
-//   PreciseWheel          a wheel message whose delta is not a multiple of 120 is a precise one (a precision touchpad), the only
-//                         one that stretches: a notched wheel only scrolls, as a mouse does on macOS (the NSEvent has no phase).
-//   SnapBackStart         a precise wheel message with no gesture phase (a fine wheel, a touchpad over a remote desktop) has no end: the snap back
-//                         starts once the pull has not grown by a point in kPullQuiet, and what goes on pulling the same way is left out until the
-//                         input has been quiet as long, so that the two do not take turns.
+//   PreciseWheel          a wheel message whose delta is not a multiple of 120 is a precise one (hasPreciseScrollingDeltas) without a gesture phase.
 //   MomentumStretched     lifted while stretched, the snap back runs from the stretch with the filtered velocity on __NSElasticDeltaForTimeDelta2's
 //                         curve (the rub-only branch of calculateDestination, its stretch measured on the clip origin); how the calculator is fed
 //                         when the origin is already past the edge is not read.
@@ -57,8 +56,6 @@ inline constexpr double kScrollLineScroll = 10.0;
 inline constexpr double kRubberbandStiffness = 20.0;
 inline constexpr double kRubberbandMinimumDeltaBeforeStretch = 10.0;
 inline constexpr double kScrollVelocityMax = 20000.0;
-// Glassier's own (SnapBackStart): how long fine input without phases may pause and still be the same pull.
-inline constexpr double kPullQuiet = 0.3;
 // The defaults of NSScrollViewRubberbandAmplitude and NSScrollViewRubberbandPeriod (__NSElasticDeltaForTimeDelta2 0x18ae6c204).
 inline constexpr double kRubberbandAmplitude = 0.31;
 inline constexpr double kRubberbandPeriod = 1.6;
@@ -144,11 +141,11 @@ public:
     void ScrollLines(double lines);
     // The same as a wheel with notches gives it, each worth many lines at once: the content glides to where the notches add up to.
     void GlideLines(double lines);
-    // A precise event: `points` positive when the content is to move up (the offset grows), at host time `now` in seconds.
-    void ScrollPrecise(double points, double now);
+    // A precise event: `points` positive when the content is to move up (the offset grows), with no gesture: it never stretches an end.
+    void ScrollSmooth(double points);
     // The fingers touch (phase Began or MayBegin): a momentum or a snap back stops where it is.
     void BeginGesture(double now);
-    // The fingers move: `points` as ScrollPrecise's, and the velocity is read from the stream.
+    // The fingers move: `points` as ScrollSmooth's, at host time `now` in seconds, and the velocity is read from the stream.
     void ScrollGesture(double points, double now);
     // The fingers lift (phase Ended): the momentum of the velocity read, or the snap back from a stretch.
     void EndGesture(double now);
@@ -166,10 +163,10 @@ public:
     void EndTouch(bool goesOn, double now);
     // Whether an end gives way to a pull; it does unless told.
     void SetElastic(bool elastic) { elastic_ = elastic; }
-    bool Coasting() const { return momentum_.has_value() || coast_.has_value() || snapping_ || (stretch_ != 0.0 && !gesture_) || Gliding(); }
+    bool Coasting() const { return momentum_.has_value() || coast_.has_value() || (stretch_ != 0.0 && !gesture_) || Gliding(); }
     // The points a second the points per pixel (1 / scale) of the calculator's tolerance; 1 until set.
     void SetPointsPerPixel(double pointsPerPixel) { pointsPerPixel_ = pointsPerPixel; }
-    // The host's clock: runs a momentum, or starts the snap back once input has been quiet (with no gesture) and runs it.
+    // The host's clock: runs a momentum, and the snap back at its end.
     void Advance(double now);
     // From an offset to where it is now, in `seconds` as an NSScrollAnimationHelper goes, or by an animation's own value; any input, or another
     // offset, ends it on the way.
@@ -192,7 +189,7 @@ public:
     // The most the offset can be.
     double MaxOffset() const;
     // Whether the stretch is held or snapping back, so the frames go on.
-    bool Animating() const { return stretch_ != 0.0 || snapping_ || momentum_.has_value() || coast_.has_value() || approach_.has_value(); }
+    bool Animating() const { return stretch_ != 0.0 || momentum_.has_value() || coast_.has_value() || approach_.has_value(); }
     // Whether the fingers are down.
     bool Gesturing() const { return gesture_; }
 
@@ -206,6 +203,8 @@ private:
 
     void StepApproach(double now);
     void Place(double position);
+    void Pull(double points);
+    void GlideTo(double to);
 
     double viewport_ = 0.0;
     double content_ = 0.0;
@@ -213,11 +212,6 @@ private:
     double offset_ = 0.0;
     double stretch_ = 0.0;
     double overflow_ = 0.0;
-    double lastInput_ = 0.0, lastPull_ = 0.0, pulled_ = 0.0;   // any input; the last point of a pull, and how far it was then
-    int spent_ = 0;             // the way of a pull that has snapped back while its input went on
-    bool snapping_ = false;
-    double snapStart_ = 0.0;
-    double snapDelta_ = 0.0;
     bool gesture_ = false;
     double pointsPerPixel_ = 1.0;
     ScrollVelocityFilter velocity_;
